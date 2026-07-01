@@ -1,0 +1,17 @@
+{
+	"name": "@textmode/commitlint-config",
+	"version": "0.1.0",
+	"type": "module",
+	"main": "index.js",
+	"files": ["index.js"],
+	"peerDependencies": {
+		"@commitlint/cli": ">=20"
+	},
+	"dependencies": {
+		"@commitlint/config-conventional": "^20.5.0"
+	},
+	"scripts": {
+		"check": "node --check index.js",
+		"lint": "node --check index.js"
+	}
+}

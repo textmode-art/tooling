@@ -1,0 +1,17 @@
+{
+	"name": "@textmode/markdownlint-config",
+	"version": "0.1.0",
+	"type": "module",
+	"exports": {
+		".": "./index.jsonc",
+		"./index.jsonc": "./index.jsonc"
+	},
+	"files": ["index.jsonc"],
+	"peerDependencies": {
+		"markdownlint-cli2": ">=0.22"
+	},
+	"scripts": {
+		"check": "node -e \"console.log('markdownlint config package')\"",
+		"lint": "node -e \"console.log('markdownlint config package')\""
+	}
+}

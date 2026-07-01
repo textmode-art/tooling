@@ -1,0 +1,20 @@
+{
+	"name": "@textmode/vitest-config",
+	"version": "0.1.0",
+	"type": "module",
+	"main": "index.js",
+	"exports": {
+		".": "./index.js"
+	},
+	"files": ["index.js"],
+	"peerDependencies": {
+		"vitest": ">=3"
+	},
+	"dependencies": {
+		"@vitest/coverage-v8": "^3.2.4"
+	},
+	"scripts": {
+		"check": "node --check index.js",
+		"lint": "node --check index.js"
+	}
+}

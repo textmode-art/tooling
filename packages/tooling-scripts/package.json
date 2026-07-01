@@ -1,0 +1,37 @@
+{
+	"name": "@textmode/tooling-scripts",
+	"version": "0.1.0",
+	"type": "module",
+	"exports": {
+		"./config": "./src/config/create-config.mjs",
+		"./typedoc-plugins/accessor-docs-normalizer/index.js": "./src/typedoc-plugins/accessor-docs-normalizer/index.js",
+		"./typedoc-plugins/all-member-pages-router/index.js": "./src/typedoc-plugins/all-member-pages-router/index.js",
+		"./typedoc-plugins/api-frontmatter/index.js": "./src/typedoc-plugins/api-frontmatter/index.js",
+		"./typedoc-plugins/include-code-examples/index.js": "./src/typedoc-plugins/include-code-examples/index.js",
+		"./typedoc-plugins/strip-api-self-links/index.js": "./src/typedoc-plugins/strip-api-self-links/index.js"
+	},
+	"bin": {
+		"install-husky": "./src/cli/install-husky.mjs",
+		"check-deps": "./src/cli/check-deps.mjs",
+		"textmode-add-api-links": "./src/scripts/add-api-doc-links.mjs",
+		"textmode-check-api-docs": "./src/scripts/check-public-api-docs.mjs",
+		"textmode-check-examples": "./src/scripts/check-examples.mjs"
+	},
+	"files": ["src", "policy.json"],
+	"peerDependencies": {
+		"husky": ">=9",
+		"typedoc": ">=0.28",
+		"typedoc-plugin-markdown": ">=4.11",
+		"typescript": ">=5.9"
+	},
+	"devDependencies": {
+		"typedoc": "^0.28.19",
+		"typedoc-plugin-markdown": "^4.11.0",
+		"typescript": "^5.9.2"
+	},
+	"scripts": {
+		"check": "node --check src/cli/check-deps.mjs && node --check src/scripts/check-examples.mjs",
+		"lint": "node --check src/cli/check-deps.mjs",
+		"test": "vitest run"
+	}
+}

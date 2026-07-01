@@ -1,0 +1,19 @@
+{
+	"name": "@textmode/tsconfig",
+	"version": "0.1.0",
+	"type": "module",
+	"exports": {
+		"./base.json": "./base.json",
+		"./typecheck.json": "./typecheck.json",
+		"./build.json": "./build.json",
+		"./dist.json": "./dist.json"
+	},
+	"files": ["base.json", "typecheck.json", "build.json", "dist.json"],
+	"peerDependencies": {
+		"typescript": ">=5.9"
+	},
+	"scripts": {
+		"check": "node -e \"JSON.parse(require('fs').readFileSync('base.json','utf8'))\"",
+		"lint": "node -e \"JSON.parse(require('fs').readFileSync('base.json','utf8'))\""
+	}
+}
