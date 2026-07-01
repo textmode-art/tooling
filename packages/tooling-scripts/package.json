@@ -11,13 +11,16 @@
 		"./typedoc-plugins/strip-api-self-links/index.js": "./src/typedoc-plugins/strip-api-self-links/index.js"
 	},
 	"bin": {
-		"install-husky": "./src/cli/install-husky.mjs",
-		"check-deps": "./src/cli/check-deps.mjs",
-		"textmode-add-api-links": "./src/scripts/add-api-doc-links.mjs",
-		"textmode-check-api-docs": "./src/scripts/check-public-api-docs.mjs",
-		"textmode-check-examples": "./src/scripts/check-examples.mjs"
+		"install-husky": "src/cli/install-husky.mjs",
+		"check-deps": "src/cli/check-deps.mjs",
+		"textmode-add-api-links": "src/scripts/add-api-doc-links.mjs",
+		"textmode-check-api-docs": "src/scripts/check-public-api-docs.mjs",
+		"textmode-check-examples": "src/scripts/check-examples.mjs"
 	},
-	"files": ["src", "policy.json"],
+	"files": [
+		"src",
+		"policy.json"
+	],
 	"peerDependencies": {
 		"husky": ">=9",
 		"typedoc": ">=0.28",
