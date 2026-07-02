@@ -6,7 +6,10 @@
 		".": "./index.jsonc",
 		"./index.jsonc": "./index.jsonc"
 	},
-	"files": ["index.jsonc"],
+	"files": [
+		"index.jsonc",
+		"README.md"
+	],
 	"peerDependencies": {
 		"markdownlint-cli2": ">=0.22"
 	},

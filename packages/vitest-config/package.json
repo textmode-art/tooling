@@ -10,7 +10,11 @@
 			"import": "./index.js"
 		}
 	},
-	"files": ["index.js", "index.d.ts"],
+	"files": [
+		"index.js",
+		"index.d.ts",
+		"README.md"
+	],
 	"peerDependencies": {
 		"vitest": ">=3"
 	},

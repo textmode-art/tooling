@@ -8,7 +8,13 @@
 		"./build.json": "./build.json",
 		"./dist.json": "./dist.json"
 	},
-	"files": ["base.json", "typecheck.json", "build.json", "dist.json"],
+	"files": [
+		"base.json",
+		"typecheck.json",
+		"build.json",
+		"dist.json",
+		"README.md"
+	],
 	"peerDependencies": {
 		"typescript": ">=5.9"
 	},

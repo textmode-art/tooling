@@ -6,7 +6,10 @@
 	"exports": {
 		".": "./index.js"
 	},
-	"files": ["index.js", "README.md"],
+	"files": [
+		"index.js",
+		"README.md"
+	],
 	"peerDependencies": {
 		"semantic-release": ">=25"
 	},

@@ -19,7 +19,8 @@
 	},
 	"files": [
 		"src",
-		"policy.json"
+		"policy.json",
+		"README.md"
 	],
 	"peerDependencies": {
 		"husky": ">=9",
