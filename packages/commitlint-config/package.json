@@ -11,7 +11,7 @@
 		"@commitlint/cli": ">=20"
 	},
 	"dependencies": {
-		"@commitlint/config-conventional": "^20.5.0"
+		"@commitlint/config-conventional": "^21.2.0"
 	},
 	"scripts": {
 		"check": "node --check index.js",
