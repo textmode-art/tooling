@@ -1,14 +1,11 @@
 {
 	"name": "@textmode/tooling-scripts",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"type": "module",
 	"exports": {
 		"./config": "./src/config/create-config.mjs",
-		"./typedoc-plugins/accessor-docs-normalizer/index.js": "./src/typedoc-plugins/accessor-docs-normalizer/index.js",
-		"./typedoc-plugins/all-member-pages-router/index.js": "./src/typedoc-plugins/all-member-pages-router/index.js",
-		"./typedoc-plugins/api-frontmatter/index.js": "./src/typedoc-plugins/api-frontmatter/index.js",
-		"./typedoc-plugins/include-code-examples/index.js": "./src/typedoc-plugins/include-code-examples/index.js",
-		"./typedoc-plugins/strip-api-self-links/index.js": "./src/typedoc-plugins/strip-api-self-links/index.js"
+		"./scripts/*": "./src/scripts/*",
+		"./typedoc-plugins/*": "./src/typedoc-plugins/*"
 	},
 	"bin": {
 		"install-husky": "src/cli/install-husky.mjs",
@@ -19,7 +16,8 @@
 	},
 	"files": [
 		"src",
-		"policy.json"
+		"policy.json",
+		"README.md"
 	],
 	"peerDependencies": {
 		"husky": ">=9",

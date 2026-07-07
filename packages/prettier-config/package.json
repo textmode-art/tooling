@@ -6,7 +6,10 @@
 	"exports": {
 		".": "./index.js"
 	},
-	"files": ["index.js"],
+	"files": [
+		"index.js",
+		"README.md"
+	],
 	"peerDependencies": {
 		"prettier": ">=3"
 	},
