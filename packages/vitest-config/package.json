@@ -16,7 +16,7 @@
 		"README.md"
 	],
 	"peerDependencies": {
-		"vitest": ">=3"
+		"vitest": ">=4"
 	},
 	"dependencies": {
 		"@vitest/coverage-v8": "^4.1.10"
