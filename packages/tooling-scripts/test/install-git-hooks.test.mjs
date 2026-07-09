@@ -44,6 +44,25 @@ describe('install-git-hooks', () => {
 		expect(fs.readFileSync(hookPath, 'utf8')).toBe('#!/bin/sh\necho custom\n');
 	});
 
+	it('updates previously installed managed hooks on rerun', () => {
+		const directory = createRepository();
+
+		execFileSync(process.execPath, [cliPath], { cwd: directory });
+
+		const hookPath = path.join(directory, '.git', 'hooks', 'pre-commit');
+		const firstContent = fs.readFileSync(hookPath, 'utf8');
+		expect(firstContent).toContain('# textmode-tooling managed hook');
+
+		fs.writeFileSync(hookPath, `${firstContent}# appended comment\n`);
+
+		execFileSync(process.execPath, [cliPath], { cwd: directory });
+
+		const updatedContent = fs.readFileSync(hookPath, 'utf8');
+		expect(updatedContent).toContain('# textmode-tooling managed hook');
+		expect(updatedContent).toContain('export PATH');
+		expect(updatedContent).not.toContain('# appended comment');
+	});
+
 	it('replaces the legacy Husky hook path', () => {
 		const directory = createRepository();
 		execFileSync('git', ['config', '--local', 'core.hooksPath', '.husky/_'], { cwd: directory });

@@ -70,7 +70,7 @@ for (const hookName of fs.readdirSync(sourceDir)) {
 	}
 
 	const targetPath = path.join(hooksDir, hookName);
-	if (fs.existsSync(targetPath) && !fs.readFileSync(targetPath, 'utf8').startsWith(MANAGED_MARKER)) {
+	if (fs.existsSync(targetPath) && !fs.readFileSync(targetPath, 'utf8').includes(MANAGED_MARKER)) {
 		console.warn(`Skipping existing unmanaged Git hook: ${targetPath}`);
 		continue;
 	}
