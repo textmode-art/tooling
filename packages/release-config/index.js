@@ -1,4 +1,44 @@
-export function createReleaseConfig({ githubAssets = [] } = {}) {
+import fs from 'node:fs';
+import path from 'node:path';
+
+function collectBundleAssets(value, assets) {
+	if (typeof value === 'string') {
+		if (value.startsWith('./dist/') && /\.(?:[cm]?js)$/.test(value)) {
+			assets.add(value.slice(2));
+		}
+		return;
+	}
+
+	if (Array.isArray(value)) {
+		for (const item of value) {
+			collectBundleAssets(item, assets);
+		}
+		return;
+	}
+
+	if (value && typeof value === 'object') {
+		for (const item of Object.values(value)) {
+			collectBundleAssets(item, assets);
+		}
+	}
+}
+
+export function githubAssetsFromPackageJson(packageJson) {
+	const assets = new Set();
+	collectBundleAssets(packageJson.exports, assets);
+	return [...assets].sort();
+}
+
+function githubAssetsFromCurrentPackage() {
+	const packagePath = path.resolve(process.cwd(), 'package.json');
+	if (!fs.existsSync(packagePath)) {
+		return [];
+	}
+
+	return githubAssetsFromPackageJson(JSON.parse(fs.readFileSync(packagePath, 'utf8')));
+}
+
+export function createReleaseConfig({ githubAssets = githubAssetsFromCurrentPackage() } = {}) {
 	return {
 		branches: [
 			'main',

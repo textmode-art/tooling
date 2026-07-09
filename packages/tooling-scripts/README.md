@@ -2,14 +2,14 @@
 
 Shared maintenance scripts and TypeDoc plugins for the textmode.js ecosystem.
 
-This package collects the repository glue used by textmode.js libraries: Husky
+This package collects the repository glue used by textmode.js libraries: Git
 hook installation, dependency policy checks, API documentation checks, example
 validation, and TypeDoc Markdown plugins for the public docs site.
 
 ## Installation
 
 ```bash
-npm install -D @textmode/tooling-scripts husky typedoc typedoc-plugin-markdown typescript
+npm install -D @textmode/tooling-scripts typedoc typedoc-plugin-markdown typescript
 ```
 
 Install only the peer tools used by your repository. For example, a package that
@@ -19,7 +19,7 @@ only uses `check-deps` does not need TypeDoc.
 
 | Binary                    | Purpose                                                           |
 | ------------------------- | ----------------------------------------------------------------- |
-| `install-husky`           | Copies shared Husky hooks into `.husky`                           |
+| `install-git-hooks`       | Installs shared hooks directly into Git's hooks directory         |
 | `check-deps`              | Checks package dependencies against the bundled dependency policy |
 | `textmode-add-api-links`  | Adds API reference `@see` links to source JSDoc                   |
 | `textmode-check-api-docs` | Validates public API docs, examples, and API links                |
@@ -30,7 +30,7 @@ Example package scripts:
 ```json
 {
 	"scripts": {
-		"prepare": "husky && install-husky",
+		"prepare": "install-git-hooks",
 		"check:deps": "check-deps",
 		"check:api-docs": "textmode-check-api-docs",
 		"check:examples": "textmode-check-examples"
@@ -77,6 +77,11 @@ TypeDoc usage:
 	]
 }
 ```
+
+The shared TypeDoc defaults and Prettier exclusions are also published as:
+
+- `@textmode/tooling-scripts/typedoc.base.json`
+- `@textmode/tooling-scripts/prettierignore`
 
 ## Repository Expectations
 

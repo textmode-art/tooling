@@ -14,21 +14,16 @@ npm install -D @textmode/release-config semantic-release
 
 ## Usage
 
-```javascript
-// .releaserc.js
-import { createReleaseConfig } from '@textmode/release-config';
-
-export default createReleaseConfig({
-	githubAssets: ['dist/textmode.esm.js', 'dist/textmode.umd.js'],
-});
+```json
+{
+	"release": {
+		"extends": "@textmode/release-config"
+	}
+}
 ```
 
-For packages that do not attach release assets, use the default export:
-
-```javascript
-// .releaserc.js
-export { default } from '@textmode/release-config';
-```
+The shared config derives GitHub release assets from JavaScript entries in the
+package's `exports` field.
 
 ## Release Flow
 
@@ -52,13 +47,12 @@ metadata back to the release branch.
 
 ## API
 
-| Export                  | Purpose                                                     |
-| ----------------------- | ----------------------------------------------------------- |
-| `default`               | Ready-to-use release config with no GitHub assets           |
-| `createReleaseConfig()` | Builds a release config with package-specific GitHub assets |
+| Export                  | Purpose                                                      |
+| ----------------------- | ------------------------------------------------------------ |
+| `default`               | Ready-to-use release config with assets derived from exports |
+| `createReleaseConfig()` | Builds a release config with optional explicit GitHub assets |
 
 ## Notes
 
-This config expects a package-level `build` script. Keep package-specific
-artifact paths in the `githubAssets` array instead of forking the shared release
-flow.
+This config expects a package-level `build` script. Keep publishable JavaScript
+bundle paths in `exports` instead of forking the shared release flow.

@@ -22,7 +22,7 @@
 		"@semantic-release/release-notes-generator": "^14.1.0"
 	},
 	"scripts": {
-		"check": "node --check index.js",
+		"check": "node --check index.js && vitest run",
 		"lint": "node --check index.js"
 	}
 }
