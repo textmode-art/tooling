@@ -60,6 +60,9 @@ if (!hooksDir) {
 
 fs.mkdirSync(hooksDir, { recursive: true });
 
+const nodeBinDir = path.dirname(process.execPath);
+const hookPrologue = `PATH="${nodeBinDir}:./node_modules/.bin:$PATH"\nexport PATH`;
+
 for (const hookName of fs.readdirSync(sourceDir)) {
 	const sourcePath = path.join(sourceDir, hookName);
 	if (!fs.statSync(sourcePath).isFile()) {
@@ -73,7 +76,7 @@ for (const hookName of fs.readdirSync(sourceDir)) {
 	}
 
 	const source = fs.readFileSync(sourcePath, 'utf8');
-	fs.writeFileSync(targetPath, `#!/bin/sh\n${MANAGED_MARKER}\n${source}`);
+	fs.writeFileSync(targetPath, `#!/bin/sh\n${MANAGED_MARKER}\n${hookPrologue}\n${source}`);
 	fs.chmodSync(targetPath, 0o755);
 	console.log(`Installed Git hook: ${hookName}`);
 }

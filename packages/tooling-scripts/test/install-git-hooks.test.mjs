@@ -23,12 +23,15 @@ afterEach(() => {
 });
 
 describe('install-git-hooks', () => {
-	it('installs managed executable hooks', () => {
+	it('installs managed executable hooks with PATH setup', () => {
 		const directory = createRepository();
 		execFileSync(process.execPath, [cliPath], { cwd: directory });
 
 		const hookPath = path.join(directory, '.git', 'hooks', 'pre-push');
-		expect(fs.readFileSync(hookPath, 'utf8')).toContain('# textmode-tooling managed hook');
+		const hookContent = fs.readFileSync(hookPath, 'utf8');
+		expect(hookContent).toContain('# textmode-tooling managed hook');
+		expect(hookContent).toContain('export PATH');
+		expect(hookContent).toContain('./node_modules/.bin');
 		expect(fs.statSync(hookPath).mode & 0o111).not.toBe(0);
 	});
 

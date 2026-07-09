@@ -1,6 +1,6 @@
 {
 	"name": "@textmode/tooling-scripts",
-	"version": "0.3.2",
+	"version": "0.3.3",
 	"type": "module",
 	"exports": {
 		"./config": "./src/config/create-config.mjs",
