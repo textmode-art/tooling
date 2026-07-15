@@ -10,6 +10,7 @@ import {
 	DOCSTRING_TARGET_KINDS,
 	DOCSTRING_TARGET_KINDS_WITH_ACCESSORS,
 	ENTRY_POINT,
+	ENTRY_POINTS,
 	EXAMPLE_TARGET_KINDS,
 	EXAMPLE_TARGET_KINDS_WITH_ACCESSORS,
 	TARGET_KINDS,
@@ -70,9 +71,10 @@ async function main() {
 
 		const routes = await readOrGenerateMarkdownRoutes(API_DOCS_DIR);
 		const { docstringTargetKinds, exampleTargetKinds } = getTargetKinds(options);
+		const primaryEntryPoint = ENTRY_POINTS[0];
 		const project = await loadTypeDocProject({
 			entryPoint: ENTRY_POINT,
-			tsconfig: ENTRY_POINT.startsWith('typedoc-entrypoints/') ? 'tsconfig.typedoc.json' : 'tsconfig.json',
+			tsconfig: primaryEntryPoint.tsconfig,
 			errorMessage: 'TypeDoc failed to resolve the public API surface.',
 		});
 		const apiLinkReflections = getIncludedReflections(project, TARGET_KINDS);
