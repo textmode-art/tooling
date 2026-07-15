@@ -1,0 +1,79 @@
+@layer tokens {
+	:root,
+	:host {
+		color-scheme: dark;
+
+		/* Primitive palette */
+		--tm-color-black: #0a0a0a;
+		--tm-color-black-raised: #101010;
+		--tm-color-black-elevated: #171717;
+		--tm-color-white: #f2f2ec;
+		--tm-color-white-muted: #d8d8d2;
+		--tm-color-gray: #9a9a95;
+		--tm-color-gray-dark: #343432;
+		--tm-color-line: #5a5a56;
+		--tm-color-line-muted: #292927;
+		--tm-color-crimson: #b11226;
+		--tm-color-crimson-readable: #ef4960;
+		--tm-color-danger: #ff7e8c;
+
+		/* Semantic color roles */
+		--tm-ink: var(--tm-color-black);
+		--tm-surface: var(--tm-color-black-raised);
+		--tm-surface-raised: var(--tm-color-black-elevated);
+		--tm-paper: var(--tm-color-white);
+		--tm-paper-muted: var(--tm-color-white-muted);
+		--tm-text-muted: var(--tm-color-gray);
+		--tm-rule: var(--tm-color-line);
+		--tm-rule-muted: var(--tm-color-line-muted);
+		--tm-signal: var(--tm-color-crimson);
+		--tm-signal-text: var(--tm-color-crimson-readable);
+		--tm-error: var(--tm-color-danger);
+		--tm-focus: var(--tm-color-white);
+
+		/* Typography */
+		--tm-font-display: 'Monogram Extended';
+		--tm-font-interface: 'Monogram Extended';
+		--tm-font-copy: 'Monogram Extended';
+		--tm-font-code: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+		--tm-type-meta: 1rem;
+		--tm-type-control: 1.5rem;
+		--tm-type-copy: 1.5rem;
+		--tm-type-copy-large: 1.5rem;
+		--tm-type-title: 6rem;
+		--tm-leading-tight: 0.82;
+		--tm-leading-copy: 1.18;
+		--tm-tracking-display: -0.02em;
+
+		/* Geometry and layout */
+		--tm-space-1: 0.25rem;
+		--tm-space-2: 0.5rem;
+		--tm-space-3: 0.75rem;
+		--tm-space-4: 1rem;
+		--tm-space-5: 1.5rem;
+		--tm-space-6: 2rem;
+		--tm-space-7: 3rem;
+		--tm-space-8: 4rem;
+		--tm-page-pad: clamp(0.75rem, 1.8vw, 1.75rem);
+		--tm-header-height: 3.75rem;
+		--tm-control-height: 2.75rem;
+		--tm-section-height: calc(100svh - var(--tm-header-height));
+		--tm-section-rail-width: 3rem;
+		--tm-section-pager-height: 3rem;
+		--tm-rule-width: 1px;
+		--tm-touch-target: 2.75rem;
+
+		/* Motion and stacking */
+		--tm-duration-fast: 120ms;
+		--tm-duration-state: 180ms;
+		--tm-duration-section: 280ms;
+		--tm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+		--tm-z-dropdown: 20;
+		--tm-z-sticky: 30;
+		--tm-z-rail: 35;
+		--tm-z-modal-backdrop: 40;
+		--tm-z-modal: 50;
+		--tm-z-toast: 60;
+		--tm-z-tooltip: 70;
+	}
+}
