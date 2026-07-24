@@ -33,7 +33,7 @@
 	"indexFormat": "table",
 	"parametersFormat": "table",
 	"interfacePropertiesFormat": "table",
-	"enumMembersFormat": "table",
+	"enumMembersFormat": "list",
 	"propertyMembersFormat": "table",
 	"typeDeclarationFormat": "table",
 	"cleanOutputDir": true
