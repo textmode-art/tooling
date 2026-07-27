@@ -1,6 +1,6 @@
 {
 	"name": "@textmode/tooling-scripts",
-	"version": "0.3.1",
+	"version": "0.3.8",
 	"type": "module",
 	"exports": {
 		"./config": "./src/config/create-config.mjs",
@@ -8,15 +8,14 @@
 		"./typedoc-plugins/*": "./src/typedoc-plugins/*"
 	},
 	"bin": {
+		"install-git-hooks": "src/cli/install-husky.mjs",
 		"install-husky": "src/cli/install-husky.mjs",
-		"check-deps": "src/cli/check-deps.mjs",
 		"textmode-add-api-links": "src/scripts/add-api-doc-links.mjs",
 		"textmode-check-api-docs": "src/scripts/check-public-api-docs.mjs",
 		"textmode-check-examples": "src/scripts/check-examples.mjs"
 	},
 	"files": [
 		"src",
-		"policy.json",
 		"README.md"
 	],
 	"peerDependencies": {
@@ -31,8 +30,8 @@
 		"typescript": "^6.0.3"
 	},
 	"scripts": {
-		"check": "node --check src/cli/check-deps.mjs && node --check src/scripts/check-examples.mjs",
-		"lint": "node --check src/cli/check-deps.mjs",
+		"check": "node --check src/cli/install-husky.mjs && node --check src/scripts/check-examples.mjs",
+		"lint": "node --check src/cli/install-husky.mjs",
 		"test": "vitest run"
 	}
 }
