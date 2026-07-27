@@ -1,0 +1,93 @@
+@layer textmode-foundations {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	html {
+		background: var(--tm-ink);
+		color-scheme: dark;
+		font-synthesis: none;
+		-moz-osx-font-smoothing: grayscale;
+		-webkit-font-smoothing: none;
+	}
+
+	body {
+		background: var(--tm-ink);
+		color: var(--tm-paper);
+		font-family: var(--tm-font-interface);
+		text-rendering: geometricPrecision;
+	}
+
+	button,
+	input,
+	select,
+	textarea {
+		font: inherit;
+	}
+
+	button,
+	input,
+	select,
+	summary,
+	a {
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: rgb(242 242 236 / 18%);
+	}
+
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+	}
+
+	p,
+	dd,
+	figcaption {
+		text-wrap: pretty;
+	}
+
+	::selection {
+		background: var(--tm-paper);
+		color: var(--tm-ink);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--tm-focus);
+		outline-offset: 3px;
+	}
+
+	[aria-disabled='true'],
+	:disabled {
+		cursor: not-allowed;
+		opacity: 0.5;
+	}
+
+	@media (forced-colors: active) {
+		:focus-visible {
+			outline-color: Highlight;
+		}
+
+		[aria-current='page'],
+		[aria-current='location'],
+		[aria-current='true'],
+		[aria-pressed='true'] {
+			outline: 2px solid Highlight;
+			outline-offset: -2px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+
+		*,
+		*::before,
+		*::after {
+			scroll-behavior: auto;
+			transition-duration: 0.01ms;
+		}
+	}
+}

@@ -14,16 +14,16 @@ npm install -D @textmode/commitlint-config @commitlint/cli
 
 ## Usage
 
-```javascript
-// commitlint.config.js
-export { default } from '@textmode/commitlint-config';
+```json
+{
+	"commitlint": {
+		"extends": ["@textmode/commitlint-config"]
+	}
+}
 ```
 
-With Husky, wire commitlint into `.husky/commit-msg`:
-
-```sh
-npx commitlint --edit "$1"
-```
+The `install-git-hooks` binary from `@textmode/tooling-scripts` installs a managed
+`commit-msg` hook that runs commitlint automatically; no manual hook wiring is needed.
 
 ## What It Includes
 

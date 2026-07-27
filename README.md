@@ -13,6 +13,7 @@ repositories.
 | Package                                                                     | Purpose                                 |
 | --------------------------------------------------------------------------- | --------------------------------------- |
 | [`@textmode/commitlint-config`](./packages/commitlint-config/README.md)     | Shared Conventional Commit rules        |
+| [`@textmode/design-system`](./packages/design-system/README.md)             | React-free visual foundations and CSS primitives |
 | [`@textmode/eslint-config`](./packages/eslint-config/README.md)             | Shared ESLint flat config               |
 | [`@textmode/markdownlint-config`](./packages/markdownlint-config/README.md) | Shared Markdown lint rules              |
 | [`@textmode/prettier-config`](./packages/prettier-config/README.md)         | Shared Prettier formatting              |

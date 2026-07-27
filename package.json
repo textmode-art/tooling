@@ -9,8 +9,7 @@
 		"test": "pnpm --filter @textmode/tooling-scripts test",
 		"lint": "pnpm -r lint",
 		"format": "prettier --write .",
-		"check:format": "prettier --check .",
-		"prepare": "husky"
+		"check:format": "prettier --check ."
 	},
 	"devDependencies": {
 		"@commitlint/cli": "^21.2.1",

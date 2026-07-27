@@ -13,12 +13,17 @@ npm install -D @textmode/eslint-config eslint
 
 ## Usage
 
-```javascript
-// eslint.config.js
-export { default } from '@textmode/eslint-config';
+Reference this package directly in a lint script without a project-level config file:
+
+```json
+{
+	"scripts": {
+		"lint": "eslint --config ./node_modules/@textmode/eslint-config/index.js src"
+	}
+}
 ```
 
-For package-specific overrides, compose it with `defineConfig()`:
+For package-specific overrides, create an `eslint.config.js` and compose with `defineConfig()`:
 
 ```javascript
 // eslint.config.js

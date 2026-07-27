@@ -8,7 +8,7 @@ const INCLUDE_CODE_PATTERN = /\{@includeCode\s+([^}\s]+)[^}]*\}/g;
 const MANIFEST_KEYS = new Set(['version', 'description', 'groups']);
 const GROUP_KEYS = new Set(['name', 'description', 'examples', 'subgroups']);
 const SUBGROUP_KEYS = new Set(['name', 'description', 'examples']);
-const EXAMPLE_KEYS = new Set(['title', 'description', 'sourceFile']);
+const EXAMPLE_KEYS = new Set(['title', 'description', 'sourceFile', 'status']);
 
 export const EXAMPLES_DIR = 'examples';
 export const EXAMPLES_INDEX = path.join(EXAMPLES_DIR, 'index.html');
@@ -271,6 +271,17 @@ export function validateExamplesManifest(manifest, options = {}) {
 
 		if (typeof example.title !== 'string' || example.title.length === 0) {
 			issues.push(`Manifest example "${example.sourceFile}" is missing a title.`);
+		}
+
+		if (
+			example.status !== undefined &&
+			example.status !== 'good' &&
+			example.status !== 'bad' &&
+			example.status !== 'unrated'
+		) {
+			issues.push(
+				`Manifest example "${example.sourceFile}" status must be "good", "bad", or "unrated", but found "${example.status}".`
+			);
 		}
 
 		if (!example.sourceFile.startsWith(`${examplesDir}/`) || !example.sourceFile.endsWith('/sketch.js')) {

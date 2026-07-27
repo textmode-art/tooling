@@ -1,8 +1,8 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"packageRules": [
-		{ "matchPackageNames": ["jsdom"], "allowedVersions": "^27.4.0" },
-		{ "matchPackageNames": ["semantic-release"], "allowedVersions": "^25.0.3" },
+		{ "matchPackageNames": ["jsdom"], "allowedVersions": "^29.1.1" },
+		{ "matchPackageNames": ["semantic-release"], "allowedVersions": "^25.0.5" },
 		{
 			"matchPackageNames": [
 				"@semantic-release/commit-analyzer",
@@ -12,7 +12,7 @@
 				"@semantic-release/exec",
 				"@semantic-release/git"
 			],
-			"allowedVersions": "<latest>"
+			"allowedVersions": "<10"
 		},
 		{
 			"matchPackageNames": [
@@ -21,14 +21,16 @@
 				"typedoc-plugin-frontmatter",
 				"typedoc-vitepress-theme"
 			],
-			"allowedVersions": "<latest>"
+			"allowedVersions": "<5"
 		},
-		{ "matchPackageNames": ["vite"], "allowedVersions": "^6.3.4" },
-		{ "matchPackageNames": ["vitest", "@vitest/ui", "@vitest/coverage-v8"], "allowedVersions": "^3.1.2" },
-		{ "matchPackageNames": ["typescript"], "allowedVersions": "^5.9.2" },
+		{ "matchPackageNames": ["vite"], "allowedVersions": "^8.1.3" },
+		{ "matchPackageNames": ["vitest", "@vitest/ui", "@vitest/coverage-v8"], "allowedVersions": "^4.1.10" },
+		{ "matchPackageNames": ["typescript"], "allowedVersions": "^6.0.3" },
 		{
 			"matchPackageNames": ["eslint", "typescript-eslint", "eslint-plugin-jsdoc", "globals"],
-			"allowedVersions": "<latest>"
-		}
+			"allowedVersions": "<11"
+		},
+		{ "matchPackageNames": ["esbuild"], "allowedVersions": "^0.28.1" },
+		{ "matchPackageNames": ["prettier"], "allowedVersions": "^3.9.4" }
 	]
 }

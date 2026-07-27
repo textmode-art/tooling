@@ -1,0 +1,39 @@
+{
+	"readme": "none",
+	"excludeInternal": true,
+	"excludePrivate": true,
+	"excludeProtected": true,
+	"excludeExternals": false,
+	"includeVersion": false,
+	"disableSources": true,
+	"useCodeBlocks": true,
+	"jsDocCompatibility": {
+		"exampleTag": false
+	},
+	"exclude": ["**/node_modules/**"],
+	"sort": ["source-order"],
+	"logLevel": "Verbose",
+	"plugin": [
+		"typedoc-plugin-markdown",
+		"typedoc-plugin-frontmatter",
+		"typedoc-vitepress-theme",
+		"@textmode/tooling-scripts/typedoc-plugins/accessor-docs-normalizer/index.js",
+		"@textmode/tooling-scripts/typedoc-plugins/strip-api-self-links/index.js",
+		"@textmode/tooling-scripts/typedoc-plugins/include-code-examples/index.js",
+		"@textmode/tooling-scripts/typedoc-plugins/api-frontmatter/index.js"
+	],
+	"frontmatterGlobals": {
+		"layout": "doc",
+		"editLink": true
+	},
+	"frontmatterCommentTags": ["author", "since", "deprecated"],
+	"preserveFrontmatterCommentTags": false,
+	"frontmatterNamingConvention": "camelCase",
+	"indexFormat": "table",
+	"parametersFormat": "table",
+	"interfacePropertiesFormat": "table",
+	"enumMembersFormat": "list",
+	"propertyMembersFormat": "table",
+	"typeDeclarationFormat": "table",
+	"cleanOutputDir": true
+}

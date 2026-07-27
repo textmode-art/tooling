@@ -1,4 +1,4 @@
-import { Application, PackageJsonReader, TSConfigReader } from 'typedoc';
+import { Application, TSConfigReader } from 'typedoc';
 
 export async function loadTypeDocProject({ entryPoint, tsconfig = 'tsconfig.json', errorMessage }) {
 	const app = await Application.bootstrap(
@@ -13,7 +13,7 @@ export async function loadTypeDocProject({ entryPoint, tsconfig = 'tsconfig.json
 			emit: 'none',
 			logLevel: 'Error',
 		},
-		[new PackageJsonReader(), new TSConfigReader()]
+		[new TSConfigReader()]
 	);
 
 	const project = await app.convert();

@@ -1,6 +1,6 @@
 {
 	"name": "@textmode/release-config",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"type": "module",
 	"main": "index.js",
 	"exports": {
@@ -22,7 +22,7 @@
 		"@semantic-release/release-notes-generator": "^14.1.0"
 	},
 	"scripts": {
-		"check": "node --check index.js",
+		"check": "node --check index.js && vitest run",
 		"lint": "node --check index.js"
 	}
 }

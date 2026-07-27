@@ -14,24 +14,20 @@ npm install -D @textmode/markdownlint-config markdownlint-cli2
 
 ## Usage
 
-Create a markdownlint config that extends the package config:
+Add a `markdownlint-cli2` section to `package.json` that references the shared config
+and uses `--configPointer` to point markdownlint-cli2 at it:
 
-```jsonc
-// .markdownlint.jsonc
+```json
 {
-	"extends": "./node_modules/@textmode/markdownlint-config/index.jsonc",
-}
-```
-
-Then configure `markdownlint-cli2` for the repository:
-
-```jsonc
-// .markdownlint-cli2.jsonc
-{
-	"globs": ["**/*.md"],
-	"ignores": ["node_modules/**", "dist/**", "api/**", "**/CHANGELOG.md"],
-	"fix": false,
-	"outputFormatters": [["markdownlint-cli2-formatter-default"]],
+	"markdownlint-cli2": {
+		"globs": ["**/*.md"],
+		"ignores": ["node_modules/**", "dist/**", "api/**", "**/CHANGELOG.md"],
+		"fix": false,
+		"outputFormatters": [["markdownlint-cli2-formatter-default"]],
+		"config": {
+			"extends": "@textmode/markdownlint-config"
+		}
+	}
 }
 ```
 
@@ -40,7 +36,7 @@ Run it from a package script:
 ```json
 {
 	"scripts": {
-		"lint:md": "markdownlint-cli2"
+		"lint:md": "markdownlint-cli2 --config package.json --configPointer /markdownlint-cli2"
 	}
 }
 ```
@@ -59,6 +55,6 @@ Run it from a package script:
 
 ## Notes
 
-Use project-level `.markdownlint-cli2.jsonc` ignores for generated API docs,
-examples, changelogs, and other content that should not follow hand-authored
-documentation rules.
+Use project-level `ignores` (inside the `markdownlint-cli2` section of `package.json`)
+to exclude generated API docs, examples, changelogs, and other content that should
+not follow hand-authored documentation rules.
