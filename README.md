@@ -20,6 +20,7 @@ repositories.
 | [`@textmode/release-config`](./packages/release-config/README.md)           | Shared semantic-release flow                     |
 | [`@textmode/tooling-scripts`](./packages/tooling-scripts/README.md)         | Maintenance scripts and TypeDoc plugins          |
 | [`@textmode/tsconfig`](./packages/tsconfig/README.md)                       | Shared TypeScript presets                        |
+| [`@textmode/vite-plugin-glsl`](./packages/vite-plugin-glsl/README.md)       | Shared GLSL build plugin                         |
 | [`@textmode/vite-config`](./packages/vite-config/README.md)                 | Shared Vite library builds                       |
 | [`@textmode/vitest-config`](./packages/vitest-config/README.md)             | Shared Vitest workspace helper                   |
 
