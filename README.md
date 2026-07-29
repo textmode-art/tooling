@@ -10,17 +10,18 @@ repositories.
 
 ## Packages
 
-| Package                                                                     | Purpose                                 |
-| --------------------------------------------------------------------------- | --------------------------------------- |
-| [`@textmode/commitlint-config`](./packages/commitlint-config/README.md)     | Shared Conventional Commit rules        |
+| Package                                                                     | Purpose                                          |
+| --------------------------------------------------------------------------- | ------------------------------------------------ |
+| [`@textmode/commitlint-config`](./packages/commitlint-config/README.md)     | Shared Conventional Commit rules                 |
 | [`@textmode/design-system`](./packages/design-system/README.md)             | React-free visual foundations and CSS primitives |
-| [`@textmode/eslint-config`](./packages/eslint-config/README.md)             | Shared ESLint flat config               |
-| [`@textmode/markdownlint-config`](./packages/markdownlint-config/README.md) | Shared Markdown lint rules              |
-| [`@textmode/prettier-config`](./packages/prettier-config/README.md)         | Shared Prettier formatting              |
-| [`@textmode/release-config`](./packages/release-config/README.md)           | Shared semantic-release flow            |
-| [`@textmode/tooling-scripts`](./packages/tooling-scripts/README.md)         | Maintenance scripts and TypeDoc plugins |
-| [`@textmode/tsconfig`](./packages/tsconfig/README.md)                       | Shared TypeScript presets               |
-| [`@textmode/vitest-config`](./packages/vitest-config/README.md)             | Shared Vitest workspace helper          |
+| [`@textmode/eslint-config`](./packages/eslint-config/README.md)             | Shared ESLint flat config                        |
+| [`@textmode/markdownlint-config`](./packages/markdownlint-config/README.md) | Shared Markdown lint rules                       |
+| [`@textmode/prettier-config`](./packages/prettier-config/README.md)         | Shared Prettier formatting                       |
+| [`@textmode/release-config`](./packages/release-config/README.md)           | Shared semantic-release flow                     |
+| [`@textmode/tooling-scripts`](./packages/tooling-scripts/README.md)         | Maintenance scripts and TypeDoc plugins          |
+| [`@textmode/tsconfig`](./packages/tsconfig/README.md)                       | Shared TypeScript presets                        |
+| [`@textmode/vite-config`](./packages/vite-config/README.md)                 | Shared Vite library builds                       |
+| [`@textmode/vitest-config`](./packages/vitest-config/README.md)             | Shared Vitest workspace helper                   |
 
 ## Development
 

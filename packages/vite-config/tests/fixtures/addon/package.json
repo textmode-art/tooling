@@ -1,0 +1,16 @@
+{
+	"name": "textmode.fixture.js",
+	"version": "1.2.3",
+	"type": "module",
+	"main": "./dist/textmode.fixture.umd.js",
+	"module": "./dist/textmode.fixture.esm.js",
+	"exports": {
+		".": {
+			"import": "./dist/textmode.fixture.esm.js",
+			"require": "./dist/textmode.fixture.umd.js"
+		}
+	},
+	"peerDependencies": {
+		"textmode.js": ">=0.17.0"
+	}
+}

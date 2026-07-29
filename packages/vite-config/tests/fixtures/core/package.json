@@ -1,0 +1,13 @@
+{
+	"name": "textmode.js",
+	"version": "9.8.7",
+	"type": "module",
+	"main": "./dist/textmode.umd.js",
+	"module": "./dist/textmode.esm.js",
+	"exports": {
+		".": {
+			"import": "./dist/textmode.esm.js",
+			"require": "./dist/textmode.umd.js"
+		}
+	}
+}
