@@ -3,8 +3,8 @@
 Shared maintenance scripts and TypeDoc plugins for the textmode.js ecosystem.
 
 This package collects the repository glue used by textmode.js libraries: Git
-hook installation, dependency policy checks, API documentation checks, example
-validation, and TypeDoc Markdown plugins for the public docs site.
+hook installation, API documentation checks, example validation, and TypeDoc
+Markdown plugins for the public docs site.
 
 ## Installation
 
@@ -12,15 +12,13 @@ validation, and TypeDoc Markdown plugins for the public docs site.
 npm install -D @textmode/tooling-scripts typedoc typedoc-plugin-markdown typescript
 ```
 
-Install only the peer tools used by your repository. For example, a package that
-only uses `check-deps` does not need TypeDoc.
+Install only the peer tools used by your repository.
 
 ## Binaries
 
 | Binary                    | Purpose                                                           |
 | ------------------------- | ----------------------------------------------------------------- |
 | `install-git-hooks`       | Installs shared hooks directly into Git's hooks directory         |
-| `check-deps`              | Checks package dependencies against the bundled dependency policy |
 | `textmode-add-api-links`  | Adds API reference `@see` links to source JSDoc                   |
 | `textmode-check-api-docs` | Validates public API docs, examples, and API links                |
 | `textmode-check-examples` | Validates example gallery metadata and sketch conventions         |
@@ -31,7 +29,6 @@ Example package scripts:
 {
 	"scripts": {
 		"prepare": "install-git-hooks",
-		"check:deps": "check-deps",
 		"check:api-docs": "textmode-check-api-docs",
 		"check:examples": "textmode-check-examples"
 	}
@@ -93,9 +90,6 @@ consuming repository to provide:
 - generated API Markdown routes under the configured API docs directory;
 - public source entry points that TypeDoc can resolve;
 - example gallery files and manifests when `textmode-check-examples` is used.
-
-`check-deps` reads the dependency policy bundled with this package and compares
-it to the current working directory's `package.json`.
 
 ## Maintainer Notes
 
