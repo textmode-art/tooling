@@ -16,7 +16,6 @@ export interface DocsChecks {
 }
 
 export interface ExamplesPolicy {
-	checkSketches?: boolean;
 	forbidGallerySourceBase?: boolean;
 }
 

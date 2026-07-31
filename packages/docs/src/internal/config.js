@@ -17,7 +17,7 @@ const TOP_LEVEL_KEYS = new Set([
 	'typedoc',
 ]);
 const CHECK_KEYS = new Set(['apiLinks', 'docstrings', 'examples']);
-const EXAMPLE_KEYS = new Set(['checkSketches', 'forbidGallerySourceBase']);
+const EXAMPLE_KEYS = new Set(['forbidGallerySourceBase']);
 const LINK_ENTRY_POINT_KEYS = new Set(['path', 'tsconfig', 'namespaceExportsOnly']);
 const REFLECTION_KINDS = new Set([
 	'class',
@@ -286,7 +286,6 @@ export async function resolveDocsConfig({ cwd = process.cwd(), configPath: reque
 		config.examples === false
 			? false
 			: {
-					checkSketches: config.examples?.checkSketches ?? true,
 					forbidGallerySourceBase: config.examples?.forbidGallerySourceBase ?? true,
 				};
 	const outputDir = out ?? config.outputDir ?? `api/${packageJson.name}`;
@@ -335,8 +334,6 @@ export async function resolveDocsConfig({ cwd = process.cwd(), configPath: reque
 				config.examples === false
 					? 'textmode.docs.config.mjs'
 					: {
-							checkSketches:
-								config.examples?.checkSketches !== undefined ? 'textmode.docs.config.mjs' : 'default',
 							forbidGallerySourceBase:
 								config.examples?.forbidGallerySourceBase !== undefined
 									? 'textmode.docs.config.mjs'

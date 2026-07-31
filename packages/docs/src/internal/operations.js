@@ -141,10 +141,6 @@ export function examplesCheck(config) {
 
 	const files = getManifestExamples(manifest).map((example) => example.sourceFile);
 	console.log(`Found ${files.length} manifest examples from examples/manifest.json.`);
-	if (!config.examples.checkSketches) {
-		console.log('Sketch convention checks are disabled for this package.');
-		return true;
-	}
 
 	let passedCount = 0;
 	let failedCount = 0;

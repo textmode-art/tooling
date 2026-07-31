@@ -60,7 +60,6 @@ export default defineDocs({
 		examples: ['function', 'method', 'accessor'],
 	},
 	examples: {
-		checkSketches: true,
 		forbidGallerySourceBase: true,
 	},
 	typedoc: {},

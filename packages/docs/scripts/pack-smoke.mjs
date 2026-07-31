@@ -64,7 +64,7 @@ try {
 		cwd: consumerRoot,
 		encoding: 'utf8',
 	}).trim();
-	if (version !== '0.1.0') {
+	if (version !== '0.2.0') {
 		throw new Error(`Installed textmode-docs reported unexpected version ${version}.`);
 	}
 	console.log('Packed @textmode/docs installed and executed in a clean npm consumer.');

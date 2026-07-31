@@ -63,7 +63,6 @@ describe('documentation configuration', () => {
 				examples: DEFAULT_EXAMPLE_KINDS,
 			},
 			examples: {
-				checkSketches: true,
 				forbidGallerySourceBase: true,
 			},
 			origins: {

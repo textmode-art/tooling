@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 const temporaryDirectories = [];
 const cliPath = path.resolve(new URL('../src/cli/textmode-docs.mjs', import.meta.url).pathname);
-const defineDocsUrl = new URL('../src/index.js', import.meta.url).href;
 
 function createFixture() {
 	const projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'textmode-docs-cli-'));
@@ -33,12 +32,6 @@ function createFixture() {
 			},
 			include: ['src'],
 		})
-	);
-	fs.writeFileSync(
-		path.join(projectRoot, 'textmode.docs.config.mjs'),
-		`import { defineDocs } from ${JSON.stringify(defineDocsUrl)};
-export default defineDocs({ examples: { checkSketches: false } });
-`
 	);
 	fs.writeFileSync(
 		path.join(projectRoot, 'src', 'index.ts'),
@@ -76,7 +69,22 @@ export function greet(name: string): string {
 	);
 	fs.writeFileSync(
 		path.join(projectRoot, 'examples', 'hello', 'sketch.js'),
-		'/**\n * @title Hello\n */\nimport { greet } from "../../src/index.ts";\ngreet("Ada");\n'
+		`/**
+ * @title Hello
+ */
+const t = textmode.create({
+\twidth: window.innerWidth,
+\theight: window.innerHeight,
+\tfontSize: 8,
+});
+const label = t.layers.add();
+const left = -Math.floor(t.grid.cols / 2);
+const top = -Math.floor(t.grid.rows / 2);
+
+function windowResized() {
+\tresizeCanvas(window.innerWidth, window.innerHeight);
+}
+`
 	);
 	return projectRoot;
 }
@@ -151,6 +159,7 @@ describe('textmode-docs CLI', () => {
 		fs.writeFileSync(path.join(staleOutput, 'stale.md'), '# stale\n');
 		const check = runCli(projectRoot, ['check']);
 		expect(check.status, `${check.stdout}\n${check.stderr}`).toBe(0);
+		expect(check.stdout).toContain('Results: 1 passed, 0 failed, 0 skipped.');
 		expect(fs.readdirSync(staleOutput)).toEqual(['stale.md']);
 	}, 20_000);
 
