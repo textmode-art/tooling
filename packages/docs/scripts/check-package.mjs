@@ -28,8 +28,8 @@ if (manifest.exports?.['.']?.import !== './src/index.js') {
 if (manifest.exports?.['.']?.types !== './index.d.ts') {
 	throw new Error('The package root must export ./index.d.ts for TypeScript consumers.');
 }
-if (manifest.bin?.['textmode-docs'] !== './src/cli/textmode-docs.mjs') {
-	throw new Error('The textmode-docs binary must point to ./src/cli/textmode-docs.mjs.');
+if (manifest.bin?.['textmode-docs'] !== 'src/cli/textmode-docs.mjs') {
+	throw new Error('The textmode-docs binary must point to src/cli/textmode-docs.mjs.');
 }
 if (manifest.peerDependencies?.typescript !== '>=5.9 <7') {
 	throw new Error('TypeScript must remain the only consumer-owned peer dependency.');

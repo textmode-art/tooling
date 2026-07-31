@@ -27,7 +27,7 @@
 		}
 	},
 	"bin": {
-		"textmode-docs": "./src/cli/textmode-docs.mjs"
+		"textmode-docs": "src/cli/textmode-docs.mjs"
 	},
 	"files": [
 		"src",
