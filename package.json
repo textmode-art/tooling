@@ -6,7 +6,7 @@
 	"packageManager": "pnpm@10.0.0",
 	"scripts": {
 		"check": "pnpm -r check",
-		"test": "pnpm --filter @textmode/tooling-scripts test",
+		"test": "pnpm -r --if-present test",
 		"lint": "pnpm -r lint",
 		"format": "prettier --write .",
 		"check:format": "prettier --check ."

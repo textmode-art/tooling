@@ -1,37 +1,19 @@
 {
 	"name": "@textmode/tooling-scripts",
-	"version": "0.3.9",
+	"version": "0.4.0",
 	"type": "module",
 	"exports": {
-		"./config": "./src/config/create-config.mjs",
-		"./typedoc.base.json": "./src/typedoc.base.json",
-		"./typedoc.member-pages.base.json": "./src/typedoc.member-pages.base.json",
-		"./prettierignore": "./src/prettierignore",
-		"./scripts/*": "./src/scripts/*",
-		"./typedoc-plugins/*": "./src/typedoc-plugins/*"
+		"./prettierignore": "./src/prettierignore"
 	},
 	"bin": {
-		"install-git-hooks": "src/cli/install-git-hooks.mjs",
-		"textmode-add-api-links": "src/scripts/add-api-doc-links.mjs",
-		"textmode-check-api-docs": "src/scripts/check-public-api-docs.mjs",
-		"textmode-check-examples": "src/scripts/check-examples.mjs"
+		"install-git-hooks": "src/cli/install-git-hooks.mjs"
 	},
 	"files": [
 		"src",
 		"README.md"
 	],
-	"peerDependencies": {
-		"typedoc": ">=0.28",
-		"typedoc-plugin-markdown": ">=4.11",
-		"typescript": ">=5.9 <7"
-	},
-	"devDependencies": {
-		"typedoc": "^0.28.20",
-		"typedoc-plugin-markdown": "^4.12.0",
-		"typescript": "^6.0.3"
-	},
 	"scripts": {
-		"check": "node --check src/cli/install-git-hooks.mjs && node --check src/scripts/check-examples.mjs",
+		"check": "npm run lint && npm run test",
 		"lint": "node --check src/cli/install-git-hooks.mjs",
 		"test": "vitest run"
 	}

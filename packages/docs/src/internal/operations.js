@@ -1,0 +1,271 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+import { ReflectionKind } from 'typedoc';
+
+import { collectApiDocIssues, countApiDocIssues, createApiLinkTargets } from './lib/api-doc-checks.mjs';
+import { readMarkdownRoutes } from './lib/api-doc-routes.mjs';
+import {
+	checkSketch,
+	getManifestExamples,
+	readExamplesIndex,
+	readExamplesManifest,
+	validateExamplesGallery,
+	validateExamplesManifest,
+} from './lib/example-checks.mjs';
+import { findJsdocBeforeLine, getLineStartOffsets, upsertSeeLine } from './lib/jsdoc-comments.mjs';
+import {
+	getIncludedReflections,
+	shouldProcessEntryPointReflection,
+	sourceIsInRoots,
+} from './lib/reflection-policy.mjs';
+import { renderIssueSection, renderList } from './lib/reporting.mjs';
+import { reflectionKindsMask, withAccessorKind } from './reflection-kinds.js';
+import { buildDocs, loadEntryPointProject, watchDocs } from './typedoc-runner.js';
+
+async function withTemporaryDocs(config, { strict = false } = {}, callback) {
+	const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), 'textmode-docs-'));
+	try {
+		const result = await buildDocs(config, { outputDir, strict });
+		if (!result.ok) {
+			return { ok: false, reason: 'typedoc' };
+		}
+		return await callback({ outputDir });
+	} finally {
+		fs.rmSync(outputDir, { recursive: true, force: true });
+	}
+}
+
+function checkKinds(config, includeAccessors) {
+	const docstrings = includeAccessors ? withAccessorKind(config.checks.docstrings) : config.checks.docstrings;
+	const examples = includeAccessors ? withAccessorKind(config.checks.examples) : config.checks.examples;
+	return {
+		apiLinks: reflectionKindsMask(config.checks.apiLinks),
+		docstrings: reflectionKindsMask(docstrings),
+		examples: reflectionKindsMask(examples),
+	};
+}
+
+function exampleScopeLabel(targetKinds) {
+	return targetKinds & ReflectionKind.Accessor
+		? 'exported functions, methods, and accessors'
+		: 'exported functions and methods';
+}
+
+async function loadPrimaryCheckProject(config) {
+	const primaryEntryPoint = config.linkEntryPoints[0] ?? {
+		path: config.entryPoints[0],
+		tsconfig: config.tsconfig,
+	};
+	return loadEntryPointProject({
+		entryPoint: primaryEntryPoint.path,
+		tsconfig: primaryEntryPoint.tsconfig,
+		packageName: config.packageName,
+	});
+}
+
+export async function apiCheck(config, routes, { includeAccessors = false } = {}) {
+	const project = await loadPrimaryCheckProject(config);
+	const kinds = checkKinds(config, includeAccessors);
+	const apiLinkReflections = getIncludedReflections(project, kinds.apiLinks);
+	const docstringReflections = getIncludedReflections(project, kinds.docstrings);
+	const exampleReflections = getIncludedReflections(project, kinds.examples);
+	const issues = collectApiDocIssues({
+		apiBaseUrl: config.apiBaseUrl,
+		apiLinkReflections,
+		docstringReflections,
+		exampleReflections,
+		routes,
+	});
+	const issueCount = countApiDocIssues(issues);
+	const entryPoint = path.relative(config.projectRoot, config.linkEntryPoints[0].path);
+	const scopeLabel = exampleScopeLabel(kinds.examples);
+
+	if (issueCount === 0) {
+		console.log('Public API documentation check passed.');
+		console.log(`Scanned ${docstringReflections.length} documented public API reflections from ${entryPoint}.`);
+		console.log('Policy: skip private/protected/inherited members and any API path segment starting with "_".');
+		console.log('Every included API item has a JSDoc docstring and a valid code.textmode.art API link.');
+		console.log(`Every included ${scopeLabel} has at least one @example tag.`);
+		if (!includeAccessors && !config.checks.examples.includes('accessor')) {
+			console.log('Accessors are excluded by default. Re-run with --include-accessors to check them too.');
+		}
+		return true;
+	}
+
+	console.error('Public API documentation check failed.');
+	console.error(`Scanned ${docstringReflections.length} documented public API reflections from ${entryPoint}.`);
+	console.error('Policy: skip private/protected/inherited members and any API path segment starting with "_".');
+	console.error(
+		`Found ${issueCount} issue(s): ${issues.missingDocstrings.length} missing docstring, ${issues.missingExamples.length} missing @example, ${issues.missingApiLinks.length} missing API link, ${issues.invalidApiLinks.length} invalid API link.`
+	);
+	if (!includeAccessors && !config.checks.examples.includes('accessor')) {
+		console.error('Accessors are excluded by default. Re-run with --include-accessors to check them too.');
+	}
+	renderIssueSection('Missing JSDoc docstring', issues.missingDocstrings, console.error);
+	renderIssueSection('Missing @example tag', issues.missingExamples, console.error);
+	renderIssueSection('Missing code.textmode.art API link', issues.missingApiLinks, console.error);
+	renderIssueSection('Invalid code.textmode.art API link', issues.invalidApiLinks, console.error);
+	return false;
+}
+
+export function examplesCheck(config) {
+	if (config.examples === false) {
+		console.log('Example checks are disabled for this package.');
+		return true;
+	}
+
+	console.log(`Checking ${config.packageName} example sketches...`);
+	const examplesIndex = path.join(config.projectRoot, 'examples/index.html');
+	const examplesManifest = path.join(config.projectRoot, 'examples/manifest.json');
+	const sourceDir = path.join(config.projectRoot, 'src');
+	const indexContent = readExamplesIndex(examplesIndex);
+	const manifest = readExamplesManifest(examplesManifest);
+	const galleryIssues = validateExamplesGallery(indexContent, {
+		examplesIndex: 'examples/index.html',
+		examplesManifest: 'examples/manifest.json',
+		forbidGallerySourceBase: config.examples.forbidGallerySourceBase,
+	});
+	const manifestIssues = validateExamplesManifest(manifest, {
+		projectRoot: config.projectRoot,
+		examplesDir: 'examples',
+		examplesManifest: 'examples/manifest.json',
+		sourceDir,
+	});
+	const validationIssues = [...galleryIssues, ...manifestIssues];
+	if (validationIssues.length > 0) {
+		renderList('Examples validation failed:', validationIssues);
+		return false;
+	}
+
+	const files = getManifestExamples(manifest).map((example) => example.sourceFile);
+	console.log(`Found ${files.length} manifest examples from examples/manifest.json.`);
+	if (!config.examples.checkSketches) {
+		console.log('Sketch convention checks are disabled for this package.');
+		return true;
+	}
+
+	let passedCount = 0;
+	let failedCount = 0;
+	let skippedCount = 0;
+	const failures = [];
+	for (const file of files) {
+		const { skipped, issues } = checkSketch(path.join(config.projectRoot, file));
+		if (skipped) {
+			skippedCount += 1;
+		} else if (issues.length === 0) {
+			passedCount += 1;
+		} else {
+			failedCount += 1;
+			failures.push({ file, issues });
+		}
+	}
+
+	console.log(`\nResults: ${passedCount} passed, ${failedCount} failed, ${skippedCount} skipped.\n`);
+	if (failures.length === 0) {
+		console.log('All checked sketches meet the requirements successfully.');
+		return true;
+	}
+
+	console.error('Validation failed for the following sketches:');
+	for (const failure of failures) {
+		console.error(`\n- ${failure.file}:`);
+		for (const issue of failure.issues) {
+			console.error(`  * ${issue}`);
+		}
+	}
+	return false;
+}
+
+async function collectPendingEdits(config, routes) {
+	const pendingByFile = new Map();
+	const targetKinds = reflectionKindsMask(config.checks.apiLinks);
+
+	for (const entryPoint of config.linkEntryPoints) {
+		const project = await loadEntryPointProject({
+			entryPoint: entryPoint.path,
+			tsconfig: entryPoint.tsconfig,
+			packageName: config.packageName,
+		});
+		const reflections = getIncludedReflections(project, targetKinds);
+
+		for (const reflection of reflections) {
+			if (!shouldProcessEntryPointReflection(entryPoint, reflection)) {
+				continue;
+			}
+			for (const target of createApiLinkTargets(reflection, routes, config.apiBaseUrl)) {
+				if (!target.source?.line || !sourceIsInRoots(target.source, config.sourceRoots)) {
+					continue;
+				}
+				const entries = pendingByFile.get(target.source.fullFileName) ?? [];
+				entries.push({ line: target.source.line, seeLine: target.seeLine });
+				pendingByFile.set(target.source.fullFileName, entries);
+			}
+		}
+	}
+	return pendingByFile;
+}
+
+function applyPendingEdits(config, pendingByFile) {
+	let changedFiles = 0;
+	let insertedLinks = 0;
+
+	for (const [fileName, entries] of pendingByFile) {
+		const originalText = fs.readFileSync(fileName, 'utf8');
+		let text = originalText;
+		const uniqueEntries = Array.from(
+			new Map(entries.map((entry) => [`${entry.line}\0${entry.seeLine}`, entry])).values()
+		);
+		for (const entry of uniqueEntries.sort((left, right) => right.line - left.line)) {
+			const before = text;
+			const lineStarts = getLineStartOffsets(text);
+			const comment = findJsdocBeforeLine(text, lineStarts, entry.line);
+			if (!comment) {
+				continue;
+			}
+			text = upsertSeeLine(text, comment, entry.seeLine, config.apiBaseUrl);
+			if (text !== before) {
+				insertedLinks += 1;
+			}
+		}
+		if (text !== originalText) {
+			fs.writeFileSync(fileName, text);
+			changedFiles += 1;
+		}
+	}
+	return { changedFiles, insertedLinks };
+}
+
+export async function checkDocumentation(config) {
+	return withTemporaryDocs(config, { strict: true }, async ({ outputDir }) => {
+		const routes = readMarkdownRoutes(outputDir);
+		const apiOk = await apiCheck(config, routes);
+		const examplesOk = examplesCheck(config);
+		return { ok: apiOk && examplesOk };
+	});
+}
+
+export async function checkApiDocumentation(config, options = {}) {
+	return withTemporaryDocs(config, {}, async ({ outputDir }) => ({
+		ok: await apiCheck(config, readMarkdownRoutes(outputDir), options),
+	}));
+}
+
+export async function addApiLinks(config) {
+	return withTemporaryDocs(config, {}, async ({ outputDir }) => {
+		const routes = readMarkdownRoutes(outputDir);
+		const pendingByFile = await collectPendingEdits(config, routes);
+		const result = applyPendingEdits(config, pendingByFile);
+		console.log(`Inserted ${result.insertedLinks} API reference link(s) in ${result.changedFiles} file(s).`);
+		return { ok: true, ...result };
+	});
+}
+
+export async function generateDocumentation(config) {
+	return buildDocs(config, { outputDir: config.outputDir });
+}
+
+export async function watchDocumentation(config) {
+	return watchDocs(config, { outputDir: config.outputDir });
+}

@@ -1,104 +1,36 @@
 # @textmode/tooling-scripts
 
-Shared maintenance scripts and TypeDoc plugins for the textmode.js ecosystem.
+Shared repository maintenance scripts for the textmode.js ecosystem.
 
-This package collects the repository glue used by textmode.js libraries: Git
-hook installation, API documentation checks, example validation, and TypeDoc
-Markdown plugins for the public docs site.
+This package owns Git hook installation and shared formatter exclusions.
+Documentation generation and validation moved to `@textmode/docs` in the
+breaking `0.4.0` release.
 
 ## Installation
 
 ```bash
-npm install -D @textmode/tooling-scripts typedoc typedoc-plugin-markdown typescript
+npm install -D @textmode/tooling-scripts
 ```
-
-Install only the peer tools used by your repository.
 
 ## Binaries
 
-| Binary                    | Purpose                                                           |
-| ------------------------- | ----------------------------------------------------------------- |
-| `install-git-hooks`       | Installs shared hooks directly into Git's hooks directory         |
-| `textmode-add-api-links`  | Adds API reference `@see` links to source JSDoc                   |
-| `textmode-check-api-docs` | Validates public API docs, examples, and API links                |
-| `textmode-check-examples` | Validates example gallery metadata and sketch conventions         |
+| Binary              | Purpose                                                   |
+| ------------------- | --------------------------------------------------------- |
+| `install-git-hooks` | Installs shared hooks directly into Git's hooks directory |
 
-Example package scripts:
+The package also publishes
+`@textmode/tooling-scripts/prettierignore` as a supported subpath export.
 
-```json
-{
-	"scripts": {
-		"prepare": "install-git-hooks",
-		"check:api-docs": "textmode-check-api-docs",
-		"check:examples": "textmode-check-examples"
-	}
-}
-```
+## Breaking change in 0.4.0
 
-## Config Helper
+Install `@textmode/docs` and use the `textmode-docs` command instead of these
+removed entrypoints:
 
-Use `createConfig()` to define the docs tooling contract for a package:
-
-```javascript
-// scripts/textmode-docs.config.mjs
-import { createConfig } from '@textmode/tooling-scripts/config';
-
-export default createConfig({
-	packageName: 'textmode.js',
-	apiBaseUrl: 'https://code.textmode.art/api/textmode.js',
-	entryPoints: [{ path: 'src/index.ts', tsconfig: 'tsconfig.json' }],
-});
-```
-
-The helper validates required fields and fills in the default reflection kinds
-used by the API documentation scripts.
-
-## TypeDoc Plugins
-
-| Export                                                                        | Purpose                                                           |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `@textmode/tooling-scripts/typedoc-plugins/accessor-docs-normalizer/index.js` | Normalizes accessor comments for generated Markdown               |
-| `@textmode/tooling-scripts/typedoc-plugins/all-member-pages-router/index.js`  | Creates focused method pages when owner pages would get too large |
-| `@textmode/tooling-scripts/typedoc-plugins/api-frontmatter/index.js`          | Adds API metadata to generated page frontmatter                   |
-| `@textmode/tooling-scripts/typedoc-plugins/include-code-examples/index.js`    | Removes gallery metadata from included example code fences        |
-| `@textmode/tooling-scripts/typedoc-plugins/strip-api-self-links/index.js`     | Removes self links from generated API docs                        |
-
-TypeDoc usage:
-
-```json
-{
-	"plugin": [
-		"typedoc-plugin-markdown",
-		"@textmode/tooling-scripts/typedoc-plugins/api-frontmatter/index.js",
-		"@textmode/tooling-scripts/typedoc-plugins/include-code-examples/index.js"
-	]
-}
-```
-
-The shared TypeDoc defaults and Prettier exclusions are also published as:
-
+- `@textmode/tooling-scripts/config`
 - `@textmode/tooling-scripts/typedoc.base.json`
-- `@textmode/tooling-scripts/prettierignore`
-
-## Repository Expectations
-
-The API and example scripts are project-specific by design. They expect the
-consuming repository to provide:
-
-- a package docs config that can be imported by
-  `src/scripts/lib/api-doc-links-config.mjs`;
-- generated API Markdown routes under the configured API docs directory;
-- public source entry points that TypeDoc can resolve;
-- example gallery files and manifests when `textmode-check-examples` is used.
-
-## Maintainer Notes
-
-Detailed notes for the TypeDoc plugins live next to each plugin:
-
-- `src/typedoc-plugins/accessor-docs-normalizer/README.md`
-- `src/typedoc-plugins/all-member-pages-router/README.md`
-- `src/typedoc-plugins/api-frontmatter/README.md`
-- `src/typedoc-plugins/include-code-examples/README.md`
-
-Those files describe preserved output contracts and upgrade checks for TypeDoc
-and `typedoc-plugin-markdown`.
+- `@textmode/tooling-scripts/typedoc.member-pages.base.json`
+- `@textmode/tooling-scripts/scripts/*`
+- `@textmode/tooling-scripts/typedoc-plugins/*`
+- `textmode-add-api-links`
+- `textmode-check-api-docs`
+- `textmode-check-examples`
