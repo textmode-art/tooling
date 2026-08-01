@@ -1,9 +1,7 @@
 # @textmode/tsconfig
 
-Shared TypeScript configuration presets for textmode.js libraries.
-
-This package provides strict, browser-oriented TypeScript defaults for packages
-that build into the textmode.js ecosystem.
+Shared TypeScript policy and task orchestration for textmode.js libraries and
+Node tooling.
 
 ## Installation
 
@@ -11,60 +9,62 @@ that build into the textmode.js ecosystem.
 npm install -D @textmode/tsconfig typescript
 ```
 
-## Presets
+## Capability presets
 
-| Preset                              | Use                                              |
-| ----------------------------------- | ------------------------------------------------ |
-| `@textmode/tsconfig/base.json`      | Strict browser and Node-compatible base settings |
-| `@textmode/tsconfig/typecheck.json` | No-emit type checking                            |
-| `@textmode/tsconfig/build.json`     | Declaration-only package builds                  |
-| `@textmode/tsconfig/dist.json`      | Type checking generated declaration output       |
+| Preset                                    | Use                                       |
+| ----------------------------------------- | ----------------------------------------- |
+| `@textmode/tsconfig/strict.json`          | Environment-independent strictness        |
+| `@textmode/tsconfig/browser.json`         | Browser and bundler projects              |
+| `@textmode/tsconfig/browser-library.json` | Published textmode.js browser libraries   |
+| `@textmode/tsconfig/node.json`            | TypeScript running under Node             |
+| `@textmode/tsconfig/node-tooling.json`    | Checked JavaScript and TypeScript tooling |
 
-## Usage
+`base.json`, `typecheck.json`, `build.json`, and `dist.json` remain as
+compatibility exports for the 0.x migration and should not be used by new
+projects.
 
-For day-to-day type checking:
+## Library usage
 
-```json
-{
-	"extends": "@textmode/tsconfig/typecheck.json",
-	"include": ["src", "tests"]
-}
-```
-
-For declaration output:
+A library owns one authoring config containing its complete editor and test
+scope:
 
 ```json
 {
-	"extends": "@textmode/tsconfig/build.json",
-	"compilerOptions": {
-		"rootDir": "./src",
-		"outDir": "./dist/types"
-	},
-	"include": ["src"]
+	"extends": "@textmode/tsconfig/browser-library.json",
+	"include": ["src", "tests", "vite.config.ts", "vitest.config.ts"]
 }
 ```
 
-For checking generated declaration files:
+Task-specific programs are owned by the command:
+
+```text
+textmode-types check
+textmode-types build
+textmode-types verify
+textmode-types show-config
+```
+
+- `check` rejects authored TypeScript files that are not claimed by the local
+  config, then runs a no-emit project check.
+- `build` emits production declarations from `src` to `dist/types`, excludes
+  co-located tests, and disables declaration maps and ambient type packages.
+- `verify` resolves every package export from an isolated consumer with
+  `skipLibCheck: false`.
+- `show-config` reports the complete authoring and declaration programs.
+
+The command uses the project's installed TypeScript compiler. Paths and aliases
+remain local project data; declaration policy and task scopes are shared.
+
+Packages that intentionally annotate implementation exports with `@internal`
+can opt into stripping those declarations without another config file:
 
 ```json
 {
-	"extends": "@textmode/tsconfig/dist.json"
+	"textmodeTypes": {
+		"stripInternal": true
+	}
 }
 ```
 
-## What It Includes
-
-- Targets `ES2022`.
-- Uses `ESNext` modules.
-- Includes `ES2022`, `DOM`, and `DOM.Iterable` libraries.
-- Uses `moduleResolution: "bundler"`.
-- Enables strict type checking.
-- Enables unused local and parameter checks.
-- Enables `resolveJsonModule`, `isolatedModules`, and forced module detection.
-- Enables side-effect import checking.
-
-## Notes
-
-Keep package-specific settings such as `rootDir`, `outDir`, `baseUrl`, `paths`,
-`types`, and `include` in the consuming repository. The shared presets provide
-the baseline; packages still own their source layout.
+Internal declarations are preserved by default, matching TypeScript's default
+and avoiding accidental API removal in packages that historically emitted them.

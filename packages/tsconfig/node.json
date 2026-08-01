@@ -1,0 +1,13 @@
+{
+	"extends": "./strict.json",
+	"compilerOptions": {
+		"target": "ES2022",
+		"module": "NodeNext",
+		"lib": ["ES2022"],
+		"types": ["node"],
+		"moduleResolution": "NodeNext",
+		"resolveJsonModule": true,
+		"moduleDetection": "force",
+		"noEmit": true
+	}
+}

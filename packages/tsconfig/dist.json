@@ -1,4 +1,4 @@
 {
 	"extends": "./typecheck.json",
-	"include": ["dist/types/**/*.d.ts"]
+	"include": ["${configDir}/dist/types/**/*.d.ts"]
 }
