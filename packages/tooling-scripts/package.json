@@ -2,9 +2,6 @@
 	"name": "@textmode/tooling-scripts",
 	"version": "0.4.0",
 	"type": "module",
-	"exports": {
-		"./prettierignore": "./src/prettierignore"
-	},
 	"bin": {
 		"install-git-hooks": "src/cli/install-git-hooks.mjs"
 	},
