@@ -1,4 +1,7 @@
 import { Application, TSConfigReader } from 'typedoc';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { load as loadFrontmatter } from 'typedoc-plugin-frontmatter';
 import { load as loadMarkdown } from 'typedoc-plugin-markdown';
 import { load as loadVitepressTheme } from 'typedoc-vitepress-theme';
@@ -66,13 +69,46 @@ function pluginInitializers(config) {
 	return plugins;
 }
 
+function createEntrypointTsconfig({ tsconfig, projectRoot, entryPoints }) {
+	const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'textmode-docs-tsconfig-'));
+	const configPath = path.join(temporaryDirectory, 'tsconfig.json');
+	fs.writeFileSync(
+		configPath,
+		`${JSON.stringify(
+			{
+				extends: tsconfig,
+				compilerOptions: {
+					noEmit: true,
+					rootDir: projectRoot,
+					types: [],
+				},
+				files: entryPoints,
+			},
+			null,
+			2
+		)}\n`
+	);
+	return {
+		configPath,
+		cleanup() {
+			fs.rmSync(temporaryDirectory, { recursive: true, force: true });
+		},
+	};
+}
+
 function applicationOptions(config, { outputDir, strict = false, watch = false } = {}) {
+	const { compilerOptions = {}, ...typedocOptions } = config.typedoc;
 	return {
 		...BASE_TYPEDOC_OPTIONS,
-		...config.typedoc,
+		...typedocOptions,
 		entryPoints: config.entryPoints,
 		entryPointStrategy: 'resolve',
 		tsconfig: config.tsconfig,
+		compilerOptions: {
+			...compilerOptions,
+			noEmit: true,
+			rootDir: config.projectRoot,
+		},
 		out: outputDir ?? config.outputDir,
 		name: config.packageName,
 		emit: 'docs',
@@ -85,7 +121,26 @@ function applicationOptions(config, { outputDir, strict = false, watch = false }
 }
 
 export async function createDocsApplication(config, options = {}) {
-	return Application.bootstrapWithPlugins(applicationOptions(config, options), [new TSConfigReader()]);
+	const temporaryConfig = createEntrypointTsconfig({
+		tsconfig: config.tsconfig,
+		projectRoot: config.projectRoot,
+		entryPoints: config.entryPoints,
+	});
+	try {
+		const app = await Application.bootstrapWithPlugins(
+			applicationOptions({ ...config, tsconfig: temporaryConfig.configPath }, options),
+			[new TSConfigReader()]
+		);
+		if (options.watch) {
+			process.once('exit', temporaryConfig.cleanup);
+		} else {
+			temporaryConfig.cleanup();
+		}
+		return app;
+	} catch (error) {
+		temporaryConfig.cleanup();
+		throw error;
+	}
 }
 
 export async function buildDocs(config, { outputDir, strict = false } = {}) {
@@ -115,22 +170,28 @@ export async function watchDocs(config, { outputDir } = {}) {
 	return { app, ok: started };
 }
 
-export async function loadEntryPointProject({ entryPoint, tsconfig, packageName }) {
-	const app = await Application.bootstrap(
-		{
-			entryPoints: [entryPoint],
-			entryPointStrategy: 'resolve',
-			tsconfig,
-			name: packageName,
-			excludeInternal: true,
-			excludePrivate: true,
-			excludeProtected: true,
-			readme: 'none',
-			emit: 'none',
-			logLevel: 'Error',
-		},
-		[new TSConfigReader()]
-	);
+export async function loadEntryPointProject({ entryPoint, tsconfig, packageName, projectRoot }) {
+	const temporaryConfig = createEntrypointTsconfig({ tsconfig, projectRoot, entryPoints: [entryPoint] });
+	let app;
+	try {
+		app = await Application.bootstrap(
+			{
+				entryPoints: [entryPoint],
+				entryPointStrategy: 'resolve',
+				tsconfig: temporaryConfig.configPath,
+				name: packageName,
+				excludeInternal: true,
+				excludePrivate: true,
+				excludeProtected: true,
+				readme: 'none',
+				emit: 'none',
+				logLevel: 'Error',
+			},
+			[new TSConfigReader()]
+		);
+	} finally {
+		temporaryConfig.cleanup();
+	}
 	const project = await app.convert();
 	if (!project || app.logger.hasErrors()) {
 		throw new Error(`TypeDoc failed to resolve ${entryPoint}.`);

@@ -62,6 +62,7 @@ async function loadPrimaryCheckProject(config) {
 		entryPoint: primaryEntryPoint.path,
 		tsconfig: primaryEntryPoint.tsconfig,
 		packageName: config.packageName,
+		projectRoot: config.projectRoot,
 	});
 }
 
@@ -183,6 +184,7 @@ async function collectPendingEdits(config, routes) {
 			entryPoint: entryPoint.path,
 			tsconfig: entryPoint.tsconfig,
 			packageName: config.packageName,
+			projectRoot: config.projectRoot,
 		});
 		const reflections = getIncludedReflections(project, targetKinds);
 

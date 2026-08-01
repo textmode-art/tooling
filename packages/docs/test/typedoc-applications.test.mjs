@@ -22,6 +22,7 @@ function createProject(packageName, memberPageKinds) {
 				module: 'ESNext',
 				moduleResolution: 'Bundler',
 				strict: true,
+				rootDir: 'src',
 			},
 			include: ['src'],
 		})
@@ -95,5 +96,21 @@ describe('TypeDoc application isolation', () => {
 		expect(fs.readFileSync(path.join(inlineMembers.outputDir, 'index.md'), 'utf8')).toContain(
 			'description: inline-members.js description'
 		);
+	}, 20_000);
+
+	it('owns compiler scope for a documentation facade outside the source root', async () => {
+		const config = createProject('facade.js', []);
+		const authoredConfig = JSON.parse(fs.readFileSync(config.tsconfig, 'utf8'));
+		authoredConfig.compilerOptions.types = ['ambient-used-by-authoring-tools'];
+		fs.writeFileSync(config.tsconfig, JSON.stringify(authoredConfig));
+		const facadeRoot = path.join(config.projectRoot, 'typedoc-entrypoints');
+		const facade = path.join(facadeRoot, 'facade.ts');
+		fs.mkdirSync(facadeRoot);
+		fs.writeFileSync(facade, "export { Greeter } from '../src/index';\n");
+		config.entryPoints = [facade];
+
+		const result = await buildDocs(config);
+		expect(result.ok).toBe(true);
+		expect(fs.existsSync(path.join(config.outputDir, 'classes', 'Greeter.md'))).toBe(true);
 	}, 20_000);
 });
