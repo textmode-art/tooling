@@ -80,27 +80,31 @@ names begin with `textmode`.
 
 ### Defaults
 
-| Setting                        | Default                                        |
-| ------------------------------ | ---------------------------------------------- |
-| Package name and description   | `package.json`                                 |
-| Entrypoint and link entrypoint | `src/index.ts`                                 |
-| Source roots                   | Derived from link entrypoints                  |
-| TypeScript config              | `tsconfig.json`                                |
-| Output                         | `api/<package-name>`                           |
-| Hosted API URL                 | `https://code.textmode.art/api/<package-name>` |
-| Member pages                   | Methods, properties, and accessors             |
-| Self-link stripping            | `full`                                         |
-| Sorting                        | Source order                                   |
-| API-link kinds                 | All supported reflection kinds                 |
-| Required docstrings            | All supported reflection kinds                 |
-| Required examples              | Functions, methods, and accessors              |
-| Example checks                 | Gallery, manifest, and sketch checks enabled   |
-| Gallery source bases           | Hardcoded source bases rejected                |
+| Setting                        | Default                                               |
+| ------------------------------ | ----------------------------------------------------- |
+| Package name and description   | `package.json`                                        |
+| Entrypoint and link entrypoint | `src/index.ts`                                        |
+| Source roots                   | Derived from link entrypoints                         |
+| TypeScript config              | `tsconfig.json`                                       |
+| Output                         | `api/<package-name>`                                  |
+| Hosted API URL                 | `https://code.textmode.art/api/<package-name>`        |
+| Member pages                   | Methods, properties, and accessors                    |
+| Self-link stripping            | `full`                                                |
+| Sorting                        | Kind, instance-first, alphabetical (except documents) |
+| API-link kinds                 | All supported reflection kinds                        |
+| Required docstrings            | All supported reflection kinds                        |
+| Required examples              | Functions, methods, and accessors                     |
+| Example checks                 | Gallery, manifest, and sketch checks enabled          |
+| Gallery source bases           | Hardcoded source bases rejected                       |
 
 Configuration precedence is shared defaults, derived package metadata,
 `textmode.docs.config.mjs`, then command-owned overrides such as `--out`,
 strict checking, and watch mode. Use `--show-config` to inspect the effective
 values and the origin of every setting.
+
+The shared sorting policy groups API reflections by kind, lists instance members
+before static members, and alphabetizes non-document reflections. A project can
+override it with `typedoc.sort` when its API needs a different presentation.
 
 ## Commands
 

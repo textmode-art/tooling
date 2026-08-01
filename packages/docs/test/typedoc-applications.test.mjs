@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { buildDocs } from '../src/internal/typedoc-runner.js';
+import { buildDocs, createDocsApplication } from '../src/internal/typedoc-runner.js';
 
 const temporaryDirectories = [];
 
@@ -62,6 +62,21 @@ afterEach(() => {
 });
 
 describe('TypeDoc application isolation', () => {
+	it('uses the shared sort policy and lets a project override it', async () => {
+		const defaultApplication = await createDocsApplication(createProject('shared-sort.js', []));
+		expect(defaultApplication.options.getValue('sort')).toEqual([
+			'kind',
+			'instance-first',
+			'alphabetical-ignoring-documents',
+		]);
+
+		const overrideApplication = await createDocsApplication({
+			...createProject('custom-sort.js', []),
+			typedoc: { sort: ['source-order'] },
+		});
+		expect(overrideApplication.options.getValue('sort')).toEqual(['source-order']);
+	});
+
 	it('builds differently configured applications sequentially without leaking router state', async () => {
 		const memberPages = createProject('member-pages.js', ['method']);
 		const inlineMembers = createProject('inline-members.js', []);

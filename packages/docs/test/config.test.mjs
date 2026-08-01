@@ -9,6 +9,7 @@ import {
 	DEFAULT_DOCSTRING_KINDS,
 	DEFAULT_EXAMPLE_KINDS,
 	DEFAULT_MEMBER_PAGE_KINDS,
+	DEFAULT_TYPEDOC_OPTIONS,
 	formatResolvedConfig,
 	resolveDocsConfig,
 } from '../src/internal/config.js';
@@ -65,7 +66,9 @@ describe('documentation configuration', () => {
 			examples: {
 				forbidGallerySourceBase: true,
 			},
+			typedoc: DEFAULT_TYPEDOC_OPTIONS,
 			origins: {
+				typedoc: 'default',
 				checks: {
 					apiLinks: 'default',
 					docstrings: 'default',

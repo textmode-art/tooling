@@ -57,6 +57,9 @@ export const DEFAULT_API_LINK_KINDS = [
 export const DEFAULT_DOCSTRING_KINDS = [...DEFAULT_API_LINK_KINDS];
 export const DEFAULT_EXAMPLE_KINDS = ['function', 'method', 'accessor'];
 export const DEFAULT_MEMBER_PAGE_KINDS = ['method', 'property', 'accessor'];
+export const DEFAULT_TYPEDOC_OPTIONS = {
+	sort: ['kind', 'instance-first', 'alphabetical-ignoring-documents'],
+};
 
 function isRecord(value) {
 	return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -310,7 +313,7 @@ export async function resolveDocsConfig({ cwd = process.cwd(), configPath: reque
 		stripApiSelfLinks: config.stripApiSelfLinks ?? 'full',
 		checks,
 		examples,
-		typedoc: config.typedoc ?? {},
+		typedoc: { ...DEFAULT_TYPEDOC_OPTIONS, ...(config.typedoc ?? {}) },
 		origins: {
 			packageName: 'package.json#name',
 			packageDescription:

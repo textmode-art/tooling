@@ -8,6 +8,7 @@ import { load as loadMemberPages } from './typedoc-plugins/all-member-pages-rout
 import { load as loadApiFrontmatter } from './typedoc-plugins/api-frontmatter/index.js';
 import { load as loadCodeExamples } from './typedoc-plugins/include-code-examples/index.js';
 import { load as loadSelfLinkStripper } from './typedoc-plugins/strip-api-self-links/index.js';
+import { DEFAULT_TYPEDOC_OPTIONS } from './config.js';
 
 const BASE_TYPEDOC_OPTIONS = {
 	readme: 'none',
@@ -22,7 +23,7 @@ const BASE_TYPEDOC_OPTIONS = {
 		exampleTag: false,
 	},
 	exclude: ['**/node_modules/**'],
-	sort: ['source-order'],
+	...DEFAULT_TYPEDOC_OPTIONS,
 	logLevel: 'Verbose',
 	frontmatterGlobals: {
 		layout: 'doc',
