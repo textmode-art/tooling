@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const packageRoot = process.cwd();
+const packageJson = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'textmode-docs-pack-'));
 const consumerRoot = path.join(temporaryRoot, 'consumer');
 const npmCache = path.join(temporaryRoot, 'npm-cache');
@@ -64,7 +65,7 @@ try {
 		cwd: consumerRoot,
 		encoding: 'utf8',
 	}).trim();
-	if (version !== '0.2.0') {
+	if (version !== packageJson.version) {
 		throw new Error(`Installed textmode-docs reported unexpected version ${version}.`);
 	}
 	console.log('Packed @textmode/docs installed and executed in a clean npm consumer.');

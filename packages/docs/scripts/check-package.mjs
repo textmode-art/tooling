@@ -10,8 +10,8 @@ const expectedFiles = ['src', 'index.d.ts', 'README.md'];
 if (manifest.name !== '@textmode/docs') {
 	throw new Error('Unexpected package name.');
 }
-if (manifest.version !== '0.2.0') {
-	throw new Error('The package version must be 0.2.0.');
+if (typeof manifest.version !== 'string' || manifest.version.length === 0) {
+	throw new Error('The package version must be a non-empty string.');
 }
 if (manifest.license !== 'MIT' || manifest.publishConfig?.access !== 'public') {
 	throw new Error('The package must publish publicly under the MIT license.');
