@@ -436,7 +436,7 @@ checkout action reference. All five:
 
 - trigger on `dev`, `beta`, and `main`;
 - run `npm ci` and `npm run check` on Node 24;
-- release pushes to `beta` or `main` on Node 22;
+- release pushes to `beta` or `main` on Node 24;
 - use the `npm-publish` environment and OIDC permissions;
 - invoke semantic-release with hooks disabled.
 

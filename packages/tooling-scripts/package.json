@@ -2,6 +2,9 @@
 	"name": "@textmode/tooling-scripts",
 	"version": "0.5.0",
 	"type": "module",
+	"engines": {
+		"node": ">=24 <25"
+	},
 	"bin": {
 		"install-git-hooks": "src/cli/install-git-hooks.mjs",
 		"textmode-project": "src/cli/textmode-project.mjs"
@@ -11,7 +14,7 @@
 		"README.md"
 	],
 	"scripts": {
-		"check": "npm run lint && npm run test",
+		"check": "pnpm run lint && pnpm run test",
 		"lint": "node --check src/cli/*.mjs",
 		"test": "vitest run"
 	}

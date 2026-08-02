@@ -2,6 +2,9 @@
 	"name": "@textmode/prettier-config",
 	"version": "0.1.0",
 	"type": "module",
+	"engines": {
+		"node": ">=24 <25"
+	},
 	"main": "index.js",
 	"exports": {
 		".": "./index.js"

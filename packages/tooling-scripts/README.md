@@ -28,8 +28,9 @@ Consumer packages expose named leaf scripts and delegate their common workflows 
 }
 ```
 
-`check` runs `format:check`, `lint`, `lint:markdown`, `typecheck`, `docs:check`,
-`test`, `build`, and `types:verify` in that order. `prepack` runs `build` and
+`check` first validates the repository's Node 24 runtime contract, then runs
+`format:check`, `lint`, `lint:markdown`, `typecheck`, `docs:check`, `test`,
+`build`, and `types:verify` in that order. `prepack` runs `build` and
 `types:verify`.
 
 ## Migration from shared Prettier ignores

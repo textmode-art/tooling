@@ -16,6 +16,17 @@ function createFixture({ failScript } = {}) {
 	const logPath = path.join(directory, 'commands.log');
 	const failureClause = failScript ? `if (script === ${JSON.stringify(failScript)}) process.exit(17);` : '';
 
+	fs.writeFileSync(path.join(directory, '.nvmrc'), '24\n');
+	fs.writeFileSync(
+		path.join(directory, 'package.json'),
+		JSON.stringify({
+			devEngines: {
+				runtime: { name: 'node', version: '^24.0.0', onFail: 'error' },
+			},
+			devDependencies: { '@types/node': '^24.0.0' },
+		})
+	);
+
 	fs.writeFileSync(
 		npmCliPath,
 		[
@@ -70,6 +81,14 @@ describe('textmode-project', () => {
 
 		expect(() => runProjectCommand(fixture, 'check')).toThrow();
 		expect(readCommands(fixture)).toEqual(['format:check', 'lint', 'lint:markdown', 'typecheck']);
+	});
+
+	it('rejects a project whose Node version contract has drifted', () => {
+		const fixture = createFixture();
+		fs.writeFileSync(path.join(fixture.directory, '.nvmrc'), '22\n');
+
+		expect(() => runProjectCommand(fixture, 'check')).toThrow();
+		expect(fs.existsSync(fixture.logPath)).toBe(false);
 	});
 
 	it('runs the publication validation sequence', () => {

@@ -6,6 +6,10 @@ import path from 'node:path';
 const root = process.cwd();
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const expectedFiles = ['src', 'index.d.ts', 'README.md'];
+const npmEnvironment = Object.fromEntries(
+	Object.entries(process.env).filter(([name]) => !/^(?:npm|pnpm)_/iu.test(name))
+);
+npmEnvironment.npm_config_cache = path.join(os.tmpdir(), 'textmode-docs-npm-cache');
 
 if (manifest.name !== '@textmode/docs') {
 	throw new Error('Unexpected package name.');
@@ -49,10 +53,7 @@ const packResult = JSON.parse(
 	execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
 		cwd: root,
 		encoding: 'utf8',
-		env: {
-			...process.env,
-			npm_config_cache: path.join(os.tmpdir(), 'textmode-docs-npm-cache'),
-		},
+		env: npmEnvironment,
 	})
 )[0];
 const packedFiles = new Set(packResult.files.map((file) => file.path));
