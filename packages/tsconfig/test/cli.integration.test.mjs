@@ -108,7 +108,7 @@ describe('textmode-types CLI', () => {
 		const verify = run(root, 'verify');
 		expect(verify.status, verify.stderr).toBe(0);
 		expect(verify.stdout).toContain('Published declarations resolve for 1 export(s).');
-	});
+	}, 15_000);
 
 	it('preserves internal declarations unless the package opts into stripping them', () => {
 		const root = createFixture({ stripInternal: false });

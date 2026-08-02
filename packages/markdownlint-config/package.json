@@ -2,6 +2,9 @@
 	"name": "@textmode/markdownlint-config",
 	"version": "0.1.1",
 	"type": "module",
+	"engines": {
+		"node": ">=24 <25"
+	},
 	"exports": {
 		".": "./index.jsonc",
 		"./index.jsonc": "./index.jsonc"

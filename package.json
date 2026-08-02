@@ -3,9 +3,12 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
-	"packageManager": "pnpm@10.0.0",
+	"packageManager": "pnpm@10.34.5",
+	"engines": {
+		"node": ">=24 <25"
+	},
 	"scripts": {
-		"check": "pnpm -r check",
+		"check": "pnpm -r --workspace-concurrency=1 check",
 		"test": "pnpm -r --if-present test",
 		"lint": "pnpm -r lint",
 		"format": "prettier --write .",
@@ -18,6 +21,7 @@
 		"@semantic-release/github": "^12.0.9",
 		"@semantic-release/npm": "^13.1.5",
 		"@semantic-release/release-notes-generator": "^14.1.0",
+		"@types/node": "^24.0.0",
 		"eslint": "^10.7.0",
 		"prettier": "^3.9.5",
 		"semantic-release": "^25.0.8",

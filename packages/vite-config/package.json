@@ -4,7 +4,7 @@
 	"description": "Shared Vite library build configuration for textmode.js packages.",
 	"type": "module",
 	"engines": {
-		"node": "^20.19.0 || >=22.12.0"
+		"node": ">=24 <25"
 	},
 	"main": "./index.js",
 	"types": "./index.d.ts",
@@ -24,6 +24,7 @@
 		"vite": ">=8.1.0 <9"
 	},
 	"devDependencies": {
+		"@types/node": "^24.0.0",
 		"terser": "^5.46.1",
 		"typescript": "^6.0.3",
 		"vite": "^8.1.3",

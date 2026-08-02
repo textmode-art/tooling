@@ -11,15 +11,20 @@ const consumerRoot = path.join(temporaryRoot, 'consumer');
 const npmCache = path.join(temporaryRoot, 'npm-cache');
 const require = createRequire(import.meta.url);
 
+function npmEnvironment() {
+	const environment = Object.fromEntries(
+		Object.entries(process.env).filter(([name]) => !/^(?:npm|pnpm)_/iu.test(name))
+	);
+	environment.npm_config_cache = npmCache;
+	return environment;
+}
+
 function pack(packagePath) {
 	return JSON.parse(
 		execFileSync('npm', ['pack', packagePath, '--json', '--ignore-scripts', '--pack-destination', temporaryRoot], {
 			cwd: packageRoot,
 			encoding: 'utf8',
-			env: {
-				...process.env,
-				npm_config_cache: npmCache,
-			},
+			env: npmEnvironment(),
 		})
 	)[0];
 }
@@ -44,10 +49,7 @@ try {
 	execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], {
 		cwd: consumerRoot,
 		stdio: 'pipe',
-		env: {
-			...process.env,
-			npm_config_cache: npmCache,
-		},
+		env: npmEnvironment(),
 	});
 	execFileSync(
 		process.execPath,
