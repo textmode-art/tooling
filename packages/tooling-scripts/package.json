@@ -1,9 +1,10 @@
 {
 	"name": "@textmode/tooling-scripts",
-	"version": "0.4.0",
+	"version": "0.5.0",
 	"type": "module",
 	"bin": {
-		"install-git-hooks": "src/cli/install-git-hooks.mjs"
+		"install-git-hooks": "src/cli/install-git-hooks.mjs",
+		"textmode-project": "src/cli/textmode-project.mjs"
 	},
 	"files": [
 		"src",
@@ -11,7 +12,7 @@
 	],
 	"scripts": {
 		"check": "npm run lint && npm run test",
-		"lint": "node --check src/cli/install-git-hooks.mjs",
+		"lint": "node --check src/cli/*.mjs",
 		"test": "vitest run"
 	}
 }

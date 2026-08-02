@@ -2,7 +2,7 @@
 
 Shared repository maintenance scripts for the textmode.js ecosystem.
 
-This package owns Git hook installation.
+This package owns Git hook installation and shared project workflow orchestration.
 
 ## Installation
 
@@ -12,9 +12,25 @@ npm install -D @textmode/tooling-scripts
 
 ## Binaries
 
-| Binary              | Purpose                                                   |
-| ------------------- | --------------------------------------------------------- |
-| `install-git-hooks` | Installs shared hooks directly into Git's hooks directory |
+| Binary              | Purpose                                                           |
+| ------------------- | ----------------------------------------------------------------- |
+| `install-git-hooks` | Installs shared hooks directly into Git's hooks directory         |
+| `textmode-project`  | Runs the standard consumer `check` and `prepack` script workflows |
+
+## Project workflows
+
+Consumer packages expose named leaf scripts and delegate their common workflows here:
+
+```json
+{
+	"check": "textmode-project check",
+	"prepack": "textmode-project prepack"
+}
+```
+
+`check` runs `format:check`, `lint`, `lint:markdown`, `typecheck`, `docs:check`,
+`test`, `build`, and `types:verify` in that order. `prepack` runs `build` and
+`types:verify`.
 
 ## Migration from shared Prettier ignores
 
