@@ -8,7 +8,7 @@
 		"node": ">=24 <25"
 	},
 	"scripts": {
-		"check": "pnpm -r check",
+		"check": "pnpm -r --workspace-concurrency=1 check",
 		"test": "pnpm -r --if-present test",
 		"lint": "pnpm -r lint",
 		"format": "prettier --write .",
