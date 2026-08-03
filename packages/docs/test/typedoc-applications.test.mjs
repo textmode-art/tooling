@@ -78,6 +78,23 @@ describe('TypeDoc application isolation', () => {
 		expect(overrideApplication.options.getValue('sort')).toEqual(['source-order']);
 	});
 
+	it('defaults frontmatter editLink to false and lets a project enable it', async () => {
+		const defaultApplication = await createDocsApplication(createProject('default-edit-link.js', []));
+		expect(defaultApplication.options.getValue('frontmatterGlobals')).toEqual({
+			layout: 'doc',
+			editLink: false,
+		});
+
+		const enabledApplication = await createDocsApplication({
+			...createProject('enabled-edit-link.js', []),
+			editLink: true,
+		});
+		expect(enabledApplication.options.getValue('frontmatterGlobals')).toEqual({
+			layout: 'doc',
+			editLink: true,
+		});
+	});
+
 	it('builds differently configured applications sequentially without leaking router state', async () => {
 		const memberPages = createProject('member-pages.js', ['method']);
 		const inlineMembers = createProject('inline-members.js', []);

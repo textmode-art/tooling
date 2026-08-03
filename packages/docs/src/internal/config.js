@@ -12,6 +12,7 @@ const TOP_LEVEL_KEYS = new Set([
 	'tsconfig',
 	'memberPageKinds',
 	'stripApiSelfLinks',
+	'editLink',
 	'checks',
 	'examples',
 	'typedoc',
@@ -203,6 +204,9 @@ export function validateDocsConfig(config) {
 	) {
 		throw new Error('stripApiSelfLinks must be "minimal" or "full".');
 	}
+	if (config.editLink !== undefined && typeof config.editLink !== 'boolean') {
+		throw new Error('editLink must be a boolean.');
+	}
 	if (config.checks !== undefined) {
 		validateChecks(config.checks);
 	}
@@ -311,6 +315,7 @@ export async function resolveDocsConfig({ cwd = process.cwd(), configPath: reque
 		tsconfig: resolveProjectPath(projectRoot, tsconfig),
 		memberPageKinds: config.memberPageKinds ?? DEFAULT_MEMBER_PAGE_KINDS,
 		stripApiSelfLinks: config.stripApiSelfLinks ?? 'full',
+		editLink: config.editLink ?? false,
 		checks,
 		examples,
 		typedoc: { ...DEFAULT_TYPEDOC_OPTIONS, ...(config.typedoc ?? {}) },
@@ -328,6 +333,7 @@ export async function resolveDocsConfig({ cwd = process.cwd(), configPath: reque
 			tsconfig: origin(config, 'tsconfig', 'default'),
 			memberPageKinds: origin(config, 'memberPageKinds', 'default'),
 			stripApiSelfLinks: origin(config, 'stripApiSelfLinks', 'default'),
+			editLink: origin(config, 'editLink', 'default'),
 			checks: {
 				apiLinks: config.checks?.apiLinks ? 'textmode.docs.config.mjs' : 'default',
 				docstrings: config.checks?.docstrings ? 'textmode.docs.config.mjs' : 'default',
@@ -372,6 +378,7 @@ export function formatResolvedConfig(config) {
 		tsconfig: displayPath(config.projectRoot, config.tsconfig),
 		memberPageKinds: config.memberPageKinds,
 		stripApiSelfLinks: config.stripApiSelfLinks,
+		editLink: config.editLink,
 		checks: config.checks,
 		examples: config.examples,
 		typedoc: config.typedoc,

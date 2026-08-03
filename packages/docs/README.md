@@ -78,6 +78,10 @@ The `typedoc` object can override registered TypeDoc options except
 `treatWarningsAsErrors`, `treatValidationWarningsAsErrors`, and options whose
 names begin with `textmode`.
 
+`editLink: true` enables the "Edit this page on GitHub" link on generated
+API pages for the package. The default (`false`) omits the link because API
+reference is generated and should not be edited in place via the docs site.
+
 ### Defaults
 
 | Setting                        | Default                                               |
@@ -90,6 +94,7 @@ names begin with `textmode`.
 | Hosted API URL                 | `https://code.textmode.art/api/<package-name>`        |
 | Member pages                   | Methods, properties, and accessors                    |
 | Self-link stripping            | `full`                                                |
+| Edit link on API pages         | Disabled (opt in per package with `editLink: true`)   |
 | Sorting                        | Kind, instance-first, alphabetical (except documents) |
 | API-link kinds                 | All supported reflection kinds                        |
 | Required docstrings            | All supported reflection kinds                        |

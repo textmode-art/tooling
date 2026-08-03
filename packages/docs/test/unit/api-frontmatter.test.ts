@@ -214,4 +214,25 @@ describe('api-frontmatter builder', () => {
 
 		expect(removeUndefinedValues({ kept: false, removed: undefined })).toEqual({ kept: false });
 	});
+
+	it('passes the editLink value through from existing frontmatter without rewriting it', () => {
+		const namespace = { kind: ReflectionKind.Namespace, name: 'color' };
+		const owner = { kind: ReflectionKind.Class, name: 'Textmodifier', parent: namespace };
+		const method = {
+			kind: ReflectionKind.Method,
+			name: 'background',
+			parent: owner,
+			comment: comment('Current background color.'),
+		};
+
+		const enabled = buildApiFrontmatter(method, { layout: 'doc', editLink: true }, library);
+		expect(enabled).toMatchObject({ editLink: true });
+
+		const disabled = buildApiFrontmatter(method, { layout: 'doc', editLink: false }, library);
+		expect(disabled).toMatchObject({ editLink: false });
+
+		// When the runner omits editLink entirely, the plugin must not synthesize one.
+		const omitted = buildApiFrontmatter(method, { layout: 'doc' }, library);
+		expect(omitted).not.toHaveProperty('editLink');
+	});
 });

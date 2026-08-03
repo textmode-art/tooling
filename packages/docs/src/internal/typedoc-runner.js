@@ -28,10 +28,6 @@ const BASE_TYPEDOC_OPTIONS = {
 	exclude: ['**/node_modules/**'],
 	...DEFAULT_TYPEDOC_OPTIONS,
 	logLevel: 'Verbose',
-	frontmatterGlobals: {
-		layout: 'doc',
-		editLink: true,
-	},
 	frontmatterCommentTags: ['author', 'since', 'deprecated'],
 	preserveFrontmatterCommentTags: false,
 	frontmatterNamingConvention: 'camelCase',
@@ -100,6 +96,10 @@ function applicationOptions(config, { outputDir, strict = false, watch = false }
 	const { compilerOptions = {}, ...typedocOptions } = config.typedoc;
 	return {
 		...BASE_TYPEDOC_OPTIONS,
+		frontmatterGlobals: {
+			layout: 'doc',
+			editLink: config.editLink ?? false,
+		},
 		...typedocOptions,
 		entryPoints: config.entryPoints,
 		entryPointStrategy: 'resolve',

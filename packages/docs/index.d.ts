@@ -28,6 +28,7 @@ export interface TextmodeDocsConfig {
 	tsconfig?: string;
 	memberPageKinds?: MemberPageKind[];
 	stripApiSelfLinks?: 'minimal' | 'full';
+	editLink?: boolean;
 	checks?: DocsChecks;
 	examples?: false | ExamplesPolicy;
 	typedoc?: Record<string, unknown>;
