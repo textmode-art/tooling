@@ -9,8 +9,17 @@
 
 </div>
 
-Shared TypeScript policy and task orchestration for textmode.js libraries and
-Node tooling.
+`@textmode/tsconfig` provides shared TypeScript policy and task orchestration for textmode.js libraries and Node tooling. It owns the strictness presets, the declaration-emission policy, and the `textmode-types` command that runs check, build, verify, and show-config programs.
+
+Use it to keep every package on the same TypeScript policy while letting each project own its authoring scope and paths.
+
+## Features
+
+- **Capability presets** - Environment-independent strictness for browsers, published libraries, Node, and Node tooling.
+- **Command-owned programs** - `check`, `build`, `verify`, and `show-config` own their TypeScript task scopes.
+- **Declaration policy** - Production declarations emit from `src` to `dist/types` with consistent settings.
+- **Consumer verification** - `verify` resolves every export from an isolated consumer with `skipLibCheck: false`.
+- **Optional `@internal` stripping** - Opt in per package without another config file.
 
 ## Installation
 
@@ -18,21 +27,7 @@ Node tooling.
 npm install -D @textmode/tsconfig typescript
 ```
 
-## Capability presets
-
-| Preset                                    | Use                                       |
-| ----------------------------------------- | ----------------------------------------- |
-| `@textmode/tsconfig/strict.json`          | Environment-independent strictness        |
-| `@textmode/tsconfig/browser.json`         | Browser and bundler projects              |
-| `@textmode/tsconfig/browser-library.json` | Published textmode.js browser libraries   |
-| `@textmode/tsconfig/node.json`            | TypeScript running under Node             |
-| `@textmode/tsconfig/node-tooling.json`    | Checked JavaScript and TypeScript tooling |
-
-`base.json`, `typecheck.json`, `build.json`, and `dist.json` remain as
-compatibility exports for the 0.x migration and should not be used by new
-projects.
-
-## Library usage
+## Usage
 
 A library owns one authoring config containing its complete editor and test
 scope:
@@ -77,6 +72,37 @@ can opt into stripping those declarations without another config file:
 
 Internal declarations are preserved by default, matching TypeScript's default
 and avoiding accidental API removal in packages that historically emitted them.
+
+## Related packages
+
+`@textmode/tsconfig` is the foundation of the tooling stack and is consumed by
+the following textmode-tooling packages:
+
+| Package                                                 | Relationship                                                |
+| ------------------------------------------------------- | ----------------------------------------------------------- |
+| [`@textmode/docs`](../docs/README.md)                   | TypeDoc reads the consumer `tsconfig`                       |
+| [`@textmode/vite-config`](../vite-config/README.md)     | Library builds compile against the shared TypeScript policy |
+| [`@textmode/vitest-config`](../vitest-config/README.md) | Tests run against the shared TypeScript policy              |
+
+## Presets
+
+| Preset                                    | Use                                       |
+| ----------------------------------------- | ----------------------------------------- |
+| `@textmode/tsconfig/strict.json`          | Environment-independent strictness        |
+| `@textmode/tsconfig/browser.json`         | Browser and bundler projects              |
+| `@textmode/tsconfig/browser-library.json` | Published textmode.js browser libraries   |
+| `@textmode/tsconfig/node.json`            | TypeScript running under Node             |
+| `@textmode/tsconfig/node-tooling.json`    | Checked JavaScript and TypeScript tooling |
+
+`base.json`, `typecheck.json`, `build.json`, and `dist.json` remain as
+compatibility exports for the 0.x migration and should not be used by new
+projects.
+
+## Next steps
+
+- **[Read the tooling overview](../../README.md)** for the workspace conventions.
+- **[Browse all packages](../README.md)** to find related tooling.
+- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
 
 ## License
 

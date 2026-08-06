@@ -9,9 +9,15 @@
 
 </div>
 
-Shared repository maintenance scripts for the textmode.js ecosystem.
+`@textmode/tooling-scripts` is a collection of shared repository maintenance scripts for the textmode.js ecosystem. It owns Git hook installation and shared project workflow orchestration.
 
-This package owns Git hook installation and shared project workflow orchestration.
+Use it to give every repository the same hooks and the same `check`/`prepack` workflow without copying scripts between projects.
+
+## Features
+
+- **Managed Git hooks** - `install-git-hooks` installs shared hooks directly into Git's hooks directory.
+- **Project workflow orchestration** - `textmode-project` runs the standard consumer `check` and `prepack` script workflows.
+- **Runtime contract validation** - `check` verifies the Node 24 runtime contract before running the workflow.
 
 ## Installation
 
@@ -19,14 +25,7 @@ This package owns Git hook installation and shared project workflow orchestratio
 npm install -D @textmode/tooling-scripts
 ```
 
-## Binaries
-
-| Binary              | Purpose                                                           |
-| ------------------- | ----------------------------------------------------------------- |
-| `install-git-hooks` | Installs shared hooks directly into Git's hooks directory         |
-| `textmode-project`  | Runs the standard consumer `check` and `prepack` script workflows |
-
-## Project workflows
+## Usage
 
 Consumer packages expose named leaf scripts and delegate their common workflows here:
 
@@ -42,12 +41,39 @@ Consumer packages expose named leaf scripts and delegate their common workflows 
 `build`, and `types:verify` in that order. `prepack` runs `build` and
 `types:verify`.
 
+## Related packages
+
+`@textmode/tooling-scripts` orchestrates the following textmode-tooling packages:
+
+| Package                                                             | Relationship                                             |
+| ------------------------------------------------------------------- | -------------------------------------------------------- |
+| [`@textmode/eslint-config`](../eslint-config/README.md)             | Powers the `lint` workflow step                          |
+| [`@textmode/markdownlint-config`](../markdownlint-config/README.md) | Powers the `lint:markdown` workflow step                 |
+| [`@textmode/prettier-config`](../prettier-config/README.md)         | Powers the `format:check` workflow step                  |
+| [`@textmode/docs`](../docs/README.md)                               | Powers the `docs:check` workflow step                    |
+| [`@textmode/tsconfig`](../tsconfig/README.md)                       | Powers the `typecheck` and `types:verify` workflow steps |
+| [`@textmode/vitest-config`](../vitest-config/README.md)             | Powers the `test` workflow step                          |
+| [`@textmode/vite-config`](../vite-config/README.md)                 | Powers the `build` workflow step                         |
+
+## Binaries
+
+| Binary              | Purpose                                                           |
+| ------------------- | ----------------------------------------------------------------- |
+| `install-git-hooks` | Installs shared hooks directly into Git's hooks directory         |
+| `textmode-project`  | Runs the standard consumer `check` and `prepack` script workflows |
+
 ## Migration from shared Prettier ignores
 
 `@textmode/tooling-scripts/prettierignore` is no longer published. Keep shared
 formatting options in `@textmode/prettier-config` and put each repository's
 format exclusions in its root `.prettierignore`. Prettier discovers that file
 automatically for both CLI and editor use.
+
+## Next steps
+
+- **[Read the tooling overview](../../README.md)** for the workspace conventions.
+- **[Browse all packages](../README.md)** to find related tooling.
+- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
 
 ## License
 

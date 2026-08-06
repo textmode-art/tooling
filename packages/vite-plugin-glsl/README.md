@@ -9,10 +9,19 @@
 
 </div>
 
-Shared GLSL loading, composition, minification, and host-identifier
-coordination for textmode.js libraries.
+`@textmode/vite-plugin-glsl` is a shared Vite plugin for GLSL loading, composition, minification, and host-identifier coordination in textmode.js libraries. It lets shader authors split GLSL into composable files while keeping the built output small and the host JavaScript in sync.
 
-## Install
+Use it to bundle shaders through Vite with includes, minification, and deterministic private identifier renaming, without maintaining a per-package GLSL pipeline.
+
+## Features
+
+- **Composable shader loading** - Handles bare `.glsl`, `.vert`, and `.frag` imports; `?raw` and `?url` queries stay with Vite.
+- **Include support** - Relative shader includes resolve inside an include root.
+- **Coordinated minification** - Minifier failures fall back to unminified shader source.
+- **Host identifier renaming** - Deterministically renames private `u_*`/`a_*` declarations together with host references.
+- **Strict validation** - Invalid include paths, missing includes, and include cycles fail the build.
+
+## Installation
 
 ```sh
 npm install --save-dev @textmode/vite-plugin-glsl vite
@@ -55,6 +64,24 @@ object-key references in the configured host roots.
 Minifier failures fall back to coordinated, unminified shader source. Invalid
 include paths, missing includes, and include cycles fail the build.
 
+## Related packages
+
+`@textmode/vite-plugin-glsl` works with the following textmode-tooling packages:
+
+| Package                                             | Relationship                                        |
+| --------------------------------------------------- | --------------------------------------------------- |
+| [`@textmode/vite-config`](../vite-config/README.md) | Bundles GLSL shaders inside textmode library builds |
+
+## Next steps
+
+- **[Read the tooling overview](../../README.md)** for the workspace conventions.
+- **[Browse all packages](../README.md)** to find related tooling.
+- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
+
 ## License
 
 The `@textmode/vite-plugin-glsl` package is licensed under the [CC0 1.0 Universal](./LICENSE).
+
+## Acknowledgements
+
+- **[`glsl-minify`](https://github.com/mapwhit/glsl-minify)** - The GLSL minifier used by this plugin. License: [MIT License](https://github.com/mapwhit/glsl-minify/blob/main/LICENSE).

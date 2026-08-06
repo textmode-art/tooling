@@ -9,10 +9,27 @@
 
 </div>
 
-Shared Prettier configuration for the textmode.js ecosystem.
+`@textmode/prettier-config` is a shared Prettier configuration for the textmode.js ecosystem. It keeps formatting consistent across textmode.js libraries without copying the same `.prettierrc` file between repositories.
 
-This package keeps formatting consistent across textmode.js libraries without
-copying the same `.prettierrc` file between repositories.
+Use it as the baseline for every package, extending it locally only where a project genuinely needs a different rule.
+
+## Features
+
+- **Ecosystem formatting** - Mirrors the formatting used by `textmode.js` and `textmode.synth.js`.
+- **Single source of truth** - One shared config instead of copied `.prettierrc` files.
+- **Small local diffs** - Overrides stay minimal so project formatting does not drift.
+
+| Option           | Value    |
+| ---------------- | -------- |
+| `semi`           | `true`   |
+| `singleQuote`    | `true`   |
+| `tabWidth`       | `4`      |
+| `useTabs`        | `true`   |
+| `trailingComma`  | `es5`    |
+| `printWidth`     | `120`    |
+| `bracketSpacing` | `true`   |
+| `arrowParens`    | `always` |
+| `endOfLine`      | `lf`     |
 
 ## Installation
 
@@ -47,25 +64,21 @@ export default {
 };
 ```
 
-## What It Includes
+## Related packages
 
-| Option           | Value    |
-| ---------------- | -------- |
-| `semi`           | `true`   |
-| `singleQuote`    | `true`   |
-| `tabWidth`       | `4`      |
-| `useTabs`        | `true`   |
-| `trailingComma`  | `es5`    |
-| `printWidth`     | `120`    |
-| `bracketSpacing` | `true`   |
-| `arrowParens`    | `always` |
-| `endOfLine`      | `lf`     |
+`@textmode/prettier-config` has no dependencies on other `@textmode/*` packages.
 
 ## Notes
 
 The config mirrors the formatting used by `textmode.js` and
 `textmode.synth.js`. Keep local overrides small so project-specific formatting
 does not drift from the ecosystem defaults.
+
+## Next steps
+
+- **[Read the tooling overview](../../README.md)** for the workspace conventions.
+- **[Browse all packages](../README.md)** to find related tooling.
+- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
 
 ## License
 

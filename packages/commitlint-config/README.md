@@ -9,11 +9,16 @@
 
 </div>
 
-Shared commitlint configuration for the textmode.js ecosystem.
+`@textmode/commitlint-config` is a shared commitlint configuration for the textmode.js ecosystem. It keeps Conventional Commit types consistent across textmode.js libraries while leaving subject wording flexible enough for creative project names, sketches, and release notes.
 
-This package keeps Conventional Commit types consistent across textmode.js
-libraries while leaving subject wording flexible enough for creative project
-names, sketches, and release notes.
+Use it to enforce one commit convention across every repository, then let `@textmode/release-config` translate those commits into the right release types.
+
+## Features
+
+- **Conventional Commit baseline** - Extends `@commitlint/config-conventional`.
+- **Ecosystem commit types** - Allows `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, and `revert`.
+- **Flexible subject casing** - Disables `subject-case` so titles can keep library names and prose casing.
+- **100-character headers** - Enforces the ecosystem commit header limit.
 
 ## Installation
 
@@ -34,19 +39,25 @@ npm install -D @textmode/commitlint-config @commitlint/cli
 The `install-git-hooks` binary from `@textmode/tooling-scripts` installs a managed
 `commit-msg` hook that runs commitlint automatically; no manual hook wiring is needed.
 
-## What It Includes
+## Related packages
 
-- Extends `@commitlint/config-conventional`.
-- Allows the commit types used across textmode.js packages: `feat`, `fix`,
-  `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, and
-  `revert`.
-- Disables `subject-case`, so titles can keep library names and prose casing.
-- Enforces a `100` character commit header limit.
+`@textmode/commitlint-config` works with the following textmode-tooling packages:
+
+| Package                                                     | Relationship                                                  |
+| ----------------------------------------------------------- | ------------------------------------------------------------- |
+| [`@textmode/tooling-scripts`](../tooling-scripts/README.md) | `install-git-hooks` installs the managed `commit-msg` hook    |
+| [`@textmode/release-config`](../release-config/README.md)   | Release types follow the same Conventional Commit conventions |
 
 ## Notes
 
 Commitlint validates commit shape. Release behavior is still controlled by each
 package's semantic-release configuration, such as `@textmode/release-config`.
+
+## Next steps
+
+- **[Read the tooling overview](../../README.md)** for the workspace conventions.
+- **[Browse all packages](../README.md)** to find related tooling.
+- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
 
 ## License
 

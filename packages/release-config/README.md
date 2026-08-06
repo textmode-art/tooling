@@ -9,11 +9,17 @@
 
 </div>
 
-Shared semantic-release configuration for the textmode.js ecosystem.
+`@textmode/release-config` is a shared semantic-release configuration for the textmode.js ecosystem. It keeps release behavior consistent across textmode.js libraries while still letting each package decide which built files belong on its GitHub release.
 
-This package keeps release behavior consistent across textmode.js libraries
-while still letting each package decide which built files belong on its GitHub
-release.
+Use it to release every package the same way: derive the next version from Conventional Commits, build before publish, and attach the package's own built assets to the release.
+
+## Features
+
+- **Consistent release flow** - `main` publishes stable releases, `beta` publishes prereleases.
+- **Conventional Commit driving** - Commit types drive release type; `docs`, `style`, `test`, and `chore` commits do not publish releases; breaking changes publish major releases.
+- **Build-before-publish** - Updates package metadata, runs `npm run build`, then publishes the built package.
+- **Export-derived assets** - GitHub release assets come from JavaScript entries in the package's `exports` field.
+- **Automated metadata commits** - `@semantic-release/git` commits updated `package.json` and `package-lock.json` back to the release branch.
 
 ## Installation
 
@@ -34,15 +40,19 @@ npm install -D @textmode/release-config semantic-release
 The shared config derives GitHub release assets from JavaScript entries in the
 package's `exports` field.
 
-## Release Flow
+## Related packages
 
-- `main` publishes stable releases.
-- `beta` publishes prereleases.
-- Conventional Commits drive release type.
-- `docs`, `style`, `test`, and `chore` commits do not publish releases.
-- Breaking changes publish major releases.
-- `@semantic-release/release-notes-generator` creates release notes.
-- `@semantic-release/github` creates GitHub releases with the configured assets.
+`@textmode/release-config` works with the following textmode-tooling packages:
+
+| Package                                                         | Relationship                                                     |
+| --------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [`@textmode/tooling-scripts`](../tooling-scripts/README.md)     | `textmode-project prepack` runs the build the release flow needs |
+| [`@textmode/commitlint-config`](../commitlint-config/README.md) | Conventional Commit types that drive the release versions        |
+
+The config expects a package-level `build` script. Keep publishable JavaScript
+bundle paths in `exports` instead of forking the shared release flow.
+
+## Release flow
 
 The config intentionally runs `@semantic-release/npm` twice:
 
@@ -61,11 +71,17 @@ metadata back to the release branch.
 | `default`               | Ready-to-use release config with assets derived from exports |
 | `createReleaseConfig()` | Builds a release config with optional explicit GitHub assets |
 
-## Notes
+## Next steps
 
-This config expects a package-level `build` script. Keep publishable JavaScript
-bundle paths in `exports` instead of forking the shared release flow.
+- **[Read the tooling overview](../../README.md)** for the workspace conventions.
+- **[Browse all packages](../README.md)** to find related tooling.
+- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
 
 ## License
 
 The `@textmode/release-config` package is licensed under the [CC0 1.0 Universal](./LICENSE).
+
+## Acknowledgements
+
+- **[semantic-release](https://github.com/semantic-release/semantic-release)** - The release automation this configuration orchestrates. License: [MIT License](https://github.com/semantic-release/semantic-release/blob/master/LICENSE).
+- **[@semantic-release/\* plugins](https://github.com/semantic-release)** - `commit-analyzer`, `exec`, `git`, `github`, `npm`, and `release-notes-generator` power the shared flow. License: [MIT License](https://github.com/semantic-release/semantic-release/blob/master/LICENSE).

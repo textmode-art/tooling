@@ -9,19 +9,18 @@
 
 </div>
 
-Shared documentation generation and validation for public textmode.js
-libraries. The package owns the TypeDoc stack, Markdown plugins, public API
-checks, example validation, and API-link maintenance behind one command.
+`@textmode/docs` provides shared documentation generation and validation for public textmode.js libraries. The package owns the TypeDoc stack, Markdown plugins, public API checks, example validation, and API-link maintenance behind one command.
 
-## Ownership
+Use it to generate, validate, and maintain API documentation for every library without maintaining a per-repository TypeDoc setup.
 
-- `package.json` owns the package name, description, and TypeScript dependency.
-- `textmode.docs.config.mjs` owns project-specific documentation policy.
-- `@textmode/docs` owns TypeDoc and its plugins, shared defaults, rendering,
-  validation, link editing, and command behavior.
+## Features
 
-Consumers should not define `package.json#typedocOptions`, maintain another
-tooling config, invoke TypeDoc directly, or import package internals.
+- **One-command documentation** - Generate, check, watch, and maintain API links through `textmode-docs`.
+- **Shared TypeDoc stack** - TypeDoc plus plugins with registered defaults and project-owned policy via `textmode.docs.config.mjs`.
+- **Public API validation** - Requires docstrings and examples on every public API reflection.
+- **Example policy checks** - Gallery, manifest, and sketch checks with hardcoded source bases rejected.
+- **API-link maintenance** - Idempotent JSDoc link insertion across configured source roots.
+- **Strict by default** - Warnings become errors; exit codes distinguish success, validation failure, and invocation failure.
 
 ## Installation
 
@@ -29,7 +28,7 @@ tooling config, invoke TypeDoc directly, or import package internals.
 npm install --save-dev @textmode/docs typescript
 ```
 
-## Configuration
+## Usage
 
 Conventional projects need no configuration file. Create
 `textmode.docs.config.mjs` at the project root only for policy that differs
@@ -91,6 +90,26 @@ names begin with `textmode`.
 API pages for the package. The default (`false`) omits the link because API
 reference is generated and should not be edited in place via the docs site.
 
+## Related packages
+
+`@textmode/docs` works with the following textmode-tooling packages:
+
+| Package                                       | Relationship                          |
+| --------------------------------------------- | ------------------------------------- |
+| [`@textmode/tsconfig`](../tsconfig/README.md) | TypeDoc reads the consumer `tsconfig` |
+
+## Ownership
+
+- `package.json` owns the package name, description, and TypeScript dependency.
+- `textmode.docs.config.mjs` owns project-specific documentation policy.
+- `@textmode/docs` owns TypeDoc and its plugins, shared defaults, rendering,
+  validation, link editing, and command behavior.
+
+Consumers should not define `package.json#typedocOptions`, maintain another
+tooling config, invoke TypeDoc directly, or import package internals.
+
+## Configuration
+
 ### Defaults
 
 | Setting                        | Default                                               |
@@ -148,6 +167,17 @@ Normal results are written to stdout and diagnostics to stderr. Exit status `0`
 means success, `1` means documentation or content validation failed, and `2`
 means invocation, configuration, dependency, input, or internal-tool failure.
 
+## Next steps
+
+- **[Read the tooling overview](../../README.md)** for the workspace conventions.
+- **[Browse all packages](../README.md)** to find related tooling.
+- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
+
 ## License
 
 The `@textmode/docs` package is licensed under the [CC0 1.0 Universal](./LICENSE).
+
+## Acknowledgements
+
+- **[TypeDoc](https://typedoc.org/)** - The documentation generator this package orchestrates. License: [Apache-2.0](https://github.com/TypeStrong/typedoc/blob/master/LICENSE).
+- **[`typedoc-plugin-markdown`](https://typedoc-plugin-markdown.org/)** - Markdown output and the frontmatter and VitePress theme plugins used for API pages. License: [MIT License](https://github.com/typedoc2md/typedoc-plugin-markdown/blob/main/LICENSE).

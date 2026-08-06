@@ -9,11 +9,16 @@
 
 </div>
 
-Shared Vitest workspace helper for textmode.js packages.
+`@textmode/vitest-config` is a shared Vitest workspace helper for textmode.js packages. It centralizes the common Vitest setup used by textmode.js libraries: `jsdom`, globals, coverage wiring, project composition, Vite plugins, setup files, and the `@` source alias.
 
-This package centralizes the common Vitest setup used by textmode.js libraries:
-`jsdom`, globals, coverage wiring, project composition, Vite plugins, setup
-files, and the `@` source alias.
+Use it to give every package the same test baseline while keeping test globs, coverage thresholds, and package-specific aliases in the consuming project.
+
+## Features
+
+- **Shared defaults** - `jsdom` environment, globals enabled, `@` alias pointing to `src`.
+- **Project composition** - Child project configs wrapped with shared defaults.
+- **Coverage wiring** - Coverage options flow through to `test.coverage`.
+- **Plugin composition** - Vite plugins are applied to the workspace config.
 
 ## Installation
 
@@ -60,6 +65,15 @@ export default defineTextmodeProject({
 });
 ```
 
+## Related packages
+
+`@textmode/vitest-config` works with the following textmode-tooling packages:
+
+| Package                                             | Relationship                                   |
+| --------------------------------------------------- | ---------------------------------------------- |
+| [`@textmode/tsconfig`](../tsconfig/README.md)       | Tests run against the shared TypeScript policy |
+| [`@textmode/vite-config`](../vite-config/README.md) | Reuses the same Vite plugin wiring             |
+
 ## Options
 
 | Option       | Purpose                                                       |
@@ -82,6 +96,12 @@ export default defineTextmodeProject({
 The helper is intentionally small. It does not guess test globs, coverage
 thresholds, or package-specific aliases beyond `@`; those stay in the consuming
 project.
+
+## Next steps
+
+- **[Read the tooling overview](../../README.md)** for the workspace conventions.
+- **[Browse all packages](../README.md)** to find related tooling.
+- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
 
 ## License
 

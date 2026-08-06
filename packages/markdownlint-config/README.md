@@ -9,11 +9,20 @@
 
 </div>
 
-Shared markdownlint configuration for textmode.js Markdown files.
+`@textmode/markdownlint-config` is a shared markdownlint configuration for textmode.js Markdown files. It encodes the Markdown conventions used across the textmode.js ecosystem, including heading style, fenced code blocks, table formatting, allowed inline HTML, and preferred brand casing.
 
-This package encodes the Markdown conventions used across the textmode.js
-ecosystem, including heading style, fenced code blocks, table formatting,
-allowed inline HTML, and preferred brand casing.
+Use it to keep hand-authored documentation consistent across every repository without repeating the same rule overrides.
+
+## Features
+
+- **ATX headings** - Consistent `##` heading style.
+- **Dash unordered lists** - Uniform bullet markers.
+- **Ordered numbering** - Ordered lists use explicit sequential numbers.
+- **Fenced code blocks** - Blocks require a language identifier.
+- **Prose-friendly length** - A relaxed line length rule for documentation.
+- **Tabs allowed** - Matching textmode.js code formatting.
+- **Inline HTML allowlist** - Tables, images, and generated content stay usable.
+- **Preferred brand casing** - Enforces `textmode.js`, `TypeScript`, `JavaScript`, `WebGL`, `WebGL2`, `Node.js`, `GitHub`, `npm`, `ASCII`, `GLSL`, and `PETSCII`.
 
 ## Installation
 
@@ -50,17 +59,9 @@ Run it from a package script:
 }
 ```
 
-## What It Includes
+## Related packages
 
-- ATX headings.
-- Dash unordered lists.
-- Ordered lists with ordered numbering.
-- Fenced code blocks with language identifiers.
-- A relaxed line length rule for prose-heavy documentation.
-- Tabs allowed, matching textmode.js code formatting.
-- Inline HTML allowlist for documentation tables, images, and generated content.
-- Preferred casing for `textmode.js`, `TypeScript`, `JavaScript`, `WebGL`,
-  `WebGL2`, `Node.js`, `GitHub`, `npm`, `ASCII`, `GLSL`, and `PETSCII`.
+`@textmode/markdownlint-config` has no dependencies on other `@textmode/*` packages.
 
 ## Notes
 
@@ -68,6 +69,16 @@ Use project-level `ignores` (inside the `markdownlint-cli2` section of `package.
 to exclude generated API docs, examples, changelogs, and other content that should
 not follow hand-authored documentation rules.
 
+## Next steps
+
+- **[Read the tooling overview](../../README.md)** for the workspace conventions.
+- **[Browse all packages](../README.md)** to find related tooling.
+- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
+
 ## License
 
 The `@textmode/markdownlint-config` package is licensed under the [CC0 1.0 Universal](./LICENSE).
+
+## Acknowledgements
+
+- **[markdownlint](https://github.com/DavidAnson/markdownlint)** - The Markdown linting rules this configuration tunes. License: [MIT License](https://github.com/DavidAnson/markdownlint/blob/main/LICENSE).

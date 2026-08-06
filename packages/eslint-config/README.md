@@ -9,10 +9,17 @@
 
 </div>
 
-Shared ESLint flat configuration for textmode.js libraries.
+`@textmode/eslint-config` is a shared ESLint flat configuration for textmode.js libraries. It provides the baseline lint rules used by browser-oriented TypeScript and JavaScript source in the textmode.js ecosystem.
 
-This package provides the baseline lint rules used by browser-oriented
-TypeScript and JavaScript source in the textmode.js ecosystem.
+Use it to give every library the same lint baseline without maintaining a per-repository rule set, then add package-specific overrides only where a project genuinely differs.
+
+## Features
+
+- **Source-only scope** - Applies to `src/**/*.{ts,js}` and ignores `dist`, `node_modules`, `coverage`, `docs`, and `api`.
+- **Recommended rule stacks** - Extends `@eslint/js`, `typescript-eslint`, and `eslint-plugin-jsdoc` recommended rules.
+- **Browser environment** - Uses browser globals for client code.
+- **API-docs awareness** - Tunes JSDoc requirements for public API documentation work.
+- **Practical defaults** - Warns on unused variables and explicit `any`.
 
 ## Installation
 
@@ -47,16 +54,13 @@ export default defineConfig(textmodeEslintConfig, {
 });
 ```
 
-## What It Includes
+## Related packages
 
-- Ignores `dist`, `node_modules`, `coverage`, `docs`, and `api`.
-- Applies to `src/**/*.{ts,js}`.
-- Extends `@eslint/js` recommended rules.
-- Extends `typescript-eslint` recommended rules.
-- Extends `eslint-plugin-jsdoc` recommended TypeScript rules.
-- Uses browser globals.
-- Tunes JSDoc requirements for public API documentation work.
-- Warns on unused variables and explicit `any`.
+`@textmode/eslint-config` works with the following textmode-tooling packages:
+
+| Package                                       | Relationship                                             |
+| --------------------------------------------- | -------------------------------------------------------- |
+| [`@textmode/tsconfig`](../tsconfig/README.md) | Type-aware rules align with the shared TypeScript policy |
 
 ## Notes
 
@@ -64,6 +68,17 @@ The config intentionally targets source files. Test files, build scripts, Node
 scripts, and generated documentation can add their own overrides in the
 consuming repository.
 
+## Next steps
+
+- **[Read the tooling overview](../../README.md)** for the workspace conventions.
+- **[Browse all packages](../README.md)** to find related tooling.
+- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
+
 ## License
 
 The `@textmode/eslint-config` package is licensed under the [CC0 1.0 Universal](./LICENSE).
+
+## Acknowledgements
+
+- **[`typescript-eslint`](https://typescript-eslint.io/)** - Recommended TypeScript lint rules used by this configuration. License: [MIT License](https://github.com/typescript-eslint/typescript-eslint/blob/main/LICENSE).
+- **[`eslint-plugin-jsdoc`](https://github.com/gajus/eslint-plugin-jsdoc)** - Recommended JSDoc rules and TypeScript support used by this configuration. License: [BSD-3-Clause](https://github.com/gajus/eslint-plugin-jsdoc/blob/main/LICENSE).

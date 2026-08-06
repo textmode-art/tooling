@@ -9,13 +9,18 @@
 
 </div>
 
-Shared Vite 8 library configuration for textmode.js packages.
+`@textmode/vite-config` is a shared Vite 8 library configuration for textmode.js packages. It derives the library entry, package alias, ESM and UMD filenames, version constant, and `textmode.js` externalization from the consumer's `package.json`, and validates those conventions before Vite starts building.
 
-The package derives the library entry, package alias, ESM and UMD filenames,
-version constant, and `textmode.js` externalization from the consumer's
-`package.json`. It validates those conventions before Vite starts building.
+Use it to give every library the same build contract without hand-writing a per-package Vite config.
 
-## Install
+## Features
+
+- **Derived library contract** - Reads entry, alias, filenames, version, and `textmode.js` externalization from `package.json`.
+- **Owned build policies** - ESM/UMD output, tree-shaking safety, property mangling, minification, constants, and clean output are handled for you.
+- **Composable plugins** - Consumer-specific Vite plugins remain composable.
+- **Convention validation** - Invalid package contracts fail before Vite builds.
+
+## Installation
 
 ```sh
 npm install --save-dev @textmode/vite-config terser vite
@@ -49,6 +54,16 @@ export default defineTextmodeLibrary({
 The default `root` is `process.cwd()`. Pass `root` only when a config is loaded
 from outside the package directory.
 
+## Related packages
+
+`@textmode/vite-config` works with the following textmode-tooling packages:
+
+| Package                                                       | Relationship                                                |
+| ------------------------------------------------------------- | ----------------------------------------------------------- |
+| [`@textmode/tsconfig`](../tsconfig/README.md)                 | Library builds compile against the shared TypeScript policy |
+| [`@textmode/vite-plugin-glsl`](../vite-plugin-glsl/README.md) | Bundles GLSL shaders inside library builds                  |
+| [`@textmode/vitest-config`](../vitest-config/README.md)       | Tests reuse the same Vite plugin wiring                     |
+
 ## Package contract
 
 For a package named `textmode.figlet.js`, the consumer must provide:
@@ -65,6 +80,12 @@ The helper owns the two output formats, filenames, tree-shaking safety,
 underscore-prefixed property mangling, minification, package constants,
 source alias, clean output directory, and example-server opening behavior.
 These policies are intentionally not exposed as consumer overrides.
+
+## Next steps
+
+- **[Read the tooling overview](../../README.md)** for the workspace conventions.
+- **[Browse all packages](../README.md)** to find related tooling.
+- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
 
 ## License
 
