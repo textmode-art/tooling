@@ -9,7 +9,7 @@
 
 </div>
 
-`@textmode/vitest-config` is a shared Vitest workspace helper for textmode.js packages. It centralizes the common Vitest setup used by textmode.js libraries: `jsdom`, globals, coverage wiring, project composition, Vite plugins, setup files, and the `@` source alias.
+`@textmode/vitest-config` is a shared [Vitest](https://vitest.dev/) workspace helper for [`textmode.js`](https://github.com/humanbydefinition/textmode.js) packages. It centralizes the common Vitest setup used by textmode.js libraries: [jsdom](https://github.com/jsdom/jsdom), globals, coverage wiring, project composition, [Vite](https://vitejs.dev/) plugins, setup files, and the `@` source alias.
 
 Use it to give every package the same test baseline while keeping test globs, coverage thresholds, and package-specific aliases in the consuming project.
 

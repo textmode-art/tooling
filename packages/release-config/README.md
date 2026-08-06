@@ -9,9 +9,9 @@
 
 </div>
 
-`@textmode/release-config` is a shared semantic-release configuration for the textmode.js ecosystem. It keeps release behavior consistent across textmode.js libraries while still letting each package decide which built files belong on its GitHub release.
+`@textmode/release-config` is a shared [semantic-release](https://github.com/semantic-release/semantic-release) configuration for the [`textmode.js`](https://github.com/humanbydefinition/textmode.js) ecosystem. It keeps release behavior consistent across textmode.js libraries while still letting each package decide which built files belong on its GitHub release.
 
-Use it to release every package the same way: derive the next version from Conventional Commits, build before publish, and attach the package's own built assets to the release.
+Use it to release every package the same way: derive the next version from [Conventional Commits](https://www.conventionalcommits.org/), build before publish, and attach the package's own built assets to the release.
 
 ## Features
 

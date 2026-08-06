@@ -9,7 +9,7 @@
 
 </div>
 
-`@textmode/tsconfig` provides shared TypeScript policy and task orchestration for textmode.js libraries and Node tooling. It owns the strictness presets, the declaration-emission policy, and the `textmode-types` command that runs check, build, verify, and show-config programs.
+`@textmode/tsconfig` provides shared [TypeScript](https://www.typescriptlang.org/) policy and task orchestration for [`textmode.js`](https://github.com/humanbydefinition/textmode.js) libraries and [Node.js](https://nodejs.org/) tooling. It owns the strictness presets, the declaration-emission policy, and the `textmode-types` command that runs check, build, verify, and show-config programs.
 
 Use it to keep every package on the same TypeScript policy while letting each project own its authoring scope and paths.
 

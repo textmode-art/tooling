@@ -9,7 +9,7 @@
 
 </div>
 
-`@textmode/tooling-scripts` is a collection of shared repository maintenance scripts for the textmode.js ecosystem. It owns Git hook installation and shared project workflow orchestration.
+`@textmode/tooling-scripts` is a collection of shared repository maintenance scripts for the [`textmode.js`](https://github.com/humanbydefinition/textmode.js) ecosystem. It owns Git hook installation and shared project workflow orchestration.
 
 Use it to give every repository the same hooks and the same `check`/`prepack` workflow without copying scripts between projects.
 
@@ -65,8 +65,8 @@ Consumer packages expose named leaf scripts and delegate their common workflows 
 ## Migration from shared Prettier ignores
 
 `@textmode/tooling-scripts/prettierignore` is no longer published. Keep shared
-formatting options in `@textmode/prettier-config` and put each repository's
-format exclusions in its root `.prettierignore`. Prettier discovers that file
+formatting options in [`@textmode/prettier-config`](../prettier-config/README.md) and put each repository's
+format exclusions in its root `.prettierignore`. [Prettier](https://prettier.io/) discovers that file
 automatically for both CLI and editor use.
 
 ## Next steps

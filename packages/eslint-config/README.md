@@ -9,7 +9,7 @@
 
 </div>
 
-`@textmode/eslint-config` is a shared ESLint flat configuration for textmode.js libraries. It provides the baseline lint rules used by browser-oriented TypeScript and JavaScript source in the textmode.js ecosystem.
+`@textmode/eslint-config` is a shared [ESLint](https://eslint.org/) flat configuration for [`textmode.js`](https://github.com/humanbydefinition/textmode.js) libraries. It provides the baseline lint rules used by browser-oriented [TypeScript](https://www.typescriptlang.org/) and [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript) source in the textmode.js ecosystem.
 
 Use it to give every library the same lint baseline without maintaining a per-repository rule set, then add package-specific overrides only where a project genuinely differs.
 

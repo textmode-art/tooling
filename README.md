@@ -9,7 +9,7 @@
 
 </div>
 
-Shared tooling packages for the textmode.js ecosystem.
+Shared tooling packages for the [`textmode.js`](https://github.com/humanbydefinition/textmode.js) ecosystem.
 
 This workspace contains the configuration presets, release helpers, linting
 rules, testing helpers, and documentation scripts used across textmode.js

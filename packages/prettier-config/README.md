@@ -9,13 +9,13 @@
 
 </div>
 
-`@textmode/prettier-config` is a shared Prettier configuration for the textmode.js ecosystem. It keeps formatting consistent across textmode.js libraries without copying the same `.prettierrc` file between repositories.
+`@textmode/prettier-config` is a shared [Prettier](https://prettier.io/) configuration for the [`textmode.js`](https://github.com/humanbydefinition/textmode.js) ecosystem. It keeps formatting consistent across textmode.js libraries without copying the same `.prettierrc` file between repositories.
 
 Use it as the baseline for every package, extending it locally only where a project genuinely needs a different rule.
 
 ## Features
 
-- **Ecosystem formatting** - Mirrors the formatting used by `textmode.js` and `textmode.synth.js`.
+- **Ecosystem formatting** - Mirrors the formatting used by `textmode.js` and [`textmode.synth.js`](https://github.com/humanbydefinition/textmode.synth.js).
 - **Single source of truth** - One shared config instead of copied `.prettierrc` files.
 - **Small local diffs** - Overrides stay minimal so project formatting does not drift.
 

@@ -9,7 +9,7 @@
 
 </div>
 
-`@textmode/vite-plugin-glsl` is a shared Vite plugin for GLSL loading, composition, minification, and host-identifier coordination in textmode.js libraries. It lets shader authors split GLSL into composable files while keeping the built output small and the host JavaScript in sync.
+`@textmode/vite-plugin-glsl` is a shared [Vite](https://vitejs.dev/) plugin for [GLSL](https://registry.khronos.org/OpenGL/specs/es/3.0/GLSL_ES_Specification_3.00.pdf) loading, composition, minification, and host-identifier coordination in [`textmode.js`](https://github.com/humanbydefinition/textmode.js) libraries. It lets shader authors split GLSL into composable files while keeping the built output small and the host [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript) in sync.
 
 Use it to bundle shaders through Vite with includes, minification, and deterministic private identifier renaming, without maintaining a per-package GLSL pipeline.
 

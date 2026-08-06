@@ -1,6 +1,6 @@
 # textmode-tooling packages
 
-The pnpm workspace packages for the textmode.js ecosystem. Each package is
+The [pnpm](https://pnpm.io/) workspace packages for the [`textmode.js`](https://github.com/humanbydefinition/textmode.js) ecosystem. Each package is
 small and focused so individual projects can adopt the pieces they need
 without copying setup between repositories.
 

@@ -9,7 +9,7 @@
 
 </div>
 
-`@textmode/commitlint-config` is a shared commitlint configuration for the textmode.js ecosystem. It keeps Conventional Commit types consistent across textmode.js libraries while leaving subject wording flexible enough for creative project names, sketches, and release notes.
+`@textmode/commitlint-config` is a shared [commitlint](https://commitlint.js.org/) configuration for the [`textmode.js`](https://github.com/humanbydefinition/textmode.js) ecosystem. It keeps [Conventional Commits](https://www.conventionalcommits.org/) types consistent across textmode.js libraries while leaving subject wording flexible enough for creative project names, sketches, and release notes.
 
 Use it to enforce one commit convention across every repository, then let `@textmode/release-config` translate those commits into the right release types.
 
@@ -36,7 +36,7 @@ npm install -D @textmode/commitlint-config @commitlint/cli
 }
 ```
 
-The `install-git-hooks` binary from `@textmode/tooling-scripts` installs a managed
+The `install-git-hooks` binary from [`@textmode/tooling-scripts`](../tooling-scripts/README.md) installs a managed
 `commit-msg` hook that runs commitlint automatically; no manual hook wiring is needed.
 
 ## Related packages
@@ -51,7 +51,7 @@ The `install-git-hooks` binary from `@textmode/tooling-scripts` installs a manag
 ## Notes
 
 Commitlint validates commit shape. Release behavior is still controlled by each
-package's semantic-release configuration, such as `@textmode/release-config`.
+package's semantic-release configuration, such as [`@textmode/release-config`](../release-config/README.md).
 
 ## Next steps
 

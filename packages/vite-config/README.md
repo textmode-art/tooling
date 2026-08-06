@@ -9,7 +9,7 @@
 
 </div>
 
-`@textmode/vite-config` is a shared Vite 8 library configuration for textmode.js packages. It derives the library entry, package alias, ESM and UMD filenames, version constant, and `textmode.js` externalization from the consumer's `package.json`, and validates those conventions before Vite starts building.
+`@textmode/vite-config` is a shared [Vite](https://vitejs.dev/) 8 library configuration for [`textmode.js`](https://github.com/humanbydefinition/textmode.js) packages. It derives the library entry, package alias, ESM and UMD filenames, version constant, and `textmode.js` externalization from the consumer's `package.json`, and validates those conventions before Vite starts building.
 
 Use it to give every library the same build contract without hand-writing a per-package Vite config.
 

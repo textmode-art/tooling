@@ -9,7 +9,7 @@
 
 </div>
 
-`@textmode/markdownlint-config` is a shared markdownlint configuration for textmode.js Markdown files. It encodes the Markdown conventions used across the textmode.js ecosystem, including heading style, fenced code blocks, table formatting, allowed inline HTML, and preferred brand casing.
+`@textmode/markdownlint-config` is a shared [markdownlint](https://github.com/DavidAnson/markdownlint) configuration for [`textmode.js`](https://github.com/humanbydefinition/textmode.js) Markdown files. It encodes the Markdown conventions used across the textmode.js ecosystem, including heading style, fenced code blocks, table formatting, allowed inline HTML, and preferred brand casing.
 
 Use it to keep hand-authored documentation consistent across every repository without repeating the same rule overrides.
 

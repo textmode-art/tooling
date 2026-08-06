@@ -9,7 +9,7 @@
 
 </div>
 
-`@textmode/docs` provides shared documentation generation and validation for public textmode.js libraries. The package owns the TypeDoc stack, Markdown plugins, public API checks, example validation, and API-link maintenance behind one command.
+`@textmode/docs` provides shared documentation generation and validation for public [`textmode.js`](https://github.com/humanbydefinition/textmode.js) libraries. The package owns the [TypeDoc](https://typedoc.org/) stack, Markdown plugins, public API checks, example validation, and API-link maintenance behind one command.
 
 Use it to generate, validate, and maintain API documentation for every library without maintaining a per-repository TypeDoc setup.
 
@@ -100,7 +100,7 @@ reference is generated and should not be edited in place via the docs site.
 
 ## Ownership
 
-- `package.json` owns the package name, description, and TypeScript dependency.
+- `package.json` owns the package name, description, and [TypeScript](https://www.typescriptlang.org/) dependency.
 - `textmode.docs.config.mjs` owns project-specific documentation policy.
 - `@textmode/docs` owns TypeDoc and its plugins, shared defaults, rendering,
   validation, link editing, and command behavior.
