@@ -17,8 +17,8 @@ if (manifest.name !== '@textmode/docs') {
 if (typeof manifest.version !== 'string' || manifest.version.length === 0) {
 	throw new Error('The package version must be a non-empty string.');
 }
-if (manifest.license !== 'MIT' || manifest.publishConfig?.access !== 'public') {
-	throw new Error('The package must publish publicly under the MIT license.');
+if (manifest.license !== 'CC0-1.0' || manifest.publishConfig?.access !== 'public') {
+	throw new Error('The package must publish publicly under the CC0-1.0 license.');
 }
 if (manifest.repository?.directory !== 'packages/docs') {
 	throw new Error('The package repository metadata must identify packages/docs.');
