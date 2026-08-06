@@ -1,5 +1,14 @@
 # @textmode/tooling-scripts
 
+<div align="center">
+
+<img alt="@textmode/tooling-scripts — automate textmode repos" src=".github/assets/readme-og.png" />
+
+| [![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
+| :------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+
+</div>
+
 Shared repository maintenance scripts for the textmode.js ecosystem.
 
 This package owns Git hook installation and shared project workflow orchestration.
@@ -39,3 +48,7 @@ Consumer packages expose named leaf scripts and delegate their common workflows 
 formatting options in `@textmode/prettier-config` and put each repository's
 format exclusions in its root `.prettierignore`. Prettier discovers that file
 automatically for both CLI and editor use.
+
+## License
+
+The `@textmode/tooling-scripts` package is licensed under the [CC0 1.0 Universal](./LICENSE).

@@ -1,5 +1,14 @@
 # @textmode/vitest-config
 
+<div align="center">
+
+<img alt="@textmode/vitest-config — test textmode thoroughly" src=".github/assets/readme-og.png" />
+
+| [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
+| :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+
+</div>
+
 Shared Vitest workspace helper for textmode.js packages.
 
 This package centralizes the common Vitest setup used by textmode.js libraries:
@@ -73,3 +82,7 @@ export default defineTextmodeProject({
 The helper is intentionally small. It does not guess test globs, coverage
 thresholds, or package-specific aliases beyond `@`; those stay in the consuming
 project.
+
+## License
+
+The `@textmode/vitest-config` package is licensed under the [CC0 1.0 Universal](./LICENSE).

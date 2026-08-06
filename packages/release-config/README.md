@@ -1,5 +1,14 @@
 # @textmode/release-config
 
+<div align="center">
+
+<img alt="@textmode/release-config — release textmode repeatably" src=".github/assets/readme-og.png" />
+
+| [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![semantic-release](https://img.shields.io/badge/semantic--release-494949?logo=semanticrelease&logoColor=white)](https://semantic-release.gitbook.io/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+
+</div>
+
 Shared semantic-release configuration for the textmode.js ecosystem.
 
 This package keeps release behavior consistent across textmode.js libraries
@@ -56,3 +65,7 @@ metadata back to the release branch.
 
 This config expects a package-level `build` script. Keep publishable JavaScript
 bundle paths in `exports` instead of forking the shared release flow.
+
+## License
+
+The `@textmode/release-config` package is licensed under the [CC0 1.0 Universal](./LICENSE).

@@ -1,4 +1,13 @@
-# `@textmode/vite-config`
+# @textmode/vite-config
+
+<div align="center">
+
+<img alt="@textmode/vite-config — build textmode libraries" src=".github/assets/readme-og.png" />
+
+| [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
+| :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+
+</div>
 
 Shared Vite 8 library configuration for textmode.js packages.
 
@@ -56,3 +65,7 @@ The helper owns the two output formats, filenames, tree-shaking safety,
 underscore-prefixed property mangling, minification, package constants,
 source alias, clean output directory, and example-server opening behavior.
 These policies are intentionally not exposed as consumer overrides.
+
+## License
+
+The `@textmode/vite-config` package is licensed under the [CC0 1.0 Universal](./LICENSE).

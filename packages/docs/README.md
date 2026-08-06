@@ -1,5 +1,14 @@
 # @textmode/docs
 
+<div align="center">
+
+<img alt="@textmode/docs — doc textmode with typedoc" src=".github/assets/readme-og.png" />
+
+| [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![TypeDoc](https://img.shields.io/badge/TypeDoc-3D9970)](https://typedoc.org/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+
+</div>
+
 Shared documentation generation and validation for public textmode.js
 libraries. The package owns the TypeDoc stack, Markdown plugins, public API
 checks, example validation, and API-link maintenance behind one command.
@@ -138,3 +147,7 @@ missing values, and extra positional arguments are rejected.
 Normal results are written to stdout and diagnostics to stderr. Exit status `0`
 means success, `1` means documentation or content validation failed, and `2`
 means invocation, configuration, dependency, input, or internal-tool failure.
+
+## License
+
+The `@textmode/docs` package is licensed under the [CC0 1.0 Universal](./LICENSE).
