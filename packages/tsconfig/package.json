@@ -2,6 +2,7 @@
 	"name": "@textmode/tsconfig",
 	"version": "0.2.0",
 	"type": "module",
+	"license": "CC0-1.0",
 	"engines": {
 		"node": ">=24 <25"
 	},

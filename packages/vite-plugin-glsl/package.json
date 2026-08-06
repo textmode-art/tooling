@@ -1,8 +1,9 @@
 {
 	"name": "@textmode/vite-plugin-glsl",
 	"version": "0.1.0",
-	"description": "Shared GLSL loading, composition, minification, and identifier coordination for textmode.js libraries.",
 	"type": "module",
+	"license": "CC0-1.0",
+	"description": "Shared GLSL loading, composition, minification, and identifier coordination for textmode.js libraries.",
 	"engines": {
 		"node": ">=24 <25"
 	},
@@ -48,7 +49,6 @@
 		"minify"
 	],
 	"author": "humanbydefinition <hello@textmode.art> (https://code.textmode.art)",
-	"license": "MIT",
 	"homepage": "https://code.textmode.art",
 	"repository": {
 		"type": "git",

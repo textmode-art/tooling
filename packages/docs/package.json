@@ -1,6 +1,8 @@
 {
 	"name": "@textmode/docs",
 	"version": "0.3.0",
+	"type": "module",
+	"license": "CC0-1.0",
 	"description": "Shared documentation generation and validation for the textmode.js ecosystem",
 	"keywords": [
 		"textmode",
@@ -9,14 +11,12 @@
 		"validation"
 	],
 	"author": "humanbydefinition <hello@textmode.art> (https://code.textmode.art)",
-	"license": "MIT",
 	"homepage": "https://code.textmode.art",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/humanbydefinition/textmode-tooling.git",
 		"directory": "packages/docs"
 	},
-	"type": "module",
 	"engines": {
 		"node": ">=24 <25"
 	},

@@ -1,9 +1,9 @@
 {
 	"name": "@textmode/design-system",
 	"version": "0.4.1",
-	"description": "Shared visual foundations and CSS primitives for textmode.art interfaces",
-	"license": "MIT",
 	"type": "module",
+	"license": "CC0-1.0",
+	"description": "Shared visual foundations and CSS primitives for textmode.art interfaces",
 	"sideEffects": [
 		"*.css"
 	],

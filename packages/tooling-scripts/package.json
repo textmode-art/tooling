@@ -2,6 +2,7 @@
 	"name": "@textmode/tooling-scripts",
 	"version": "0.5.0",
 	"type": "module",
+	"license": "CC0-1.0",
 	"engines": {
 		"node": ">=24 <25"
 	},

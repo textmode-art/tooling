@@ -1,5 +1,14 @@
 # textmode-tooling
 
+<div align="center">
+
+<img alt="textmode-tooling — ship textmode with confidence" src=".github/assets/readme-og.png" />
+
+| [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/) [![pnpm](https://img.shields.io/badge/pnpm-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
+| :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+
+</div>
+
 Shared tooling packages for the textmode.js ecosystem.
 
 This workspace contains the configuration presets, release helpers, linting
@@ -51,8 +60,6 @@ Check formatting:
 pnpm run check:format
 ```
 
-## Publishing
+## License
 
-CI runs `scripts/publish-changed-packages.mjs` from `main` after the workspace
-checks pass. Package READMEs are included in each published package so npm users
-can read setup guidance without opening the monorepo.
+The `textmode-tooling` packages are licensed under the [CC0 1.0 Universal](./LICENSE).
