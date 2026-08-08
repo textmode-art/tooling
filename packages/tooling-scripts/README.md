@@ -47,9 +47,7 @@ Consumer packages expose named leaf scripts and delegate their common workflows 
 
 | Package                                                             | Relationship                                             |
 | ------------------------------------------------------------------- | -------------------------------------------------------- |
-| [`@textmode/eslint-config`](../eslint-config/README.md)             | Powers the `lint` workflow step                          |
-| [`@textmode/markdownlint-config`](../markdownlint-config/README.md) | Powers the `lint:markdown` workflow step                 |
-| [`@textmode/prettier-config`](../prettier-config/README.md)         | Powers the `format:check` workflow step                  |
+| [`@textmode/lint`](../lint/README.md)                               | Powers the `format:check`, `lint`, and `lint:markdown` workflow steps |
 | [`@textmode/docs`](../docs/README.md)                               | Powers the `docs:check` workflow step                    |
 | [`@textmode/tsconfig`](../tsconfig/README.md)                       | Powers the `typecheck` and `types:verify` workflow steps |
 | [`@textmode/vitest-config`](../vitest-config/README.md)             | Powers the `test` workflow step                          |

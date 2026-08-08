@@ -137,13 +137,11 @@ former `@textmode/eslint-config`, `@textmode/prettier-config`, and
 
 ## Deprecations
 
-`@textmode/lint` replaces the following packages, which are deprecated:
-
-| Package                                                   | Replacement            |
-| --------------------------------------------------------- | ---------------------- |
-| [`@textmode/eslint-config`](../eslint-config/README.md)   | `@textmode/lint`       |
-| [`@textmode/prettier-config`](../prettier-config/README.md) | `@textmode/lint`     |
-| [`@textmode/markdownlint-config`](../markdownlint-config/README.md) | `@textmode/lint` |
+`@textmode/lint` replaces `@textmode/eslint-config`, `@textmode/prettier-config`,
+and `@textmode/markdownlint-config`, which are deprecated and removed from this
+workspace. Existing consumers should migrate their `eslint.config.js` and scripts
+to `@textmode/lint`; the older packages remain published on npm for projects that
+have not migrated yet.
 
 ## Related packages
 

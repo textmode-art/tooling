@@ -10,9 +10,7 @@ without copying setup between repositories.
 | ------------------------------------------------------------------ | ----------------------------------------------- |
 | [`@textmode/commitlint-config`](./commitlint-config/README.md)     | Shared Conventional Commit rules                |
 | [`@textmode/docs`](./docs/README.md)                               | TypeDoc generation and documentation validation |
-| [`@textmode/eslint-config`](./eslint-config/README.md)             | Shared ESLint flat config                       |
-| [`@textmode/markdownlint-config`](./markdownlint-config/README.md) | Shared Markdown lint rules                      |
-| [`@textmode/prettier-config`](./prettier-config/README.md)         | Shared Prettier formatting                      |
+| [`@textmode/lint`](./lint/README.md)                               | Shared ESLint, Prettier, and markdownlint CLI   |
 | [`@textmode/release-config`](./release-config/README.md)           | Shared semantic-release flow                    |
 | [`@textmode/tooling-scripts`](./tooling-scripts/README.md)         | Repository hooks and maintenance scripts        |
 | [`@textmode/tsconfig`](./tsconfig/README.md)                       | Shared TypeScript presets                       |

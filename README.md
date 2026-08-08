@@ -23,9 +23,7 @@ repositories.
 | --------------------------------------------------------------------------- | ----------------------------------------------- |
 | [`@textmode/commitlint-config`](./packages/commitlint-config/README.md)     | Shared Conventional Commit rules                |
 | [`@textmode/docs`](./packages/docs/README.md)                               | TypeDoc generation and documentation validation |
-| [`@textmode/eslint-config`](./packages/eslint-config/README.md)             | Shared ESLint flat config                       |
-| [`@textmode/markdownlint-config`](./packages/markdownlint-config/README.md) | Shared Markdown lint rules                      |
-| [`@textmode/prettier-config`](./packages/prettier-config/README.md)         | Shared Prettier formatting                      |
+| [`@textmode/lint`](./packages/lint/README.md)                               | Shared ESLint, Prettier, and markdownlint CLI   |
 | [`@textmode/release-config`](./packages/release-config/README.md)           | Shared semantic-release flow                    |
 | [`@textmode/tooling-scripts`](./packages/tooling-scripts/README.md)         | Repository hooks and maintenance scripts        |
 | [`@textmode/tsconfig`](./packages/tsconfig/README.md)                       | Shared TypeScript presets                       |
