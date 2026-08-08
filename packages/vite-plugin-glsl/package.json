@@ -52,7 +52,7 @@
 	"homepage": "https://code.textmode.art",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/humanbydefinition/textmode-tooling.git",
+		"url": "git+https://github.com/textmode-art/tooling.git",
 		"directory": "packages/vite-plugin-glsl"
 	},
 	"publishConfig": {
