@@ -3,26 +3,29 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
-	"packageManager": "pnpm@10.0.0",
+	"license": "CC0-1.0",
+	"packageManager": "pnpm@10.34.5",
+	"engines": {
+		"node": ">=24 <25"
+	},
 	"scripts": {
-		"check": "pnpm -r check",
-		"test": "pnpm --filter @textmode/tooling-scripts test",
+		"check": "pnpm -r --workspace-concurrency=1 check",
+		"test": "pnpm -r --if-present test",
 		"lint": "pnpm -r lint",
 		"format": "prettier --write .",
-		"check:format": "prettier --check .",
-		"prepare": "husky"
+		"check:format": "prettier --check ."
 	},
 	"devDependencies": {
-		"@commitlint/cli": "^20.5.0",
+		"@commitlint/cli": "^21.2.1",
 		"@semantic-release/exec": "^7.1.0",
-		"@semantic-release/git": "^10.0.1",
+		"@semantic-release/git": "^11.0.1",
 		"@semantic-release/github": "^12.0.9",
 		"@semantic-release/npm": "^13.1.5",
 		"@semantic-release/release-notes-generator": "^14.1.0",
-		"eslint": "^10.6.0",
-		"husky": "^9.1.7",
-		"prettier": "^3.9.4",
-		"semantic-release": "^25.0.5",
+		"@types/node": "^26.1.2",
+		"eslint": "^10.7.0",
+		"prettier": "^3.9.5",
+		"semantic-release": "^25.0.9",
 		"typescript": "^6.0.3",
 		"vitest": "^4.1.10"
 	}

@@ -1,6 +1,15 @@
 # textmode-tooling
 
-Shared tooling packages for the textmode.js ecosystem.
+<div align="center">
+
+<img alt="textmode-tooling — ship textmode with confidence" src=".github/assets/readme-og.png" />
+
+| [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/) [![pnpm](https://img.shields.io/badge/pnpm-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
+| :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+
+</div>
+
+Shared tooling packages for the [`textmode.js`](https://github.com/humanbydefinition/textmode.js) ecosystem.
 
 This workspace contains the configuration presets, release helpers, linting
 rules, testing helpers, and documentation scripts used across textmode.js
@@ -10,16 +19,13 @@ repositories.
 
 ## Packages
 
-| Package                                                                     | Purpose                                 |
-| --------------------------------------------------------------------------- | --------------------------------------- |
-| [`@textmode/commitlint-config`](./packages/commitlint-config/README.md)     | Shared Conventional Commit rules        |
-| [`@textmode/eslint-config`](./packages/eslint-config/README.md)             | Shared ESLint flat config               |
-| [`@textmode/markdownlint-config`](./packages/markdownlint-config/README.md) | Shared Markdown lint rules              |
-| [`@textmode/prettier-config`](./packages/prettier-config/README.md)         | Shared Prettier formatting              |
-| [`@textmode/release-config`](./packages/release-config/README.md)           | Shared semantic-release flow            |
-| [`@textmode/tooling-scripts`](./packages/tooling-scripts/README.md)         | Maintenance scripts and TypeDoc plugins |
-| [`@textmode/tsconfig`](./packages/tsconfig/README.md)                       | Shared TypeScript presets               |
-| [`@textmode/vitest-config`](./packages/vitest-config/README.md)             | Shared Vitest workspace helper          |
+| Package                                               | Purpose                                         |
+| ----------------------------------------------------- | ----------------------------------------------- |
+| [`@textmode/build`](./packages/build/README.md)       | Shared Vite, Vitest, and GLSL build tooling     |
+| [`@textmode/docs`](./packages/docs/README.md)         | TypeDoc generation and documentation validation |
+| [`@textmode/lint`](./packages/lint/README.md)         | Shared ESLint, Prettier, and markdownlint CLI   |
+| [`@textmode/release`](./packages/release/README.md)   | Shared release, hooks, and workflow tooling     |
+| [`@textmode/tsconfig`](./packages/tsconfig/README.md) | Shared TypeScript presets                       |
 
 ## Development
 
@@ -47,8 +53,6 @@ Check formatting:
 pnpm run check:format
 ```
 
-## Publishing
+## License
 
-CI runs `scripts/publish-changed-packages.mjs` from `main` after the workspace
-checks pass. Package READMEs are included in each published package so npm users
-can read setup guidance without opening the monorepo.
+The `textmode-tooling` packages are licensed under the [CC0 1.0 Universal](./LICENSE).

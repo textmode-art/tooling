@@ -1,9 +1,25 @@
 # @textmode/tsconfig
 
-Shared TypeScript configuration presets for textmode.js libraries.
+<div align="center">
 
-This package provides strict, browser-oriented TypeScript defaults for packages
-that build into the textmode.js ecosystem.
+<img alt="@textmode/tsconfig — type textmode strictly" src=".github/assets/readme-og.png" />
+
+| [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+
+</div>
+
+`@textmode/tsconfig` provides shared [TypeScript](https://www.typescriptlang.org/) policy and task orchestration for [`textmode.js`](https://github.com/humanbydefinition/textmode.js) libraries and [Node.js](https://nodejs.org/) tooling. It owns the strictness presets, the declaration-emission policy, and the `textmode-types` command that runs check, build, verify, and show-config programs.
+
+Use it to keep every package on the same TypeScript policy while letting each project own its authoring scope and paths.
+
+## Features
+
+- **Capability presets** - Environment-independent strictness for browsers, published libraries, Node, and Node tooling.
+- **Command-owned programs** - `check`, `build`, `verify`, and `show-config` own their TypeScript task scopes.
+- **Declaration policy** - Production declarations emit from `src` to `dist/types` with consistent settings.
+- **Consumer verification** - `verify` resolves every export from an isolated consumer with `skipLibCheck: false`.
+- **Optional `@internal` stripping** - Opt in per package without another config file.
 
 ## Installation
 
@@ -11,60 +27,76 @@ that build into the textmode.js ecosystem.
 npm install -D @textmode/tsconfig typescript
 ```
 
-## Presets
-
-| Preset                              | Use                                              |
-| ----------------------------------- | ------------------------------------------------ |
-| `@textmode/tsconfig/base.json`      | Strict browser and Node-compatible base settings |
-| `@textmode/tsconfig/typecheck.json` | No-emit type checking                            |
-| `@textmode/tsconfig/build.json`     | Declaration-only package builds                  |
-| `@textmode/tsconfig/dist.json`      | Type checking generated declaration output       |
-
 ## Usage
 
-For day-to-day type checking:
+A library owns one authoring config containing its complete editor and test
+scope:
 
 ```json
 {
-	"extends": "@textmode/tsconfig/typecheck.json",
-	"include": ["src", "tests"]
+	"extends": "@textmode/tsconfig/browser-library.json",
+	"include": ["src", "tests", "vite.config.ts", "vitest.config.ts"]
 }
 ```
 
-For declaration output:
+Task-specific programs are owned by the command:
+
+```text
+textmode-types check
+textmode-types build
+textmode-types verify
+textmode-types show-config
+```
+
+- `check` rejects authored TypeScript files that are not claimed by the local
+  config, then runs a no-emit project check.
+- `build` emits production declarations from `src` to `dist/types`, excludes
+  co-located tests, and disables declaration maps and ambient type packages.
+- `verify` resolves every package export from an isolated consumer with
+  `skipLibCheck: false`.
+- `show-config` reports the complete authoring and declaration programs.
+
+The command uses the project's installed TypeScript compiler. Paths and aliases
+remain local project data; declaration policy and task scopes are shared.
+
+Packages that intentionally annotate implementation exports with `@internal`
+can opt into stripping those declarations without another config file:
 
 ```json
 {
-	"extends": "@textmode/tsconfig/build.json",
-	"compilerOptions": {
-		"rootDir": "./src",
-		"outDir": "./dist/types"
-	},
-	"include": ["src"]
+	"textmodeTypes": {
+		"stripInternal": true
+	}
 }
 ```
 
-For checking generated declaration files:
+Internal declarations are preserved by default, matching TypeScript's default
+and avoiding accidental API removal in packages that historically emitted them.
 
-```json
-{
-	"extends": "@textmode/tsconfig/dist.json"
-}
-```
+## Related packages
 
-## What It Includes
+`@textmode/tsconfig` is the foundation of the tooling stack and is consumed by
+the following textmode-tooling packages:
 
-- Targets `ES2022`.
-- Uses `ESNext` modules.
-- Includes `ES2022`, `DOM`, and `DOM.Iterable` libraries.
-- Uses `moduleResolution: "bundler"`.
-- Enables strict type checking.
-- Enables unused local and parameter checks.
-- Enables `resolveJsonModule`, `isolatedModules`, and forced module detection.
-- Enables side-effect import checking.
+| Package                                 | Relationship                                                          |
+| --------------------------------------- | --------------------------------------------------------------------- |
+| [`@textmode/docs`](../docs/README.md)   | TypeDoc reads the consumer `tsconfig`                                 |
+| [`@textmode/build`](../build/README.md) | Library builds and tests compile against the shared TypeScript policy |
 
-## Notes
+## Presets
 
-Keep package-specific settings such as `rootDir`, `outDir`, `baseUrl`, `paths`,
-`types`, and `include` in the consuming repository. The shared presets provide
-the baseline; packages still own their source layout.
+| Preset                                    | Use                                       |
+| ----------------------------------------- | ----------------------------------------- |
+| `@textmode/tsconfig/strict.json`          | Environment-independent strictness        |
+| `@textmode/tsconfig/browser.json`         | Browser and bundler projects              |
+| `@textmode/tsconfig/browser-library.json` | Published textmode.js browser libraries   |
+| `@textmode/tsconfig/node.json`            | TypeScript running under Node             |
+| `@textmode/tsconfig/node-tooling.json`    | Checked JavaScript and TypeScript tooling |
+
+`base.json`, `typecheck.json`, `build.json`, and `dist.json` remain as
+compatibility exports for the 0.x migration and should not be used by new
+projects.
+
+## License
+
+The `@textmode/tsconfig` package is licensed under the [CC0 1.0 Universal](./LICENSE).

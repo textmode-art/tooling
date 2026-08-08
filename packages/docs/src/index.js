@@ -1,0 +1,23 @@
+const CONFIG_MARKER = Symbol.for('@textmode/docs/config');
+
+/**
+ * Define project-specific documentation policy.
+ *
+ * @template {import('../index.d.ts').TextmodeDocsConfig} T
+ * @param {T} config
+ * @returns {T}
+ */
+export function defineDocs(config) {
+	if (config === null || typeof config !== 'object' || Array.isArray(config)) {
+		throw new TypeError('defineDocs expects a configuration object.');
+	}
+
+	Object.defineProperty(config, CONFIG_MARKER, {
+		configurable: false,
+		enumerable: false,
+		value: true,
+		writable: false,
+	});
+
+	return config;
+}

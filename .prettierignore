@@ -1,0 +1,8 @@
+# Generated files use their own tooling or hand-maintained formatting.
+pnpm-lock.yaml
+
+# Markdown and shader files use dedicated tooling or hand-maintained formatting.
+**/*.md
+**/*.frag
+**/*.vert
+**/*.glsl
