@@ -3,7 +3,7 @@
 <div align="center">
 
 | [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![ESLint](https://img.shields.io/badge/ESLint-4B32C3?logo=eslint&logoColor=white)](https://eslint.org/) [![Prettier](https://img.shields.io/badge/Prettier-F7B93E?logo=prettier&logoColor=black)](https://prettier.io/) [![markdownlint](https://img.shields.io/badge/markdownlint-000000?logo=markdownlint&logoColor=white)](https://github.com/DavidAnson/markdownlint) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
-| :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 
 </div>
 
@@ -120,7 +120,7 @@ and formatter). A project can override or extend it with its own
 
 ```jsonc
 {
-	"ignores": ["examples/**/*.md", ".agents/**"]
+	"ignores": ["examples/**/*.md", ".agents/**"],
 }
 ```
 
@@ -147,10 +147,10 @@ have not migrated yet.
 
 `@textmode/lint` works with the following textmode-tooling packages:
 
-| Package                                                             | Relationship                                             |
-| ------------------------------------------------------------------- | -------------------------------------------------------- |
-| [`@textmode/tooling-scripts`](../tooling-scripts/README.md)         | `textmode-project check` runs the `format:check`, `lint`, and `lint:markdown` scripts |
-| [`@textmode/tsconfig`](../tsconfig/README.md)                       | `textmode-types check` runs alongside the lint checks    |
+| Package                                       | Relationship                                                                        |
+| --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [`@textmode/release`](../release/README.md)   | `textmode-release check` runs the `format:check`, `lint`, and `lint:markdown` steps |
+| [`@textmode/tsconfig`](../tsconfig/README.md) | `textmode-types check` runs alongside the lint checks                               |
 
 ## License
 
@@ -159,11 +159,11 @@ The `@textmode/lint` package is licensed under the [CC0 1.0 Universal](./LICENSE
 ## Acknowledgements
 
 - **[ESLint](https://eslint.org/)**
-  - The linter behind `textmode-lint lint`.
-  - License: [MIT](https://github.com/eslint/eslint/blob/main/LICENSE).
+    - The linter behind `textmode-lint lint`.
+    - License: [MIT](https://github.com/eslint/eslint/blob/main/LICENSE).
 - **[Prettier](https://prettier.io/)**
-  - The formatter behind `textmode-lint format` and `format:check`.
-  - License: [MIT](https://github.com/prettier/prettier/blob/main/LICENSE).
+    - The formatter behind `textmode-lint format` and `format:check`.
+    - License: [MIT](https://github.com/prettier/prettier/blob/main/LICENSE).
 - **[markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2)**
-  - The Markdown linter behind `textmode-lint lint:markdown`.
-  - License: [MIT](https://github.com/DavidAnson/markdownlint-cli2/blob/main/LICENSE).
+    - The Markdown linter behind `textmode-lint lint:markdown`.
+    - License: [MIT](https://github.com/DavidAnson/markdownlint-cli2/blob/main/LICENSE).

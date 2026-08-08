@@ -165,10 +165,10 @@ type resolution.
 
 `@textmode/build` works with the following textmode-tooling packages:
 
-| Package                                                     | Relationship                                                 |
-| ----------------------------------------------------------- | ------------------------------------------------------------ |
-| [`@textmode/tooling-scripts`](../tooling-scripts/README.md) | `textmode-project check` runs the `test` and `build` scripts |
-| [`@textmode/tsconfig`](../tsconfig/README.md)               | Library builds compile against the shared TypeScript policy  |
+| Package                                       | Relationship                                                |
+| --------------------------------------------- | ----------------------------------------------------------- |
+| [`@textmode/release`](../release/README.md)   | `textmode-release check` runs the `test` and `build` steps  |
+| [`@textmode/tsconfig`](../tsconfig/README.md) | Library builds compile against the shared TypeScript policy |
 
 ## License
 

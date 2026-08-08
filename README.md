@@ -19,15 +19,13 @@ repositories.
 
 ## Packages
 
-| Package                                                                 | Purpose                                         |
-| ----------------------------------------------------------------------- | ----------------------------------------------- |
-| [`@textmode/build`](./packages/build/README.md)                         | Shared Vite, Vitest, and GLSL build tooling     |
-| [`@textmode/commitlint-config`](./packages/commitlint-config/README.md) | Shared Conventional Commit rules                |
-| [`@textmode/docs`](./packages/docs/README.md)                           | TypeDoc generation and documentation validation |
-| [`@textmode/lint`](./packages/lint/README.md)                           | Shared ESLint, Prettier, and markdownlint CLI   |
-| [`@textmode/release-config`](./packages/release-config/README.md)       | Shared semantic-release flow                    |
-| [`@textmode/tooling-scripts`](./packages/tooling-scripts/README.md)     | Repository hooks and maintenance scripts        |
-| [`@textmode/tsconfig`](./packages/tsconfig/README.md)                   | Shared TypeScript presets                       |
+| Package                                               | Purpose                                         |
+| ----------------------------------------------------- | ----------------------------------------------- |
+| [`@textmode/build`](./packages/build/README.md)       | Shared Vite, Vitest, and GLSL build tooling     |
+| [`@textmode/docs`](./packages/docs/README.md)         | TypeDoc generation and documentation validation |
+| [`@textmode/lint`](./packages/lint/README.md)         | Shared ESLint, Prettier, and markdownlint CLI   |
+| [`@textmode/release`](./packages/release/README.md)   | Shared release, hooks, and workflow tooling     |
+| [`@textmode/tsconfig`](./packages/tsconfig/README.md) | Shared TypeScript presets                       |
 
 ## Development
 
