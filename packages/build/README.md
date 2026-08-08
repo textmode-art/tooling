@@ -3,7 +3,7 @@
 <div align="center">
 
 | [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/) [![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
-| :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 
 </div>
 
@@ -151,14 +151,24 @@ Consumers should not declare `vite`, `vitest`, `terser`, `jsdom`, or the former
 `@textmode/vite-config`, `@textmode/vitest-config`, and
 `@textmode/vite-plugin-glsl` packages.
 
+## Deprecations
+
+`@textmode/build` replaces `@textmode/vite-config`, `@textmode/vitest-config`,
+and `@textmode/vite-plugin-glsl`, which are deprecated and removed from this
+workspace. Existing consumers should migrate their `vite.config.ts`,
+`vitest.config.ts`, and scripts to `@textmode/build`; the older packages remain
+published on npm for projects that have not migrated yet. Consumers whose test
+files import `vitest` directly should keep `vitest` as a devDependency for
+type resolution.
+
 ## Related packages
 
 `@textmode/build` works with the following textmode-tooling packages:
 
-| Package                                                             | Relationship                                             |
-| ------------------------------------------------------------------- | -------------------------------------------------------- |
-| [`@textmode/tooling-scripts`](../tooling-scripts/README.md)         | `textmode-project check` runs the `test` and `build` scripts |
-| [`@textmode/tsconfig`](../tsconfig/README.md)                       | Library builds compile against the shared TypeScript policy |
+| Package                                                     | Relationship                                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------------ |
+| [`@textmode/tooling-scripts`](../tooling-scripts/README.md) | `textmode-project check` runs the `test` and `build` scripts |
+| [`@textmode/tsconfig`](../tsconfig/README.md)               | Library builds compile against the shared TypeScript policy  |
 
 ## License
 
@@ -167,11 +177,11 @@ The `@textmode/build` package is licensed under the [CC0 1.0 Universal](./LICENS
 ## Acknowledgements
 
 - **[Vite](https://vitejs.dev/)**
-  - The bundler and dev server behind `textmode-build build`, `dev`, and `preview`.
-  - License: [MIT](https://github.com/vitejs/vite/blob/main/LICENSE).
+    - The bundler and dev server behind `textmode-build build`, `dev`, and `preview`.
+    - License: [MIT](https://github.com/vitejs/vite/blob/main/LICENSE).
 - **[Vitest](https://vitest.dev/)**
-  - The test runner behind `textmode-build test` and `test:watch`.
-  - License: [MIT](https://github.com/vitest-dev/vitest/blob/main/LICENSE).
+    - The test runner behind `textmode-build test` and `test:watch`.
+    - License: [MIT](https://github.com/vitest-dev/vitest/blob/main/LICENSE).
 - **[`glsl-minify`](https://github.com/mapwhit/glsl-minify)**
-  - The GLSL minifier used by the shared plugin.
-  - License: [MIT](https://github.com/mapwhit/glsl-minify/blob/main/LICENSE).
+    - The GLSL minifier used by the shared plugin.
+    - License: [MIT](https://github.com/mapwhit/glsl-minify/blob/main/LICENSE).

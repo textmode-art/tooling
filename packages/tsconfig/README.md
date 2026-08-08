@@ -78,11 +78,10 @@ and avoiding accidental API removal in packages that historically emitted them.
 `@textmode/tsconfig` is the foundation of the tooling stack and is consumed by
 the following textmode-tooling packages:
 
-| Package                                                 | Relationship                                                |
-| ------------------------------------------------------- | ----------------------------------------------------------- |
-| [`@textmode/docs`](../docs/README.md)                   | TypeDoc reads the consumer `tsconfig`                       |
-| [`@textmode/vite-config`](../vite-config/README.md)     | Library builds compile against the shared TypeScript policy |
-| [`@textmode/vitest-config`](../vitest-config/README.md) | Tests run against the shared TypeScript policy              |
+| Package                                 | Relationship                                                          |
+| --------------------------------------- | --------------------------------------------------------------------- |
+| [`@textmode/docs`](../docs/README.md)   | TypeDoc reads the consumer `tsconfig`                                 |
+| [`@textmode/build`](../build/README.md) | Library builds and tests compile against the shared TypeScript policy |
 
 ## Presets
 

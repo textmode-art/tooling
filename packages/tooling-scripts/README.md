@@ -45,13 +45,12 @@ Consumer packages expose named leaf scripts and delegate their common workflows 
 
 `@textmode/tooling-scripts` orchestrates the following textmode-tooling packages:
 
-| Package                                                             | Relationship                                             |
-| ------------------------------------------------------------------- | -------------------------------------------------------- |
-| [`@textmode/lint`](../lint/README.md)                               | Powers the `format:check`, `lint`, and `lint:markdown` workflow steps |
-| [`@textmode/docs`](../docs/README.md)                               | Powers the `docs:check` workflow step                    |
-| [`@textmode/tsconfig`](../tsconfig/README.md)                       | Powers the `typecheck` and `types:verify` workflow steps |
-| [`@textmode/vitest-config`](../vitest-config/README.md)             | Powers the `test` workflow step                          |
-| [`@textmode/vite-config`](../vite-config/README.md)                 | Powers the `build` workflow step                         |
+| Package                                       | Relationship                                                          |
+| --------------------------------------------- | --------------------------------------------------------------------- |
+| [`@textmode/lint`](../lint/README.md)         | Powers the `format:check`, `lint`, and `lint:markdown` workflow steps |
+| [`@textmode/docs`](../docs/README.md)         | Powers the `docs:check` workflow step                                 |
+| [`@textmode/tsconfig`](../tsconfig/README.md) | Powers the `typecheck` and `types:verify` workflow steps              |
+| [`@textmode/build`](../build/README.md)       | Powers the `build` and `test` workflow steps                          |
 
 ## Binaries
 
