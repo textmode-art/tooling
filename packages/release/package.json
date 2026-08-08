@@ -1,0 +1,78 @@
+{
+	"name": "@textmode/release",
+	"version": "0.1.0",
+	"type": "module",
+	"license": "CC0-1.0",
+	"description": "Shared release, hooks, and project workflow tooling for the textmode.js ecosystem (semantic-release, commitlint, lint-staged).",
+	"keywords": [
+		"textmode",
+		"semantic-release",
+		"commitlint",
+		"lint-staged",
+		"git-hooks",
+		"release"
+	],
+	"author": "humanbydefinition <hello@textmode.art> (https://code.textmode.art)",
+	"homepage": "https://code.textmode.art",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/textmode-art/tooling.git",
+		"directory": "packages/release"
+	},
+	"engines": {
+		"node": ">=24 <25"
+	},
+	"bin": {
+		"textmode-release": "src/cli/textmode-release.mjs"
+	},
+	"exports": {
+		".": {
+			"types": "./index.d.ts",
+			"import": "./index.js"
+		},
+		"./commitlint": "./commitlint.config.cjs",
+		"./lint-staged": "./lint-staged.config.cjs",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"src",
+		"index.js",
+		"index.d.ts",
+		"commitlint.config.cjs",
+		"lint-staged.config.cjs",
+		"README.md"
+	],
+	"dependencies": {
+		"@commitlint/cli": "^21.2.1",
+		"@commitlint/config-conventional": "^21.2.0",
+		"@semantic-release/commit-analyzer": "^13.0.1",
+		"@semantic-release/exec": "^7.1.0",
+		"@semantic-release/git": "^11.0.1",
+		"@semantic-release/github": "^12.0.9",
+		"@semantic-release/npm": "^13.1.5",
+		"@semantic-release/release-notes-generator": "^14.1.0",
+		"@textmode/build": "^0.1.0",
+		"@textmode/docs": "^0.3.0",
+		"@textmode/lint": "^0.1.0",
+		"@textmode/tsconfig": "^0.2.0",
+		"lint-staged": "^17.0.8",
+		"semantic-release": "^25.0.5"
+	},
+	"devDependencies": {
+		"@types/node": "^26.1.2",
+		"typescript": "^6.0.3",
+		"vitest": "^4.1.10"
+	},
+	"scripts": {
+		"check": "pnpm run check:format && pnpm run lint && pnpm run check:types && pnpm run test && pnpm run check:package && pnpm run check:pack",
+		"check:format": "prettier --check .",
+		"check:package": "node scripts/check-package.mjs",
+		"check:pack": "node scripts/pack-smoke.mjs",
+		"check:types": "tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext --target ES2022 test/types/consumer.ts",
+		"lint": "node --check src/cli/textmode-release.mjs && node --check src/internal/*.mjs && node --check src/lib/*.js",
+		"test": "vitest run"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}
