@@ -9,15 +9,18 @@
 
 </div>
 
-`@textmode/prettier-config` is a shared [Prettier](https://prettier.io/) configuration for the [`textmode.js`](https://github.com/humanbydefinition/textmode.js) ecosystem. It keeps formatting consistent across textmode.js libraries without copying the same `.prettierrc` file between repositories.
+`@textmode/prettier-config` is a shared [Prettier](https://prettier.io/) configuration for the [`textmode.js`](https://github.com/humanbydefinition/textmode.js) ecosystem. It defines a single formatting baseline used across textmode.js libraries, add-ons, apps, and tooling, so every repository formats code the same way without copying a `.prettierrc` file.
 
-Use it as the baseline for every package, extending it locally only where a project genuinely needs a different rule.
+Use it as the default for every package, extending it locally only where a project genuinely needs a different rule.
 
 ## Features
 
-- **Ecosystem formatting** - Mirrors the formatting used by `textmode.js` and [`textmode.synth.js`](https://github.com/humanbydefinition/textmode.synth.js).
-- **Single source of truth** - One shared config instead of copied `.prettierrc` files.
-- **Small local diffs** - Overrides stay minimal so project formatting does not drift.
+- **Shared baseline** - One formatting policy across every textmode.js repository.
+- **Single source of truth** - One config instead of copied `.prettierrc` files.
+- **Plain configuration** - A standard Prettier options object with no plugins or runtime dependencies.
+- **Easy to extend** - Compose with project-specific overrides using a plain object spread.
+
+## Options
 
 | Option           | Value    |
 | ---------------- | -------- |
@@ -37,7 +40,19 @@ Use it as the baseline for every package, extending it locally only where a proj
 npm install -D @textmode/prettier-config prettier
 ```
 
+`@textmode/prettier-config` requires [Prettier](https://prettier.io/) 3 or newer as a peer dependency.
+
 ## Usage
+
+Reference the package directly from `package.json`:
+
+```json
+{
+	"prettier": "@textmode/prettier-config"
+}
+```
+
+Or re-export it from a `prettier.config.js`:
 
 ```javascript
 // prettier.config.js
@@ -70,9 +85,9 @@ export default {
 
 ## Notes
 
-The config mirrors the formatting used by `textmode.js` and
-`textmode.synth.js`. Keep local overrides small so project-specific formatting
-does not drift from the ecosystem defaults.
+The config keeps formatting options language-agnostic and enables no plugins.
+Keep local overrides small so project-specific formatting does not drift from
+the ecosystem baseline.
 
 ## License
 
