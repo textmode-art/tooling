@@ -62,13 +62,6 @@ Consumer packages expose named leaf scripts and delegate their common workflows 
 | `install-git-hooks` | Installs shared hooks directly into Git's hooks directory         |
 | `textmode-project`  | Runs the standard consumer `check` and `prepack` script workflows |
 
-## Migration from shared Prettier ignores
-
-`@textmode/tooling-scripts/prettierignore` is no longer published. Keep shared
-formatting options in [`@textmode/prettier-config`](../prettier-config/README.md) and put each repository's
-format exclusions in its root `.prettierignore`. [Prettier](https://prettier.io/) discovers that file
-automatically for both CLI and editor use.
-
 ## License
 
 The `@textmode/tooling-scripts` package is licensed under the [CC0 1.0 Universal](./LICENSE).
