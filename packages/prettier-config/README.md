@@ -74,12 +74,6 @@ The config mirrors the formatting used by `textmode.js` and
 `textmode.synth.js`. Keep local overrides small so project-specific formatting
 does not drift from the ecosystem defaults.
 
-## Next steps
-
-- **[Read the tooling overview](../../README.md)** for the workspace conventions.
-- **[Browse all packages](../README.md)** to find related tooling.
-- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
-
 ## License
 
 The `@textmode/prettier-config` package is licensed under the [CC0 1.0 Universal](./LICENSE).

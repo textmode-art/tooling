@@ -167,12 +167,6 @@ Normal results are written to stdout and diagnostics to stderr. Exit status `0`
 means success, `1` means documentation or content validation failed, and `2`
 means invocation, configuration, dependency, input, or internal-tool failure.
 
-## Next steps
-
-- **[Read the tooling overview](../../README.md)** for the workspace conventions.
-- **[Browse all packages](../README.md)** to find related tooling.
-- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
-
 ## License
 
 The `@textmode/docs` package is licensed under the [CC0 1.0 Universal](./LICENSE).

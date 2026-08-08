@@ -69,12 +69,6 @@ Use project-level `ignores` (inside the `markdownlint-cli2` section of `package.
 to exclude generated API docs, examples, changelogs, and other content that should
 not follow hand-authored documentation rules.
 
-## Next steps
-
-- **[Read the tooling overview](../../README.md)** for the workspace conventions.
-- **[Browse all packages](../README.md)** to find related tooling.
-- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
-
 ## License
 
 The `@textmode/markdownlint-config` package is licensed under the [CC0 1.0 Universal](./LICENSE).

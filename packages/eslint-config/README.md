@@ -68,12 +68,6 @@ The config intentionally targets source files. Test files, build scripts, Node
 scripts, and generated documentation can add their own overrides in the
 consuming repository.
 
-## Next steps
-
-- **[Read the tooling overview](../../README.md)** for the workspace conventions.
-- **[Browse all packages](../README.md)** to find related tooling.
-- **[Visit code.textmode.art](https://code.textmode.art/)** for the ecosystem documentation.
-
 ## License
 
 The `@textmode/eslint-config` package is licensed under the [CC0 1.0 Universal](./LICENSE).
