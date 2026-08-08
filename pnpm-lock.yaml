@@ -138,6 +138,61 @@ importers:
         specifier: ^4.1.10
         version: 4.1.10(@types/node@26.2.0)(@vitest/coverage-v8@4.1.10)(jsdom@30.0.1)(vite@8.2.1(@types/node@26.2.0)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.49.2)(yaml@2.9.0))
 
+  packages/release:
+    dependencies:
+      '@commitlint/cli':
+        specifier: ^21.2.1
+        version: 21.2.1(@types/node@26.2.0)(conventional-commits-parser@7.0.1)(typescript@6.0.3)
+      '@commitlint/config-conventional':
+        specifier: ^21.2.0
+        version: 21.2.0
+      '@semantic-release/commit-analyzer':
+        specifier: ^13.0.1
+        version: 13.0.1(semantic-release@25.0.9(typescript@6.0.3))
+      '@semantic-release/exec':
+        specifier: ^7.1.0
+        version: 7.1.0(semantic-release@25.0.9(typescript@6.0.3))
+      '@semantic-release/git':
+        specifier: ^11.0.1
+        version: 11.0.1(semantic-release@25.0.9(typescript@6.0.3))
+      '@semantic-release/github':
+        specifier: ^12.0.9
+        version: 12.0.9(semantic-release@25.0.9(typescript@6.0.3))
+      '@semantic-release/npm':
+        specifier: ^13.1.5
+        version: 13.1.5(semantic-release@25.0.9(typescript@6.0.3))
+      '@semantic-release/release-notes-generator':
+        specifier: ^14.1.0
+        version: 14.1.1(semantic-release@25.0.9(typescript@6.0.3))
+      '@textmode/build':
+        specifier: ^0.1.0
+        version: 0.1.0(@types/node@26.2.0)(esbuild@0.28.1)(jiti@2.6.1)(yaml@2.9.0)
+      '@textmode/docs':
+        specifier: ^0.3.0
+        version: 0.3.0(typescript@6.0.3)
+      '@textmode/lint':
+        specifier: ^0.1.0
+        version: 0.1.0(jiti@2.6.1)(typescript@6.0.3)
+      '@textmode/tsconfig':
+        specifier: ^0.2.0
+        version: 0.2.0(typescript@6.0.3)
+      lint-staged:
+        specifier: ^17.0.8
+        version: 17.3.0
+      semantic-release:
+        specifier: ^25.0.5
+        version: 25.0.9(typescript@6.0.3)
+    devDependencies:
+      '@types/node':
+        specifier: ^26.1.2
+        version: 26.2.0
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.10
+        version: 4.1.10(@types/node@26.2.0)(@vitest/coverage-v8@4.1.10)(jsdom@30.0.1)(vite@8.2.1(@types/node@26.2.0)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.49.2)(yaml@2.9.0))
+
   packages/release-config:
     dependencies:
       '@semantic-release/commit-analyzer':
@@ -940,6 +995,30 @@ packages:
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
+
+  '@textmode/build@0.1.0':
+    resolution: {integrity: sha512-Q+5dqlhw83u/gq4YOhwcKvaEOlwMG/TXt2fZKsLHz4xa8QunfTJibjsXSNHlq/71TqsqpBTP02/OE8d35fsUGw==}
+    engines: {node: '>=24 <25'}
+    hasBin: true
+
+  '@textmode/docs@0.3.0':
+    resolution: {integrity: sha512-REu4ItisLhL3VsTtej7hov3Uew/drGBVQ3kQxDxzV+7o5Ha1GO5o0Wd7HPPK6lW4dz8TrPNpgKKAINwgGQ4FgQ==}
+    engines: {node: '>=24 <25'}
+    hasBin: true
+    peerDependencies:
+      typescript: '>=5.9 <7'
+
+  '@textmode/lint@0.1.0':
+    resolution: {integrity: sha512-gkop1bUfV9bUFS7wJTfqnmO/0OFXeV1CA/ceShXnvTv3yIzrHh9oJKYPqgzcRN4Sb0QtlKp+h/ABMhRkhdjiWA==}
+    engines: {node: '>=24 <25'}
+    hasBin: true
+
+  '@textmode/tsconfig@0.2.0':
+    resolution: {integrity: sha512-JXxx9rz1P6Q4Fs5lHaL6+2PycbXFWO5E94FoBsG0SSbPG+pDNPi4beEvrZWF1ER2TmjwtOCOPrxFS2cTjDGpiQ==}
+    engines: {node: '>=20.8.1'}
+    hasBin: true
+    peerDependencies:
+      typescript: '>=6 <7'
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -1986,6 +2065,11 @@ packages:
   linkify-it@5.0.2:
     resolution: {integrity: sha512-ONTm2jCMAVZjgQa/Fy1kScXsuOoF5NPTsoFBdE1KVIZ2vAh/r9+Bqo+0jINCBYnavTPQZz38QzFTme79ENoN3Q==}
 
+  lint-staged@17.3.0:
+    resolution: {integrity: sha512-woZS3vNe3UKqBaLPvbLOtKRY4tLANpWQhom12MGWqC8Mh1lCOO+WgSwmX2amjJAqTY9BkXYW87fCUH5H9Ph6xw==}
+    engines: {node: '>=22.22.1'}
+    hasBin: true
+
   load-json-file@4.0.0:
     resolution: {integrity: sha512-Kx8hMakjX03tiGTLAIdJ+lL0htKnXjEZN6hk/tozf/WOuYGdZBJrZ+rCJRbVCugsjB3jMLn9746NsQIf5VjBMw==}
     engines: {node: '>=4'}
@@ -2656,6 +2740,10 @@ packages:
 
   stream-combiner2@1.1.1:
     resolution: {integrity: sha512-3PnJbYgS56AeWgtKF5jtJRT6uFJe56Z0Hc5Ngg/6sI6rIt8iiMBTa9cvdyFfpMQjaVHr8dusbNeFGIIonxOvKw==}
+
+  string-argv@0.3.2:
+    resolution: {integrity: sha512-aqD2Q0144Z+/RqG52NeHEkZauTAUWJO8c6yTftGJKO3Tja5tUgIfmIl6kExvhtxSDP7fXB6DvzkfMpCd/F3G+Q==}
+    engines: {node: '>=0.6.19'}
 
   string-width@4.2.3:
     resolution: {integrity: sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==}
@@ -3962,6 +4050,66 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
+  '@textmode/build@0.1.0(@types/node@26.2.0)(esbuild@0.28.1)(jiti@2.6.1)(yaml@2.9.0)':
+    dependencies:
+      '@mapwhit/glsl-minify': 1.0.0
+      '@vitest/coverage-v8': 4.1.10(vitest@4.1.10)
+      jsdom: 30.0.1
+      terser: 5.49.2
+      vite: 8.2.1(@types/node@26.2.0)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.49.2)(yaml@2.9.0)
+      vitest: 4.1.10(@types/node@26.2.0)(@vitest/coverage-v8@4.1.10)(jsdom@30.0.1)(vite@8.2.1(@types/node@26.2.0)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.49.2)(yaml@2.9.0))
+    transitivePeerDependencies:
+      - '@edge-runtime/vm'
+      - '@noble/hashes'
+      - '@opentelemetry/api'
+      - '@types/node'
+      - '@vitejs/devtools'
+      - '@vitest/browser'
+      - '@vitest/browser-playwright'
+      - '@vitest/browser-preview'
+      - '@vitest/browser-webdriverio'
+      - '@vitest/coverage-istanbul'
+      - '@vitest/ui'
+      - canvas
+      - esbuild
+      - happy-dom
+      - jiti
+      - less
+      - msw
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - tsx
+      - yaml
+
+  '@textmode/docs@0.3.0(typescript@6.0.3)':
+    dependencies:
+      typedoc: 0.28.20(typescript@6.0.3)
+      typedoc-plugin-frontmatter: 1.3.1(typedoc-plugin-markdown@4.12.0(typedoc@0.28.20(typescript@6.0.3)))
+      typedoc-plugin-markdown: 4.12.0(typedoc@0.28.20(typescript@6.0.3))
+      typedoc-vitepress-theme: 1.1.3(typedoc-plugin-markdown@4.12.0(typedoc@0.28.20(typescript@6.0.3)))
+      typescript: 6.0.3
+
+  '@textmode/lint@0.1.0(jiti@2.6.1)(typescript@6.0.3)':
+    dependencies:
+      '@eslint/js': 10.0.1(eslint@10.8.0(jiti@2.6.1))
+      eslint: 10.8.0(jiti@2.6.1)
+      eslint-plugin-jsdoc: 63.3.3(eslint@10.8.0(jiti@2.6.1))
+      globals: 17.9.0
+      markdownlint-cli2: 0.23.0
+      markdownlint-cli2-formatter-default: 0.0.6(markdownlint-cli2@0.23.0)
+      prettier: 3.9.6
+      typescript-eslint: 8.65.0(eslint@10.8.0(jiti@2.6.1))(typescript@6.0.3)
+    transitivePeerDependencies:
+      - jiti
+      - supports-color
+      - typescript
+
+  '@textmode/tsconfig@0.2.0(typescript@6.0.3)':
+    dependencies:
+      typescript: 6.0.3
+
   '@types/chai@5.2.3':
     dependencies:
       '@types/deep-eql': 4.0.2
@@ -5052,6 +5200,14 @@ snapshots:
     dependencies:
       uc.micro: 2.1.0
 
+  lint-staged@17.3.0:
+    dependencies:
+      picomatch: 4.0.5
+      string-argv: 0.3.2
+      tinyexec: 1.2.4
+    optionalDependencies:
+      yaml: 2.9.0
+
   load-json-file@4.0.0:
     dependencies:
       graceful-fs: 4.2.11
@@ -5807,6 +5963,8 @@ snapshots:
     dependencies:
       duplexer2: 0.1.4
       readable-stream: 2.3.8
+
+  string-argv@0.3.2: {}
 
   string-width@4.2.3:
     dependencies:
