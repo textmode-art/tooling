@@ -74,5 +74,10 @@ The `@textmode/eslint-config` package is licensed under the [CC0 1.0 Universal](
 
 ## Acknowledgements
 
-- **[`typescript-eslint`](https://typescript-eslint.io/)** - Recommended TypeScript lint rules used by this configuration. License: [MIT License](https://github.com/typescript-eslint/typescript-eslint/blob/main/LICENSE).
-- **[`eslint-plugin-jsdoc`](https://github.com/gajus/eslint-plugin-jsdoc)** - Recommended JSDoc rules and TypeScript support used by this configuration. License: [BSD-3-Clause](https://github.com/gajus/eslint-plugin-jsdoc/blob/main/LICENSE).
+- **[`typescript-eslint`](https://typescript-eslint.io/)**
+  - Recommended TypeScript lint rules used by this configuration.
+  - License: [MIT License](https://github.com/typescript-eslint/typescript-eslint/blob/main/LICENSE).
+
+- **[`eslint-plugin-jsdoc`](https://github.com/gajus/eslint-plugin-jsdoc)**
+  - Recommended JSDoc rules and TypeScript support used by this configuration.
+  - License: [BSD-3-Clause](https://github.com/gajus/eslint-plugin-jsdoc/blob/main/LICENSE).

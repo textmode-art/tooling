@@ -77,5 +77,10 @@ The `@textmode/release-config` package is licensed under the [CC0 1.0 Universal]
 
 ## Acknowledgements
 
-- **[semantic-release](https://github.com/semantic-release/semantic-release)** - The release automation this configuration orchestrates. License: [MIT License](https://github.com/semantic-release/semantic-release/blob/master/LICENSE).
-- **[@semantic-release/\* plugins](https://github.com/semantic-release)** - `commit-analyzer`, `exec`, `git`, `github`, `npm`, and `release-notes-generator` power the shared flow. License: [MIT License](https://github.com/semantic-release/semantic-release/blob/master/LICENSE).
+- **[semantic-release](https://github.com/semantic-release/semantic-release)**
+  - The release automation this configuration orchestrates.
+  - License: [MIT License](https://github.com/semantic-release/semantic-release/blob/master/LICENSE).
+
+- **[@semantic-release/\* plugins](https://github.com/semantic-release)**
+  - `commit-analyzer`, `exec`, `git`, `github`, `npm`, and `release-notes-generator` power the shared flow.
+  - License: [MIT License](https://github.com/semantic-release/semantic-release/blob/master/LICENSE).

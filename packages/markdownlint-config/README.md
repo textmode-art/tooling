@@ -75,4 +75,6 @@ The `@textmode/markdownlint-config` package is licensed under the [CC0 1.0 Unive
 
 ## Acknowledgements
 
-- **[markdownlint](https://github.com/DavidAnson/markdownlint)** - The Markdown linting rules this configuration tunes. License: [MIT License](https://github.com/DavidAnson/markdownlint/blob/main/LICENSE).
+- **[markdownlint](https://github.com/DavidAnson/markdownlint)**
+  - The Markdown linting rules this configuration tunes.
+  - License: [MIT License](https://github.com/DavidAnson/markdownlint/blob/main/LICENSE).

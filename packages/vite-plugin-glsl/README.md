@@ -78,4 +78,6 @@ The `@textmode/vite-plugin-glsl` package is licensed under the [CC0 1.0 Universa
 
 ## Acknowledgements
 
-- **[`glsl-minify`](https://github.com/mapwhit/glsl-minify)** - The GLSL minifier used by this plugin. License: [MIT License](https://github.com/mapwhit/glsl-minify/blob/main/LICENSE).
+- **[`glsl-minify`](https://github.com/mapwhit/glsl-minify)**
+  - The GLSL minifier used by this plugin.
+  - License: [MIT License](https://github.com/mapwhit/glsl-minify/blob/main/LICENSE).
