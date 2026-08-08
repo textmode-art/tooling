@@ -174,9 +174,9 @@ The `@textmode/docs` package is licensed under the [CC0 1.0 Universal](./LICENSE
 ## Acknowledgements
 
 - **[TypeDoc](https://typedoc.org/)**
-  - The documentation generator this package orchestrates.
-  - License: [Apache-2.0](https://github.com/TypeStrong/typedoc/blob/master/LICENSE).
+    - The documentation generator this package orchestrates.
+    - License: [Apache-2.0](https://github.com/TypeStrong/typedoc/blob/master/LICENSE).
 
 - **[`typedoc-plugin-markdown`](https://typedoc-plugin-markdown.org/)**
-  - Markdown output and the frontmatter and VitePress theme plugins used for API pages.
-  - License: [MIT License](https://github.com/typedoc2md/typedoc-plugin-markdown/blob/main/LICENSE).
+    - Markdown output and the frontmatter and VitePress theme plugins used for API pages.
+    - License: [MIT License](https://github.com/typedoc2md/typedoc-plugin-markdown/blob/main/LICENSE).
