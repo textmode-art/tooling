@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -7,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 const cliPath = fileURLToPath(new URL('../src/cli/textmode-build.mjs', import.meta.url));
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const fixturesRoot = path.join(packageRoot, 'test', 'fixtures', 'cli');
+const temporaryDirectories = [];
 
 function runCli(projectRoot, args) {
 	return spawnSync(process.execPath, [cliPath, '--cwd', projectRoot, ...args], {
@@ -16,7 +17,8 @@ function runCli(projectRoot, args) {
 }
 
 function createFixture() {
-	const fixture = fs.mkdtempSync(path.join(fixturesRoot, 'project-'));
+	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'textmode-build-cli-'));
+	temporaryDirectories.push(fixture);
 	fs.mkdirSync(path.join(fixture, 'src'));
 	fs.writeFileSync(
 		path.join(fixture, 'package.json'),
@@ -45,37 +47,37 @@ function createFixture() {
 function writeViteConfig(fixture) {
 	fs.writeFileSync(
 		path.join(fixture, 'vite.config.mjs'),
-		"import { defineTextmodeLibrary } from '../../../../index.js';\nexport default defineTextmodeLibrary({ globalName: 'CliFixture' });\n"
+		`import { defineTextmodeLibrary } from ${JSON.stringify(path.join(packageRoot, 'index.js'))};\nexport default defineTextmodeLibrary({ globalName: 'CliFixture' });\n`
 	);
 }
 
 afterEach(() => {
-	for (const entry of fs.readdirSync(fixturesRoot)) {
-		fs.rmSync(path.join(fixturesRoot, entry), { recursive: true, force: true });
+	for (const directory of temporaryDirectories.splice(0)) {
+		fs.rmSync(directory, { recursive: true, force: true });
 	}
 });
 
 describe('textmode-build CLI', () => {
 	it('rejects an unknown command with usage exit code 2', () => {
-		const result = runCli(fixturesRoot, ['bogus']);
+		const result = runCli(os.tmpdir(), ['bogus']);
 		expect(result.status).toBe(2);
 		expect(result.stderr).toContain('Unknown command');
 	});
 
 	it('reports its version', () => {
 		const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
-		const result = runCli(fixturesRoot, ['--version']);
+		const result = runCli(os.tmpdir(), ['--version']);
 		expect(result.status).toBe(0);
 		expect(result.stdout.trim()).toBe(manifest.version);
 	});
 
 	it('forwards dev, preview, and test:watch to their engines', () => {
 		for (const command of ['dev', 'preview']) {
-			const result = runCli(fixturesRoot, [command, '--help']);
+			const result = runCli(os.tmpdir(), [command, '--help']);
 			expect(result.status, `${command} --help`).toBe(0);
 			expect(result.stdout.toLowerCase()).toContain('vite');
 		}
-		const watch = runCli(fixturesRoot, ['test:watch', '--help']);
+		const watch = runCli(os.tmpdir(), ['test:watch', '--help']);
 		expect(watch.status, watch.stderr).toBe(0);
 		expect(watch.stdout.toLowerCase()).toContain('vitest');
 	});
