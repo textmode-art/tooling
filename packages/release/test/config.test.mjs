@@ -46,7 +46,11 @@ describe('@textmode/release configuration', () => {
 		expect(commitlintConfig.rules['subject-case']).toEqual([0]);
 	});
 
-	it('exposes the lint-staged config', () => {
-		expect(lintStagedConfig).toEqual({ '*': 'textmode-lint format' });
+	it('exposes the lint-staged config with an absolute release binary path', () => {
+		const task = lintStagedConfig['*'];
+		expect(task).toContain('textmode-release.mjs');
+		expect(task).toContain('format-staged');
+		expect(task).toMatch(/^node "/u);
+		expect(task).not.toContain('textmode-lint format');
 	});
 });

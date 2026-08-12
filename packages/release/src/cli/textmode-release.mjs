@@ -5,14 +5,13 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-import { runCheck, runPrepack } from '../internal/check.mjs';
 import { runEngine } from '../internal/engines.mjs';
 import { installGitHooks } from '../internal/hooks.mjs';
 
 const PACKAGE_JSON = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-const COMMANDS = new Set(['release', 'hooks', 'check', 'prepack']);
+const COMMANDS = new Set(['release', 'hooks', 'format-staged']);
 
 function printGeneralHelp() {
 	console.log(`@textmode/release ${PACKAGE_JSON.version}`);
@@ -22,8 +21,7 @@ function printGeneralHelp() {
 	console.log('Commands:');
 	console.log('  release [args...]          Run semantic-release with the shared config');
 	console.log('  hooks                      Install managed Git hooks (commitlint, lint-staged, push guard)');
-	console.log('  check                      Run the full check workflow (format, lint, types, docs, test, build)');
-	console.log('  prepack                    Run the prepack workflow (build, types verify)');
+	console.log('  format-staged [files...]   Format staged files with the shared Prettier config (internal)');
 	console.log('');
 	console.log('Common options:');
 	console.log('  --cwd <directory>         Directory to run in');
@@ -37,8 +35,7 @@ function printCommandHelp(command) {
 	const usage = {
 		release: 'textmode-release release [args...]',
 		hooks: 'textmode-release hooks',
-		check: 'textmode-release check',
-		prepack: 'textmode-release prepack',
+		'format-staged': 'textmode-release format-staged [files...]',
 	};
 	console.log(`Usage: ${usage[command]}`);
 }
@@ -78,7 +75,7 @@ function parseArgv(argv) {
 	if (command !== undefined && !COMMANDS.has(command)) {
 		throw new Error(`Unknown command "${command}".`);
 	}
-	if (command !== 'release' && forwarded.length > 0) {
+	if (command !== 'release' && command !== 'format-staged' && forwarded.length > 0) {
 		throw new Error(`The ${command} command does not accept arguments.`);
 	}
 
@@ -88,6 +85,14 @@ function parseArgv(argv) {
 function runRelease(forwarded, cwd) {
 	const releaseConfig = path.join(PACKAGE_ROOT, 'src', 'lib', 'release-config.js');
 	return runEngine('semantic-release', 'semantic-release', ['--extends', releaseConfig, ...forwarded], { cwd });
+}
+
+function runFormatStaged(files, cwd) {
+	if (files.length === 0) {
+		console.error('format-staged requires at least one staged file.');
+		return 2;
+	}
+	return runEngine('@textmode/lint', 'textmode-lint', ['format', ...files], { cwd });
 }
 
 function main(argv) {
@@ -124,10 +129,8 @@ function main(argv) {
 			return runRelease(forwarded, cwd);
 		case 'hooks':
 			return installGitHooks({ cwd }) === false ? 1 : 0;
-		case 'check':
-			return runCheck({ cwd });
-		case 'prepack':
-			return runPrepack({ cwd });
+		case 'format-staged':
+			return runFormatStaged(forwarded, cwd);
 		default:
 			return 2;
 	}

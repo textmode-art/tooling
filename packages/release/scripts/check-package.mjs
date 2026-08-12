@@ -18,10 +18,8 @@ const expectedEngines = [
 	'@semantic-release/npm',
 	'@semantic-release/release-notes-generator',
 	'@textmode/lint',
-	'@textmode/build',
-	'@textmode/docs',
-	'@textmode/tsconfig',
 ];
+const removedOrchestration = ['@textmode/build', '@textmode/docs', '@textmode/tsconfig'];
 const npmEnvironment = Object.fromEntries(
 	Object.entries(process.env).filter(([name]) => !/^(?:npm|pnpm)_/iu.test(name))
 );
@@ -48,6 +46,11 @@ if (manifest.peerDependencies !== undefined) {
 for (const dependency of expectedEngines) {
 	if (!manifest.dependencies?.[dependency]) {
 		throw new Error(`${dependency} must remain an implementation dependency.`);
+	}
+}
+for (const dependency of removedOrchestration) {
+	if (manifest.dependencies?.[dependency]) {
+		throw new Error(`Project orchestration dependency ${dependency} must be removed from @textmode/release.`);
 	}
 }
 if (manifest.bin?.['textmode-release'] !== 'src/cli/textmode-release.mjs') {
@@ -83,7 +86,6 @@ for (const expected of [
 	'lint-staged.config.cjs',
 	'src/cli/textmode-release.mjs',
 	'src/internal/engines.mjs',
-	'src/internal/check.mjs',
 	'src/internal/hooks.mjs',
 	'src/husky/pre-push',
 	'src/lib/release-config.js',
