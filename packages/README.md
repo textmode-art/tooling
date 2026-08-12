@@ -6,13 +6,19 @@ without copying setup between repositories.
 
 ## Packages
 
-| Package                                      | Purpose                                         |
-| -------------------------------------------- | ----------------------------------------------- |
-| [`@textmode/build`](./build/README.md)       | Shared Vite, Vitest, and GLSL build tooling     |
+| Package                                      | Purpose                                          |
+| -------------------------------------------- | ------------------------------------------------ |
+| [`@textmode/build`](./build/README.md)       | Shared Vite, Vitest, and GLSL build tooling      |
 | [`@textmode/docs`](./docs/README.md)         | TypeDoc generation and documentation validation |
-| [`@textmode/lint`](./lint/README.md)         | Shared ESLint, Prettier, and markdownlint CLI   |
-| [`@textmode/release`](./release/README.md)   | Shared release, hooks, and workflow tooling     |
-| [`@textmode/tsconfig`](./tsconfig/README.md) | Shared TypeScript presets                       |
+| [`@textmode/lint`](./lint/README.md)         | Shared ESLint, Prettier, and markdownlint CLI    |
+| [`@textmode/release`](./release/README.md)   | Shared release and Git-hook tooling              |
+| [`@textmode/tsconfig`](./tsconfig/README.md) | Shared TypeScript presets                        |
+
+Internal dependencies between the packages use ordinary semver ranges that
+match the current workspace versions. This workspace publishes through npm
+(`@semantic-release/npm`), which does not rewrite pnpm's `workspace:` protocol
+into the packed artifact, so plain ranges keep packed manifests valid. pnpm
+links matching workspace versions locally for development and verification.
 
 ## Development
 

@@ -149,10 +149,10 @@ have not migrated yet.
 
 `@textmode/lint` works with the following textmode-tooling packages:
 
-| Package                                       | Relationship                                                                        |
-| --------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [`@textmode/release`](../release/README.md)   | `textmode-release check` runs the `format:check`, `lint`, and `lint:markdown` steps |
-| [`@textmode/tsconfig`](../tsconfig/README.md) | `textmode-types check` runs alongside the lint checks                               |
+| Package                                       | Relationship                                                                           |
+| --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [`@textmode/release`](../release/README.md)   | `textmode-release format-staged` uses `@textmode/lint` for the shared `pre-commit` hook |
+| [`@textmode/tsconfig`](../tsconfig/README.md) | Consumers commonly run type checks alongside lint checks in local package scripts      |
 
 ## License
 

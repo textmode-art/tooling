@@ -169,7 +169,7 @@ type resolution.
 
 | Package                                       | Relationship                                                |
 | --------------------------------------------- | ----------------------------------------------------------- |
-| [`@textmode/release`](../release/README.md)   | `textmode-release check` runs the `test` and `build` steps  |
+| [`@textmode/release`](../release/README.md)   | Publishes artifacts produced by this package's `build` script |
 | [`@textmode/tsconfig`](../tsconfig/README.md) | Library builds compile against the shared TypeScript policy |
 
 ## License
