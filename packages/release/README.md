@@ -76,10 +76,40 @@ It is an implementation detail of the hook interface, not a project workflow.
 - publishes stable releases on `main` and prereleases on `beta`;
 - derives release types from Conventional Commits;
 - updates package metadata, builds via the `build` script, then publishes;
-- attaches JavaScript bundle assets derived from the package `exports` to the GitHub release.
+- creates the GitHub release as a **private draft** by default and attaches
+  JavaScript bundle assets derived from the package `exports`;
+- leaves publishing the drafted release to a maintainer in the GitHub UI.
 
 Projects keep a `build` script that produces the publishable bundles (e.g.
 `textmode-build build`).
+
+### GitHub release mode
+
+The GitHub release is created as a private draft by default. A project that
+wants the release published immediately opts out through a
+`textmodeRelease.githubRelease` field in its own `package.json`:
+
+```jsonc
+{
+	"textmodeRelease": {
+		"githubRelease": "draft" // default; created as a private draft
+	}
+}
+```
+
+```jsonc
+{
+	"textmodeRelease": {
+		"githubRelease": "direct" // published immediately
+	}
+}
+```
+
+The `draft` mode still uploads the bundle assets to the release, and drafts
+created from the `beta` branch keep their prerelease flag when published.
+Unknown values fall back to `draft` with a warning. The plugin's `addChannel`
+step (promoting an already-released version to another channel) is unaffected
+and publishes directly.
 
 ### Git hooks
 
@@ -107,7 +137,8 @@ resolves the `textmode-lint` binary from this package's own dependency graph.
 - `@textmode/release` owns the semantic-release config, commitlint rules,
   lint-staged config, Git hooks, and command behavior.
 - Each consumer's `package.json` owns its package metadata, release/hook
-  delegates, and its explicit `check`, `build`, and `prepack` composition.
+  delegates, its `textmodeRelease` release-mode field, and its explicit
+  `check`, `build`, and `prepack` composition.
 
 Consumers should not declare `semantic-release`, `@commitlint/cli`,
 `lint-staged`, or the former `@textmode/release-config`,

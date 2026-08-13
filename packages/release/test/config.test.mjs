@@ -23,6 +23,14 @@ describe('@textmode/release configuration', () => {
 			(plugin) => Array.isArray(plugin) && plugin[0] === '@semantic-release/github'
 		);
 		expect(githubPlugin[1].assets).toEqual(['dist/example.esm.js']);
+		expect(githubPlugin[1].draftRelease).toBe(true);
+	});
+
+	it('publishes GitHub releases as drafts by default', () => {
+		const githubPlugin = releaseConfig.plugins.find(
+			(plugin) => Array.isArray(plugin) && plugin[0] === '@semantic-release/github'
+		);
+		expect(githubPlugin[1].draftRelease).toBe(true);
 	});
 
 	it('derives JavaScript bundles from package exports', () => {

@@ -38,7 +38,36 @@ function githubAssetsFromCurrentPackage() {
 	return githubAssetsFromPackageJson(JSON.parse(fs.readFileSync(packagePath, 'utf8')));
 }
 
-export function createReleaseConfig({ githubAssets = githubAssetsFromCurrentPackage() } = {}) {
+function githubReleaseFromCurrentPackage() {
+	const packagePath = path.resolve(process.cwd(), 'package.json');
+	if (!fs.existsSync(packagePath)) {
+		return undefined;
+	}
+
+	return JSON.parse(fs.readFileSync(packagePath, 'utf8'))?.textmodeRelease?.githubRelease;
+}
+
+/**
+ * Resolve the GitHub release mode to the `@semantic-release/github`
+ * `draftRelease` boolean. Drafts are the default; `direct` publishes the
+ * release immediately. Unknown values warn and fall back to the default.
+ */
+function githubReleaseToDraft(githubRelease) {
+	if (githubRelease === 'direct') {
+		return false;
+	}
+	if (githubRelease !== undefined && githubRelease !== 'draft') {
+		console.error(
+			`@textmode/release: unknown textmodeRelease.githubRelease value ${JSON.stringify(githubRelease)}; using "draft".`
+		);
+	}
+	return true;
+}
+
+export function createReleaseConfig({
+	githubAssets = githubAssetsFromCurrentPackage(),
+	githubRelease = githubReleaseFromCurrentPackage(),
+} = {}) {
 	return {
 		branches: [
 			'main',
@@ -95,6 +124,7 @@ export function createReleaseConfig({ githubAssets = githubAssetsFromCurrentPack
 				'@semantic-release/github',
 				{
 					assets: githubAssets,
+					draftRelease: githubReleaseToDraft(githubRelease),
 					successComment: false,
 					failComment: false,
 					releasedLabels: false,

@@ -13,9 +13,16 @@ export interface ReleaseConfig {
 	ci: boolean;
 }
 
+export type GitHubReleaseMode = 'draft' | 'direct';
+
+export interface ReleaseConfigOptions {
+	githubAssets?: string[];
+	githubRelease?: GitHubReleaseMode;
+}
+
 export declare function githubAssetsFromPackageJson(packageJson: { exports?: unknown }): string[];
 
-export declare function createReleaseConfig(options?: { githubAssets?: string[] }): ReleaseConfig;
+export declare function createReleaseConfig(options?: ReleaseConfigOptions): ReleaseConfig;
 
 export declare const releaseConfig: ReleaseConfig;
 
