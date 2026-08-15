@@ -48,6 +48,9 @@ textmode-types verify
 textmode-types show-config
 ```
 
+Every command accepts `--cwd <directory>` and `--project <file>` to select the
+project root and TypeScript config.
+
 - `check` rejects authored TypeScript files that are not claimed by the local
   config, then runs a no-emit project check.
 - `build` emits production declarations from `src` to `dist/types`, excludes
@@ -93,9 +96,8 @@ the following textmode-tooling packages:
 | `@textmode/tsconfig/node.json`            | TypeScript running under Node             |
 | `@textmode/tsconfig/node-tooling.json`    | Checked JavaScript and TypeScript tooling |
 
-`base.json`, `typecheck.json`, `build.json`, and `dist.json` remain as
-compatibility exports for the 0.x migration and should not be used by new
-projects.
+`base.json`, `typecheck.json`, `build.json`, and `dist.json` remain available
+as aliases and should not be used by new projects.
 
 ## License
 

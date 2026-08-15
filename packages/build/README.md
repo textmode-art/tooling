@@ -19,7 +19,6 @@ Use it to give every repository the same library build, dev server, preview, and
 - **One command** - `textmode-build build`, `dev`, `preview`, `test`, and `test:watch` cover the whole surface.
 - **Zero config** - Conventional library projects need no Vite or Vitest configuration; the shared `defineTextmodeLibrary` and `defineTextmodeProject` helpers ship in the package.
 - **Shared GLSL pipeline** - The `textmodeGlsl` plugin (loading, composition, minification, and identifier coordination) is included.
-- **Backward compatible behavior** - The build contract, test helper, and GLSL plugin are identical to the previous `@textmode/vite-config`, `@textmode/vitest-config`, and `@textmode/vite-plugin-glsl` packages.
 
 ## Installation
 
@@ -132,7 +131,8 @@ global, and sets `__TEXTMODE_VERSION__` and `IS_MINIFIED` build constants.
 
 `defineTextmodeProject` uses Vitest with a jsdom environment and `globals`,
 applies a `@` alias to `src`, and supports `projects`, `coverage`, `plugins`,
-`setupFiles`, and custom `alias` entries.
+`setupFiles`, and custom `alias` entries. If your test files import from
+`vitest` directly, keep `vitest` as a devDependency for type resolution.
 
 ### GLSL
 
@@ -141,27 +141,6 @@ applies a `@` alias to `src`, and supports `projects`, `coverage`, `plugins`,
 coordinated modules, resolves `#include` graphs, minifies shaders, and
 optionally rewrites private host identifiers when `hostIdentifiers.sourceRoots`
 is provided.
-
-## Configuration ownership
-
-- `@textmode/build` owns the Vite build contract, the Vitest helper, the GLSL
-  plugin, and command behavior.
-- `vite.config.ts` and `vitest.config.ts` own only project-specific options
-  (globals, ports, shader roots, test lanes).
-
-Consumers should not declare `vite`, `vitest`, `terser`, `jsdom`, or the former
-`@textmode/vite-config`, `@textmode/vitest-config`, and
-`@textmode/vite-plugin-glsl` packages.
-
-## Deprecations
-
-`@textmode/build` replaces `@textmode/vite-config`, `@textmode/vitest-config`,
-and `@textmode/vite-plugin-glsl`, which are deprecated and removed from this
-workspace. Existing consumers should migrate their `vite.config.ts`,
-`vitest.config.ts`, and scripts to `@textmode/build`; the older packages remain
-published on npm for projects that have not migrated yet. Consumers whose test
-files import `vitest` directly should keep `vitest` as a devDependency for
-type resolution.
 
 ## Related packages
 

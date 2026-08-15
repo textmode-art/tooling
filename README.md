@@ -13,10 +13,8 @@ Shared tooling packages for the [`textmode.js`](https://github.com/humanbydefini
 
 This workspace contains the configuration presets, release helpers, linting
 rules, testing helpers, and documentation scripts used across textmode.js
-libraries. The packages are intentionally small and focused so individual
-projects can adopt the pieces they need without copying setup between
-repositories. Project-level workflow composition remains visible in each
-consumer's package scripts.
+libraries. The packages are small and focused so individual projects can adopt
+the pieces they need without copying setup between repositories.
 
 ## Packages
 

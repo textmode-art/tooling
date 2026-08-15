@@ -18,7 +18,6 @@ Use it to release every package the same way and install the same managed Git ho
 - **One package, multiple engines** - semantic-release and its plugins, commitlint, and lint-staged are implementation dependencies, not peer dependencies. Consumers install only `@textmode/release`.
 - **Managed Git hooks** - `textmode-release hooks` installs commitlint, lint-staged, and push-guard hooks directly into Git's hooks directory, invoking the engines from the package itself.
 - **pnpm-safe staged formatting** - The `pre-commit` hook formats staged files through an internal `format-staged` command, so it works without `textmode-lint` being exposed at the consumer root.
-- **Stable release and hook behavior** - The release flow, commit rules, and hook behavior remain compatible with the previous `@textmode/release-config`, `@textmode/commitlint-config`, and `@textmode/tooling-scripts` packages.
 
 ## Installation
 
@@ -131,27 +130,6 @@ and extend `@commitlint/config-conventional`.
 The shared config ships at `@textmode/release/lint-staged` (a `.cjs` config
 file) and formats staged files through `textmode-release format-staged`, which
 resolves the `textmode-lint` binary from this package's own dependency graph.
-
-## Configuration ownership
-
-- `@textmode/release` owns the semantic-release config, commitlint rules,
-  lint-staged config, Git hooks, and command behavior.
-- Each consumer's `package.json` owns its package metadata, release/hook
-  delegates, its `textmodeRelease` release-mode field, and its explicit
-  `check`, `build`, and `prepack` composition.
-
-Consumers should not declare `semantic-release`, `@commitlint/cli`,
-`lint-staged`, or the former `@textmode/release-config`,
-`@textmode/commitlint-config`, and `@textmode/tooling-scripts` packages.
-
-## Deprecations
-
-`@textmode/release` replaces the release, commitlint, and hook responsibilities
-of `@textmode/release-config`, `@textmode/commitlint-config`, and
-`@textmode/tooling-scripts`, which are deprecated and removed from this
-workspace. Project-level `check` and `prepack` orchestration from the former
-tooling scripts belongs in consumer manifests. The older packages remain
-published on npm for projects that have not migrated yet.
 
 ## Related packages
 

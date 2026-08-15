@@ -84,7 +84,8 @@ without examples.
 The `typedoc` object can override registered TypeDoc options except
 `entryPoints`, `out`, `tsconfig`, `plugin`, `router`, `emit`, `watch`,
 `treatWarningsAsErrors`, `treatValidationWarningsAsErrors`, and options whose
-names begin with `textmode`.
+names begin with `textmode`. TypeDoc options are configured here, not through
+`package.json#typedocOptions`.
 
 `editLink: true` enables the "Edit this page on GitHub" link on generated
 API pages for the package. The default (`false`) omits the link because API
@@ -97,16 +98,6 @@ reference is generated and should not be edited in place via the docs site.
 | Package                                       | Relationship                          |
 | --------------------------------------------- | ------------------------------------- |
 | [`@textmode/tsconfig`](../tsconfig/README.md) | TypeDoc reads the consumer `tsconfig` |
-
-## Ownership
-
-- `package.json` owns the package name, description, and [TypeScript](https://www.typescriptlang.org/) dependency.
-- `textmode.docs.config.mjs` owns project-specific documentation policy.
-- `@textmode/docs` owns TypeDoc and its plugins, shared defaults, rendering,
-  validation, link editing, and command behavior.
-
-Consumers should not define `package.json#typedocOptions`, maintain another
-tooling config, invoke TypeDoc directly, or import package internals.
 
 ## Configuration
 
