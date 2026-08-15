@@ -19,7 +19,6 @@ Use it to give every repository the same lint and format behavior without repeat
 - **One command** - `textmode-lint lint`, `format`, `format:check`, `lint:markdown`, and `check` cover the whole surface.
 - **Zero config** - Conventional projects need no ESLint, Prettier, or markdownlint configuration. The shared configs ship in the package.
 - **Zero ignore duplication** - A shared `.prettierignore` baseline ships with the package and is used only when a project has no `.prettierignore` of its own.
-- **Backward compatible rules** - The ESLint, Prettier, and markdownlint rules are identical to the previous `@textmode/eslint-config`, `@textmode/prettier-config`, and `@textmode/markdownlint-config` packages.
 
 ## Installation
 
@@ -126,33 +125,14 @@ and formatter). A project can override or extend it with its own
 }
 ```
 
-## Configuration ownership
-
-- `@textmode/lint` owns the ESLint flat config, Prettier options, markdownlint
-  rules, ignore baseline, and command behavior.
-- `package.json` owns only the package name, description, and scripts that
-  delegate to `textmode-lint`.
-
-Consumers should not declare `eslint`, `prettier`, `markdownlint-cli2`, or the
-former `@textmode/eslint-config`, `@textmode/prettier-config`, and
-`@textmode/markdownlint-config` packages.
-
-## Deprecations
-
-`@textmode/lint` replaces `@textmode/eslint-config`, `@textmode/prettier-config`,
-and `@textmode/markdownlint-config`, which are deprecated and removed from this
-workspace. Existing consumers should migrate their `eslint.config.js` and scripts
-to `@textmode/lint`; the older packages remain published on npm for projects that
-have not migrated yet.
-
 ## Related packages
 
 `@textmode/lint` works with the following textmode-tooling packages:
 
-| Package                                       | Relationship                                                                        |
-| --------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [`@textmode/release`](../release/README.md)   | `textmode-release check` runs the `format:check`, `lint`, and `lint:markdown` steps |
-| [`@textmode/tsconfig`](../tsconfig/README.md) | `textmode-types check` runs alongside the lint checks                               |
+| Package                                       | Relationship                                                                           |
+| --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [`@textmode/release`](../release/README.md)   | `textmode-release format-staged` uses `@textmode/lint` for the shared `pre-commit` hook |
+| [`@textmode/tsconfig`](../tsconfig/README.md) | Consumers commonly run type checks alongside lint checks in local package scripts      |
 
 ## License
 

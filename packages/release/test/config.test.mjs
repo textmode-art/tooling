@@ -23,6 +23,14 @@ describe('@textmode/release configuration', () => {
 			(plugin) => Array.isArray(plugin) && plugin[0] === '@semantic-release/github'
 		);
 		expect(githubPlugin[1].assets).toEqual(['dist/example.esm.js']);
+		expect(githubPlugin[1].draftRelease).toBe(true);
+	});
+
+	it('publishes GitHub releases as drafts by default', () => {
+		const githubPlugin = releaseConfig.plugins.find(
+			(plugin) => Array.isArray(plugin) && plugin[0] === '@semantic-release/github'
+		);
+		expect(githubPlugin[1].draftRelease).toBe(true);
 	});
 
 	it('derives JavaScript bundles from package exports', () => {
@@ -46,7 +54,11 @@ describe('@textmode/release configuration', () => {
 		expect(commitlintConfig.rules['subject-case']).toEqual([0]);
 	});
 
-	it('exposes the lint-staged config', () => {
-		expect(lintStagedConfig).toEqual({ '*': 'textmode-lint format' });
+	it('exposes the lint-staged config with an absolute release binary path', () => {
+		const task = lintStagedConfig['*'];
+		expect(task).toContain('textmode-release.mjs');
+		expect(task).toContain('format-staged');
+		expect(task).toMatch(/^node "/u);
+		expect(task).not.toContain('textmode-lint format');
 	});
 });

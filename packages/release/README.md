@@ -9,17 +9,15 @@
 
 </div>
 
-`@textmode/release` owns release, hooks, and project workflow orchestration for the [`textmode.js`](https://github.com/humanbydefinition/textmode.js) ecosystem. It bundles [semantic-release](https://semantic-release.gitbook.io/), [commitlint](https://commitlint.js.org/), and [lint-staged](https://github.com/lint-staged/lint-staged) behind one `textmode-release` command, so consumers no longer install or configure the engines themselves.
+`@textmode/release` owns release automation and managed Git hooks for the [`textmode.js`](https://github.com/humanbydefinition/textmode.js) ecosystem. It bundles [semantic-release](https://semantic-release.gitbook.io/), [commitlint](https://commitlint.js.org/), and [lint-staged](https://github.com/lint-staged/lint-staged) behind one `textmode-release` command, so consumers no longer install or configure the engines themselves.
 
-Use it to release every package the same way, install the same managed Git hooks, and run the same `check`/`prepack` workflows without repeating dependencies or config files.
+Use it to release every package the same way and install the same managed Git hooks without repeating dependencies or config files. Consumers compose whole-project workflows such as `check`, `build`, and `prepack` explicitly in their own package scripts.
 
 ## Features
 
 - **One package, multiple engines** - semantic-release and its plugins, commitlint, and lint-staged are implementation dependencies, not peer dependencies. Consumers install only `@textmode/release`.
 - **Managed Git hooks** - `textmode-release hooks` installs commitlint, lint-staged, and push-guard hooks directly into Git's hooks directory, invoking the engines from the package itself.
-- **Project workflow orchestration** - `textmode-release check` and `prepack` run the domain CLIs (`textmode-lint`, `textmode-types`, `textmode-docs`, `textmode-build`) directly, so consumers do not need leaf scripts.
-- **Runtime contract validation** - `check` verifies the Node 24 runtime contract before running the workflow.
-- **Backward compatible behavior** - The release flow, commit rules, and hook behavior are identical to the previous `@textmode/release-config`, `@textmode/commitlint-config`, and `@textmode/tooling-scripts` packages.
+- **pnpm-safe staged formatting** - The `pre-commit` hook formats staged files through an internal `format-staged` command, so it works without `textmode-lint` being exposed at the consumer root.
 
 ## Installation
 
@@ -31,41 +29,42 @@ No engine dependencies are required.
 
 ## Usage
 
-Conventional projects delegate their workflows to the command:
+Conventional projects delegate their release and hooks to the command:
 
 ```json
 {
 	"scripts": {
-		"check": "textmode-release check",
-		"prepack": "textmode-release prepack",
 		"prepare": "textmode-release hooks",
 		"release": "textmode-release release"
 	}
 }
 ```
 
-- `check` first validates the repository's Node 24 runtime contract, then runs
-  `format:check`, `lint`, `lint:markdown`, `typecheck`, `docs:check`, `test`,
-  `build`, and `types:verify` in that order using the domain CLIs directly.
-- `prepack` runs `build` and `types:verify`.
 - `hooks` installs the managed Git hooks.
 - `release` runs semantic-release with the shared release config.
+
+Projects keep their domain scripts visible and compose them locally. A typical
+library's `check` script runs formatting, linting, type checking, documentation,
+tests, build, and declaration verification in the order required by that
+repository. Its `prepack` script runs the local build and declaration
+verification.
 
 ## Commands
 
 ```text
 textmode-release release [args...]
 textmode-release hooks
-textmode-release check
-textmode-release prepack
 ```
 
 Every argument after `release` is forwarded to semantic-release, so
 `textmode-release release --dry-run` works without special handling.
 
 Every command accepts `--cwd <directory>`, `--help`, and `--version`. Exit
-status `0` means success, `1` means a workflow or engine reported a problem, and
-`2` means the invocation was invalid.
+status `0` means success, `1` means an engine reported a problem, and `2` means
+the invocation was invalid.
+
+The managed pre-commit hook also invokes the internal `format-staged` command.
+It is an implementation detail of the hook interface, not a project workflow.
 
 ## Configuration
 
@@ -76,10 +75,40 @@ status `0` means success, `1` means a workflow or engine reported a problem, and
 - publishes stable releases on `main` and prereleases on `beta`;
 - derives release types from Conventional Commits;
 - updates package metadata, builds via the `build` script, then publishes;
-- attaches JavaScript bundle assets derived from the package `exports` to the GitHub release.
+- creates the GitHub release as a **private draft** by default and attaches
+  JavaScript bundle assets derived from the package `exports`;
+- leaves publishing the drafted release to a maintainer in the GitHub UI.
 
 Projects keep a `build` script that produces the publishable bundles (e.g.
 `textmode-build build`).
+
+### GitHub release mode
+
+The GitHub release is created as a private draft by default. A project that
+wants the release published immediately opts out through a
+`textmodeRelease.githubRelease` field in its own `package.json`:
+
+```jsonc
+{
+	"textmodeRelease": {
+		"githubRelease": "draft" // default; created as a private draft
+	}
+}
+```
+
+```jsonc
+{
+	"textmodeRelease": {
+		"githubRelease": "direct" // published immediately
+	}
+}
+```
+
+The `draft` mode still uploads the bundle assets to the release, and drafts
+created from the `beta` branch keep their prerelease flag when published.
+Unknown values fall back to `draft` with a warning. The plugin's `addChannel`
+step (promoting an already-released version to another channel) is unaffected
+and publishes directly.
 
 ### Git hooks
 
@@ -88,7 +117,7 @@ Projects keep a `build` script that produces the publishable bundles (e.g.
 | Hook | Behavior |
 | --- | --- |
 | `commit-msg` | Validates the message with the shared commitlint config |
-| `pre-commit` | Runs the shared lint-staged config (formats staged files with `textmode-lint format`) |
+| `pre-commit` | Runs the shared lint-staged config (formats staged files with `textmode-release format-staged`) |
 | `pre-push` | Blocks direct pushes to `dev`, `beta`, and `main` |
 
 ### commitlint
@@ -99,37 +128,17 @@ and extend `@commitlint/config-conventional`.
 ### lint-staged
 
 The shared config ships at `@textmode/release/lint-staged` (a `.cjs` config
-file) and formats staged files with `textmode-lint format`.
-
-## Configuration ownership
-
-- `@textmode/release` owns the semantic-release config, commitlint rules,
-  lint-staged config, Git hooks, and command behavior.
-- `package.json` owns only the package name, description, and the scripts that
-  delegate to `textmode-release`.
-
-Consumers should not declare `semantic-release`, `@commitlint/cli`,
-`lint-staged`, or the former `@textmode/release-config`,
-`@textmode/commitlint-config`, and `@textmode/tooling-scripts` packages.
-
-## Deprecations
-
-`@textmode/release` replaces `@textmode/release-config`,
-`@textmode/commitlint-config`, and `@textmode/tooling-scripts`, which are
-deprecated and removed from this workspace. Existing consumers should migrate
-their scripts and Git hooks to `@textmode/release`; the older packages remain
-published on npm for projects that have not migrated yet.
+file) and formats staged files through `textmode-release format-staged`, which
+resolves the `textmode-lint` binary from this package's own dependency graph.
 
 ## Related packages
 
-`@textmode/release` orchestrates the following textmode-tooling packages:
+`@textmode/lint` remains an implementation dependency because the managed
+`pre-commit` hook formats staged files through it:
 
 | Package                                                             | Relationship                                             |
 | ------------------------------------------------------------------- | -------------------------------------------------------- |
-| [`@textmode/lint`](../lint/README.md)                               | Powers the `format:check`, `lint`, and `lint:markdown` workflow steps and the lint-staged hook |
-| [`@textmode/build`](../build/README.md)                             | Powers the `build` and `test` workflow steps             |
-| [`@textmode/docs`](../docs/README.md)                               | Powers the `docs:check` workflow step                    |
-| [`@textmode/tsconfig`](../tsconfig/README.md)                       | Powers the `typecheck` and `types:verify` workflow steps |
+| [`@textmode/lint`](../lint/README.md)                               | Powers `textmode-release format-staged` for the lint-staged hook |
 
 ## License
 

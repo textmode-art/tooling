@@ -34,6 +34,19 @@ describe('textmode-release CLI', () => {
 		expect(result.stderr).toContain('Unknown command');
 	});
 
+	it.each(['check', 'prepack'])('rejects the removed %s orchestration command', (command) => {
+		const result = runCli(os.tmpdir(), [command]);
+		expect(result.status).toBe(2);
+		expect(result.stderr).toContain(`Unknown command "${command}"`);
+	});
+
+	it('omits removed orchestration commands from help', () => {
+		const result = runCli(os.tmpdir(), ['--help']);
+		expect(result.status).toBe(0);
+		expect(result.stdout).not.toContain('textmode-release check');
+		expect(result.stdout).not.toContain('textmode-release prepack');
+	});
+
 	it('reports its version', () => {
 		const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
 		const result = runCli(os.tmpdir(), ['--version']);
@@ -45,6 +58,23 @@ describe('textmode-release CLI', () => {
 		const result = runCli(os.tmpdir(), ['release', '--help']);
 		expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
 		expect(result.stdout.toLowerCase()).toContain('semantic-release');
+	});
+
+	it('formats staged files through the release-owned lint binary', () => {
+		const directory = createRepository();
+		fs.mkdirSync(path.join(directory, 'src'));
+		const filePath = path.join(directory, 'src', 'index.ts');
+		fs.writeFileSync(filePath, 'export const value:number=1;\n');
+
+		const result = runCli(directory, ['format-staged', 'src/index.ts']);
+		expect(result.status, result.stderr).toBe(0);
+		expect(fs.readFileSync(filePath, 'utf8')).toBe('export const value: number = 1;\n');
+	});
+
+	it('rejects format-staged without files', () => {
+		const result = runCli(createRepository(), ['format-staged']);
+		expect(result.status).toBe(2);
+		expect(result.stderr).toContain('requires at least one staged file');
 	});
 
 	it('installs managed Git hooks with committed engine and config paths', () => {

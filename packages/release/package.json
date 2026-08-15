@@ -1,9 +1,9 @@
 {
 	"name": "@textmode/release",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"type": "module",
 	"license": "CC0-1.0",
-	"description": "Shared release, hooks, and project workflow tooling for the textmode.js ecosystem (semantic-release, commitlint, lint-staged).",
+	"description": "Shared release and Git-hook tooling for the textmode.js ecosystem (semantic-release, commitlint, lint-staged).",
 	"keywords": [
 		"textmode",
 		"semantic-release",
@@ -51,10 +51,7 @@
 		"@semantic-release/github": "^12.0.9",
 		"@semantic-release/npm": "^13.1.5",
 		"@semantic-release/release-notes-generator": "^14.1.0",
-		"@textmode/build": "^0.1.0",
-		"@textmode/docs": "^0.3.0",
 		"@textmode/lint": "^0.1.0",
-		"@textmode/tsconfig": "^0.2.0",
 		"lint-staged": "^17.0.8",
 		"semantic-release": "^25.0.5"
 	},

@@ -13,19 +13,18 @@ Shared tooling packages for the [`textmode.js`](https://github.com/humanbydefini
 
 This workspace contains the configuration presets, release helpers, linting
 rules, testing helpers, and documentation scripts used across textmode.js
-libraries. The packages are intentionally small and focused so individual
-projects can adopt the pieces they need without copying setup between
-repositories.
+libraries. The packages are small and focused so individual projects can adopt
+the pieces they need without copying setup between repositories.
 
 ## Packages
 
-| Package                                               | Purpose                                         |
-| ----------------------------------------------------- | ----------------------------------------------- |
-| [`@textmode/build`](./packages/build/README.md)       | Shared Vite, Vitest, and GLSL build tooling     |
+| Package                                               | Purpose                                          |
+| ----------------------------------------------------- | ------------------------------------------------ |
+| [`@textmode/build`](./packages/build/README.md)       | Shared Vite, Vitest, and GLSL build tooling      |
 | [`@textmode/docs`](./packages/docs/README.md)         | TypeDoc generation and documentation validation |
-| [`@textmode/lint`](./packages/lint/README.md)         | Shared ESLint, Prettier, and markdownlint CLI   |
-| [`@textmode/release`](./packages/release/README.md)   | Shared release, hooks, and workflow tooling     |
-| [`@textmode/tsconfig`](./packages/tsconfig/README.md) | Shared TypeScript presets                       |
+| [`@textmode/lint`](./packages/lint/README.md)         | Shared ESLint, Prettier, and markdownlint CLI    |
+| [`@textmode/release`](./packages/release/README.md)   | Shared release and Git-hook tooling              |
+| [`@textmode/tsconfig`](./packages/tsconfig/README.md) | Shared TypeScript presets                        |
 
 ## Development
 
