@@ -104,7 +104,7 @@ export function createReleaseConfig({
 			[
 				'@semantic-release/exec',
 				{
-					prepareCmd: 'npm run build',
+					prepareCmd: 'npm run build --if-present',
 				},
 			],
 			[
