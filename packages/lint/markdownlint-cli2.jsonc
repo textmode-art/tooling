@@ -6,6 +6,8 @@
 	"globs": ["**/*.md"],
 	"ignores": [
 		"node_modules/**",
+		".output/**",
+		".wxt/**",
 		"dist/**",
 		"api/**",
 		"coverage/**",
@@ -78,7 +80,6 @@
 		"MD044": {
 			"names": [
 				"textmode.js",
-				"textmode",
 				"WebGL",
 				"WebGL2",
 				"TypeScript",
