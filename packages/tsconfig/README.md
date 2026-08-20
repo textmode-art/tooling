@@ -18,7 +18,7 @@ Use it to keep every package on the same TypeScript policy while letting each pr
 - **Capability presets** - Environment-independent strictness for browsers, published libraries, Node, and Node tooling.
 - **Command-owned programs** - `check`, `build`, `verify`, and `show-config` own their TypeScript task scopes.
 - **Declaration policy** - Production declarations emit from `src` to `dist/types` with consistent settings.
-- **Consumer verification** - `verify` resolves every export from an isolated consumer with `skipLibCheck: false`.
+- **Consumer verification** - `verify` resolves every export and legal dependency back-reference from an isolated consumer with `skipLibCheck: false`.
 - **Optional `@internal` stripping** - Opt in per package without another config file.
 
 ## Installation
@@ -56,7 +56,8 @@ project root and TypeScript config.
 - `build` emits production declarations from `src` to `dist/types`, excludes
   co-located tests, and disables declaration maps and ambient type packages.
 - `verify` resolves every package export from an isolated consumer with
-  `skipLibCheck: false`.
+  `skipLibCheck: false`, including dependencies that reference the package or
+  one of its exported subpaths.
 - `show-config` reports the complete authoring and declaration programs.
 
 The command uses the project's installed TypeScript compiler. Paths and aliases

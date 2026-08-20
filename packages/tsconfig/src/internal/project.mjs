@@ -217,6 +217,8 @@ export function verifyDeclarations(project) {
 						module: 'ESNext',
 						lib: ['ES2022', 'DOM', 'DOM.Iterable'],
 						moduleResolution: 'bundler',
+						// Keep dependency resolution anchored to the isolated consumer, not the symlink target.
+						preserveSymlinks: true,
 						strict: true,
 						noEmit: true,
 						types: [],

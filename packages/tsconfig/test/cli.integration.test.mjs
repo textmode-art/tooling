@@ -55,6 +55,58 @@ void checked;
 	return root;
 }
 
+function addPackageBackReference(root) {
+	const dependencyRoot = path.join(root, 'node_modules', 'fixture-extension');
+	fs.mkdirSync(dependencyRoot, { recursive: true });
+	fs.writeFileSync(
+		path.join(dependencyRoot, 'package.json'),
+		JSON.stringify({
+			name: 'fixture-extension',
+			version: '1.0.0',
+			type: 'module',
+			types: './index.d.ts',
+			exports: { '.': { types: './index.d.ts', import: './index.js' } },
+			peerDependencies: { 'fixture.textmode.js': '^1.0.0' },
+		})
+	);
+	fs.writeFileSync(
+		path.join(dependencyRoot, 'index.d.ts'),
+		`import type { PublicValue } from 'fixture.textmode.js';
+import type { AddonExtensions } from 'fixture.textmode.js/addon';
+
+declare module 'fixture.textmode.js/addon' {
+	interface AddonExtensions {
+		extensionValue: PublicValue;
+	}
+}
+
+export type ExtensionValue = AddonExtensions['extensionValue'];
+`
+	);
+	fs.writeFileSync(
+		path.join(root, 'dist', 'types', 'addon.d.ts'),
+		`export interface AddonExtensions {}
+`
+	);
+	fs.writeFileSync(
+		path.join(root, 'dist', 'types', 'index.d.ts'),
+		`import 'fixture-extension';
+export interface PublicValue {
+	value: number;
+}
+`
+	);
+
+	const manifestPath = path.join(root, 'package.json');
+	const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+	manifest.dependencies = { 'fixture-extension': '1.0.0' };
+	manifest.exports['./addon'] = {
+		types: './dist/types/addon.d.ts',
+		import: './dist/fixture.esm.js',
+	};
+	fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+}
+
 function run(root, command) {
 	return spawnSync(process.execPath, [cliPath, command, '--cwd', root], { encoding: 'utf8' });
 }
@@ -108,6 +160,17 @@ describe('textmode-types CLI', () => {
 		const verify = run(root, 'verify');
 		expect(verify.status, verify.stderr).toBe(0);
 		expect(verify.stdout).toContain('Published declarations resolve for 1 export(s).');
+	}, 15_000);
+
+	it('verifies dependencies that reference the package and its exported subpaths', () => {
+		const root = createFixture();
+		const build = run(root, 'build');
+		expect(build.status, build.stderr).toBe(0);
+		addPackageBackReference(root);
+
+		const verify = run(root, 'verify');
+		expect(verify.status, verify.stderr).toBe(0);
+		expect(verify.stdout).toContain('Published declarations resolve for 2 export(s).');
 	}, 15_000);
 
 	it('preserves internal declarations unless the package opts into stripping them', () => {
