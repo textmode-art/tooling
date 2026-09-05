@@ -16,6 +16,7 @@ function createFixture({ stripInternal = true, unclaimed = false } = {}) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'textmode-types-fixture-'));
 	temporaryDirectories.push(root);
 	fs.mkdirSync(path.join(root, 'src'));
+	fs.mkdirSync(path.join(root, 'src', 'nested'));
 	fs.mkdirSync(path.join(root, 'tests'));
 	fs.mkdirSync(path.join(root, 'node_modules'));
 	fs.symlinkSync(typescriptRoot, path.join(root, 'node_modules', 'typescript'), 'dir');
@@ -40,7 +41,33 @@ function createFixture({ stripInternal = true, unclaimed = false } = {}) {
 		path.join(root, 'src', 'index.ts'),
 		`/** @internal */
 export const internalValue = 1;
+/**
+ * Public fixture documentation.
+ *
+ * @category Fixture API
+ * This category payload should not be published in declarations.
+ *
+ * @categoryDescription Fixture API
+ * Additional category metadata for generated API documentation.
+ *
+ * @example
+ * publicValue;
+ * @see {@link publicValue}
+ */
 export const publicValue = 2;
+export { nestedValue } from './nested/value';
+`
+	);
+	fs.writeFileSync(
+		path.join(root, 'src', 'nested', 'value.ts'),
+		`/**
+ * Nested public fixture documentation.
+ *
+ * @category Nested API
+ * @categoryDescription Nested API
+ * Category description that must not be published.
+ */
+export const nestedValue = 3;
 `
 	);
 	fs.writeFileSync(
@@ -122,7 +149,7 @@ describe('textmode-types CLI', () => {
 		const root = createFixture();
 		const check = run(root, 'check');
 		expect(check.status, check.stderr).toBe(0);
-		expect(check.stdout).toContain('TypeScript check passed (3 files).');
+		expect(check.stdout).toContain('TypeScript check passed (4 files).');
 
 		const shown = run(root, 'show-config');
 		expect(shown.status, shown.stderr).toBe(0);
@@ -132,6 +159,7 @@ describe('textmode-types CLI', () => {
 			declarations: {
 				declarationDir: 'dist/types',
 				declarationMap: false,
+				strippedDocTags: ['category', 'categoryDescription'],
 				stripInternal: true,
 			},
 		});
@@ -155,6 +183,16 @@ describe('textmode-types CLI', () => {
 		const declaration = fs.readFileSync(path.join(root, 'dist', 'types', 'index.d.ts'), 'utf8');
 		expect(declaration).toContain('publicValue');
 		expect(declaration).not.toContain('internalValue');
+		expect(declaration).toContain('Public fixture documentation.');
+		expect(declaration).toContain('@example');
+		expect(declaration).toContain('@see {@link publicValue}');
+		expect(declaration).not.toContain('@category');
+		expect(declaration).not.toContain('category payload should not be published');
+		expect(declaration).not.toContain('Additional category metadata');
+		const nestedDeclaration = fs.readFileSync(path.join(root, 'dist', 'types', 'nested', 'value.d.ts'), 'utf8');
+		expect(nestedDeclaration).toContain('Nested public fixture documentation.');
+		expect(nestedDeclaration).not.toContain('@category');
+		expect(nestedDeclaration).not.toContain('Category description that must not be published.');
 		expect(fs.existsSync(path.join(root, 'dist', 'types', 'index.test.d.ts'))).toBe(false);
 
 		const verify = run(root, 'verify');
