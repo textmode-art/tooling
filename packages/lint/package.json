@@ -51,7 +51,7 @@
 		"@eslint/js": "^10.0.1",
 		"eslint": "^10.7.0",
 		"eslint-plugin-jsdoc": "^63.3.1",
-		"globals": "^17.9.0",
+		"globals": "^17.11.0",
 		"markdownlint-cli2": "^0.23.0",
 		"markdownlint-cli2-formatter-default": "^0.0.6",
 		"prettier": "^3.9.5",
