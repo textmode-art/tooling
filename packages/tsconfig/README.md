@@ -17,7 +17,7 @@ Use it to keep every package on the same TypeScript policy while letting each pr
 
 - **Capability presets** - Environment-independent strictness for browsers, published libraries, Node, and Node tooling.
 - **Command-owned programs** - `check`, `build`, `verify`, and `show-config` own their TypeScript task scopes.
-- **Declaration policy** - Production declarations emit from `src` to `dist/types` with consistent settings.
+- **Declaration policy** - Production declarations emit from `src` to `dist/types` with consistent settings and omit TypeDoc-only category metadata.
 - **Consumer verification** - `verify` resolves every export and legal dependency back-reference from an isolated consumer with `skipLibCheck: false`.
 - **Optional `@internal` stripping** - Opt in per package without another config file.
 
@@ -54,7 +54,10 @@ project root and TypeScript config.
 - `check` rejects authored TypeScript files that are not claimed by the local
   config, then runs a no-emit project check.
 - `build` emits production declarations from `src` to `dist/types`, excludes
-  co-located tests, and disables declaration maps and ambient type packages.
+  co-located tests, disables declaration maps and ambient type packages, and
+  removes `@category` and `@categoryDescription` blocks from emitted JSDoc.
+  Source comments are unchanged, so TypeDoc continues to use that metadata when
+  generating API documentation; other declaration documentation is preserved.
 - `verify` resolves every package export from an isolated consumer with
   `skipLibCheck: false`, including dependencies that reference the package or
   one of its exported subpaths.
