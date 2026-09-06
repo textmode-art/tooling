@@ -17,8 +17,16 @@ function docLineBody(line) {
 	return match ? match[2] : line;
 }
 
-function isFence(line) {
-	return docLineBody(line).trimStart().startsWith('```');
+function updateFence(line, activeFence) {
+	const match = /^(`{3,}|~{3,})(.*)$/.exec(docLineBody(line).trimStart());
+	if (!match) return activeFence;
+
+	const [marker, suffix] = match.slice(1);
+	if (!activeFence) return { character: marker[0], length: marker.length };
+	if (marker[0] === activeFence.character && marker.length >= activeFence.length && suffix.trim().length === 0) {
+		return null;
+	}
+	return activeFence;
 }
 
 function categoryTag(line) {
@@ -43,28 +51,28 @@ function compactBlankLines(lines) {
 
 function stripTagsFromJsDocContent(content) {
 	const retained = [];
-	let inFence = false;
+	let activeFence = null;
 	let removingTagContent = false;
 	let removedTags = 0;
 
 	for (const line of splitLines(content)) {
-		if (!inFence && categoryTag(line)) {
+		if (!activeFence && categoryTag(line)) {
 			removingTagContent = true;
 			removedTags += 1;
 			continue;
 		}
 
 		if (removingTagContent) {
-			if (!inFence && anyTag(line)) {
+			if (!activeFence && anyTag(line)) {
 				removingTagContent = false;
 			} else {
-				if (isFence(line)) inFence = !inFence;
+				activeFence = updateFence(line, activeFence);
 				continue;
 			}
 		}
 
 		retained.push(line);
-		if (isFence(line)) inFence = !inFence;
+		activeFence = updateFence(line, activeFence);
 	}
 
 	if (removedTags === 0) return { content, removedTags };
@@ -156,10 +164,10 @@ export function stripDeclarationDocTags(source) {
 export function findDeclarationDocTags(source) {
 	const found = [];
 	transformJsDocComments(source, (comment) => {
-		let inFence = false;
+		let activeFence = null;
 		for (const line of splitLines(comment.slice(3, -2))) {
-			if (!inFence && categoryTag(line)) found.push(docLineBody(line).trimStart().split(/\s/, 1)[0]);
-			if (isFence(line)) inFence = !inFence;
+			if (!activeFence && categoryTag(line)) found.push(docLineBody(line).trimStart().split(/\s/, 1)[0]);
+			activeFence = updateFence(line, activeFence);
 		}
 		return comment;
 	});

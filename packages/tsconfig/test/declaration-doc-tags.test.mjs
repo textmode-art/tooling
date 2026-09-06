@@ -73,6 +73,29 @@ export declare const example: '@category';
 		expect(findDeclarationDocTags(result.code)).toEqual([]);
 	});
 
+	it('preserves tag-like content in tilde and variable-length fenced examples', () => {
+		const source = `/**
+ * @example
+ * ~~~ts
+ * // @category is example text, not metadata.
+ * ~~~
+ *
+ * @example
+ * \`\`\`\`ts
+ * // \`\`\` does not close this fence.
+ * // @category is example text, not metadata.
+ * \`\`\`\`
+ */
+export declare const example: string;
+`;
+
+		const result = stripDeclarationDocTags(source);
+
+		expect(result.removedTags).toBe(0);
+		expect(result.code).toBe(source);
+		expect(findDeclarationDocTags(result.code)).toEqual([]);
+	});
+
 	it('recognizes both prohibited tag names in declaration JSDoc only', () => {
 		const source = `/**
  * @category Core workflow
