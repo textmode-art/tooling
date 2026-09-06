@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { STRIPPED_DECLARATION_DOC_TAGS, sanitizeDeclarationDocTags } from './declaration-doc-tags.mjs';
+
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts']);
 const DISCOVERED_DIRECTORIES = ['src', 'tests', 'typedoc-entrypoints', 'vite-plugins'];
 const ROOT_CONFIG_PATTERN = /^(?:vite|vitest)\.config\.(?:ts|mts|cts)$/;
@@ -180,6 +182,17 @@ export function buildDeclarations(project) {
 	fs.rmSync(project.declarationDir, { recursive: true, force: true });
 	const result = withTemporaryConfig(config, (configPath) => runTypeScript(project, ['-p', configPath]));
 	if (result.status === 0) {
+		try {
+			const sanitized = sanitizeDeclarationDocTags(project.declarationDir);
+			if (sanitized.removedTags > 0) {
+				console.log(`Stripped ${sanitized.removedTags} TypeDoc category tag(s) from declarations.`);
+			}
+		} catch (error) {
+			console.error(
+				`Could not sanitize TypeDoc category tags: ${error instanceof Error ? error.message : String(error)}`
+			);
+			return false;
+		}
 		console.log(`Declarations written to ${path.relative(project.root, project.declarationDir)}.`);
 		return true;
 	}
@@ -261,6 +274,7 @@ export function describeProject(project) {
 			declarationDir: path.relative(project.root, project.declarationDir),
 			excludedTests: true,
 			declarationMap: false,
+			strippedDocTags: STRIPPED_DECLARATION_DOC_TAGS,
 			stripInternal: project.declarationOptions.stripInternal,
 			types: [],
 		},
