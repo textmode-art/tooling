@@ -1,6 +1,6 @@
 {
 	"name": "@textmode/tsconfig",
-	"version": "0.2.0",
+	"version": "0.2.2",
 	"type": "module",
 	"license": "CC0-1.0",
 	"engines": {
@@ -45,7 +45,7 @@
 		"check": "pnpm run check:format && pnpm run lint && pnpm run test && pnpm run check:package",
 		"check:format": "prettier --check .",
 		"check:package": "node scripts/check-package.mjs",
-		"lint": "node --check src/cli/textmode-types.mjs && node --check src/internal/project.mjs && node --check scripts/check-package.mjs",
+		"lint": "node --check src/cli/textmode-types.mjs && node --check src/internal/*.mjs && node --check scripts/check-package.mjs",
 		"test": "vitest run"
 	}
 }

@@ -16,6 +16,7 @@ function createFixture({ stripInternal = true, unclaimed = false } = {}) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'textmode-types-fixture-'));
 	temporaryDirectories.push(root);
 	fs.mkdirSync(path.join(root, 'src'));
+	fs.mkdirSync(path.join(root, 'src', 'nested'));
 	fs.mkdirSync(path.join(root, 'tests'));
 	fs.mkdirSync(path.join(root, 'node_modules'));
 	fs.symlinkSync(typescriptRoot, path.join(root, 'node_modules', 'typescript'), 'dir');
@@ -40,7 +41,33 @@ function createFixture({ stripInternal = true, unclaimed = false } = {}) {
 		path.join(root, 'src', 'index.ts'),
 		`/** @internal */
 export const internalValue = 1;
+/**
+ * Public fixture documentation.
+ *
+ * @category Fixture API
+ * This category payload should not be published in declarations.
+ *
+ * @categoryDescription Fixture API
+ * Additional category metadata for generated API documentation.
+ *
+ * @example
+ * publicValue;
+ * @see {@link publicValue}
+ */
 export const publicValue = 2;
+export { nestedValue } from './nested/value';
+`
+	);
+	fs.writeFileSync(
+		path.join(root, 'src', 'nested', 'value.ts'),
+		`/**
+ * Nested public fixture documentation.
+ *
+ * @category Nested API
+ * @categoryDescription Nested API
+ * Category description that must not be published.
+ */
+export const nestedValue = 3;
 `
 	);
 	fs.writeFileSync(
@@ -53,6 +80,58 @@ void checked;
 	fs.writeFileSync(path.join(root, 'tests', 'consumer.test.ts'), `import '../src/index';\n`);
 	if (unclaimed) fs.writeFileSync(path.join(root, 'vite.config.ts'), 'export default {};\n');
 	return root;
+}
+
+function addPackageBackReference(root) {
+	const dependencyRoot = path.join(root, 'node_modules', 'fixture-extension');
+	fs.mkdirSync(dependencyRoot, { recursive: true });
+	fs.writeFileSync(
+		path.join(dependencyRoot, 'package.json'),
+		JSON.stringify({
+			name: 'fixture-extension',
+			version: '1.0.0',
+			type: 'module',
+			types: './index.d.ts',
+			exports: { '.': { types: './index.d.ts', import: './index.js' } },
+			peerDependencies: { 'fixture.textmode.js': '^1.0.0' },
+		})
+	);
+	fs.writeFileSync(
+		path.join(dependencyRoot, 'index.d.ts'),
+		`import type { PublicValue } from 'fixture.textmode.js';
+import type { AddonExtensions } from 'fixture.textmode.js/addon';
+
+declare module 'fixture.textmode.js/addon' {
+	interface AddonExtensions {
+		extensionValue: PublicValue;
+	}
+}
+
+export type ExtensionValue = AddonExtensions['extensionValue'];
+`
+	);
+	fs.writeFileSync(
+		path.join(root, 'dist', 'types', 'addon.d.ts'),
+		`export interface AddonExtensions {}
+`
+	);
+	fs.writeFileSync(
+		path.join(root, 'dist', 'types', 'index.d.ts'),
+		`import 'fixture-extension';
+export interface PublicValue {
+	value: number;
+}
+`
+	);
+
+	const manifestPath = path.join(root, 'package.json');
+	const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+	manifest.dependencies = { 'fixture-extension': '1.0.0' };
+	manifest.exports['./addon'] = {
+		types: './dist/types/addon.d.ts',
+		import: './dist/fixture.esm.js',
+	};
+	fs.writeFileSync(manifestPath, JSON.stringify(manifest));
 }
 
 function run(root, command) {
@@ -70,7 +149,7 @@ describe('textmode-types CLI', () => {
 		const root = createFixture();
 		const check = run(root, 'check');
 		expect(check.status, check.stderr).toBe(0);
-		expect(check.stdout).toContain('TypeScript check passed (3 files).');
+		expect(check.stdout).toContain('TypeScript check passed (4 files).');
 
 		const shown = run(root, 'show-config');
 		expect(shown.status, shown.stderr).toBe(0);
@@ -80,6 +159,7 @@ describe('textmode-types CLI', () => {
 			declarations: {
 				declarationDir: 'dist/types',
 				declarationMap: false,
+				strippedDocTags: ['category', 'categoryDescription'],
 				stripInternal: true,
 			},
 		});
@@ -103,11 +183,47 @@ describe('textmode-types CLI', () => {
 		const declaration = fs.readFileSync(path.join(root, 'dist', 'types', 'index.d.ts'), 'utf8');
 		expect(declaration).toContain('publicValue');
 		expect(declaration).not.toContain('internalValue');
+		expect(declaration).toContain('Public fixture documentation.');
+		expect(declaration).toContain('@example');
+		expect(declaration).toContain('@see {@link publicValue}');
+		expect(declaration).not.toContain('@category');
+		expect(declaration).not.toContain('category payload should not be published');
+		expect(declaration).not.toContain('Additional category metadata');
+		const nestedDeclaration = fs.readFileSync(path.join(root, 'dist', 'types', 'nested', 'value.d.ts'), 'utf8');
+		expect(nestedDeclaration).toContain('Nested public fixture documentation.');
+		expect(nestedDeclaration).not.toContain('@category');
+		expect(nestedDeclaration).not.toContain('Category description that must not be published.');
 		expect(fs.existsSync(path.join(root, 'dist', 'types', 'index.test.d.ts'))).toBe(false);
 
 		const verify = run(root, 'verify');
 		expect(verify.status, verify.stderr).toBe(0);
 		expect(verify.stdout).toContain('Published declarations resolve for 1 export(s).');
+	}, 15_000);
+
+	it('builds declaration-only source programs when TypeScript emits no output directory', () => {
+		const root = createFixture();
+		fs.rmSync(path.join(root, 'src', 'index.ts'));
+		fs.rmSync(path.join(root, 'src', 'nested'), { recursive: true });
+		fs.writeFileSync(
+			path.join(root, 'src', 'index.d.ts'),
+			'/** @category Fixture API */\nexport declare const declaredValue: number;\n'
+		);
+
+		const build = run(root, 'build');
+
+		expect(build.status, build.stderr).toBe(0);
+		expect(fs.existsSync(path.join(root, 'dist', 'types'))).toBe(false);
+	});
+
+	it('verifies dependencies that reference the package and its exported subpaths', () => {
+		const root = createFixture();
+		const build = run(root, 'build');
+		expect(build.status, build.stderr).toBe(0);
+		addPackageBackReference(root);
+
+		const verify = run(root, 'verify');
+		expect(verify.status, verify.stderr).toBe(0);
+		expect(verify.stdout).toContain('Published declarations resolve for 2 export(s).');
 	}, 15_000);
 
 	it('preserves internal declarations unless the package opts into stripping them', () => {

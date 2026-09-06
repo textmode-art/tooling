@@ -1,6 +1,6 @@
 {
 	"name": "@textmode/build",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"type": "module",
 	"license": "CC0-1.0",
 	"description": "Shared build, dev, and test tooling for the textmode.js ecosystem (Vite, Vitest, GLSL).",
@@ -42,7 +42,7 @@
 		"@mapwhit/glsl-minify": "^1.0.0",
 		"@vitest/coverage-v8": "^4.1.10",
 		"jsdom": "^30.0.0",
-		"terser": "^5.46.1",
+		"terser": "^5.50.0",
 		"vite": "^8.1.3",
 		"vitest": "^4.1.10"
 	},
