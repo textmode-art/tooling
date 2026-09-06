@@ -139,6 +139,7 @@ function skipQuotedText(source, start, quote) {
 }
 
 function declarationFiles(directory, files = []) {
+	if (!fs.existsSync(directory)) return files;
 	for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
 		if (entry.isSymbolicLink()) continue;
 		const filePath = path.join(directory, entry.name);

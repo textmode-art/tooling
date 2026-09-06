@@ -200,6 +200,21 @@ describe('textmode-types CLI', () => {
 		expect(verify.stdout).toContain('Published declarations resolve for 1 export(s).');
 	}, 15_000);
 
+	it('builds declaration-only source programs when TypeScript emits no output directory', () => {
+		const root = createFixture();
+		fs.rmSync(path.join(root, 'src', 'index.ts'));
+		fs.rmSync(path.join(root, 'src', 'nested'), { recursive: true });
+		fs.writeFileSync(
+			path.join(root, 'src', 'index.d.ts'),
+			'/** @category Fixture API */\nexport declare const declaredValue: number;\n'
+		);
+
+		const build = run(root, 'build');
+
+		expect(build.status, build.stderr).toBe(0);
+		expect(fs.existsSync(path.join(root, 'dist', 'types'))).toBe(false);
+	});
+
 	it('verifies dependencies that reference the package and its exported subpaths', () => {
 		const root = createFixture();
 		const build = run(root, 'build');
