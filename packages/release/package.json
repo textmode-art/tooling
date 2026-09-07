@@ -52,7 +52,7 @@
 		"@semantic-release/npm": "^13.1.5",
 		"@semantic-release/release-notes-generator": "^14.1.0",
 		"@textmode/lint": "^0.1.0",
-		"lint-staged": "^17.0.8",
+		"lint-staged": "^17.4.1",
 		"semantic-release": "^25.0.5"
 	},
 	"devDependencies": {
