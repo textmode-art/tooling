@@ -1,6 +1,6 @@
 {
 	"name": "@textmode/build",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"type": "module",
 	"license": "CC0-1.0",
 	"description": "Shared build, dev, and test tooling for the textmode.js ecosystem (Vite, Vitest, GLSL).",
