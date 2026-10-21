@@ -58,7 +58,7 @@
 	"devDependencies": {
 		"@types/node": "^26.1.2",
 		"typescript": "^6.0.3",
-		"vitest": "^5.0.0"
+		"vitest": "^5.0.5"
 	},
 	"scripts": {
 		"check": "pnpm run check:format && pnpm run lint && pnpm run check:types && pnpm run test && pnpm run check:package && pnpm run check:pack",
