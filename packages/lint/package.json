@@ -55,7 +55,7 @@
 		"markdownlint-cli2": "^0.23.0",
 		"markdownlint-cli2-formatter-default": "^0.0.6",
 		"prettier": "^3.9.5",
-		"typescript-eslint": "^8.71.0"
+		"typescript-eslint": "^8.72.0"
 	},
 	"devDependencies": {
 		"@types/node": "^26.1.2",
