@@ -49,18 +49,18 @@
 	],
 	"dependencies": {
 		"@eslint/js": "^10.0.1",
-		"eslint": "^10.7.0",
-		"eslint-plugin-jsdoc": "^64.3.4",
-		"globals": "^17.11.0",
+		"eslint": "^10.13.0",
+		"eslint-plugin-jsdoc": "^64.5.4",
+		"globals": "^17.13.0",
 		"markdownlint-cli2": "^0.23.0",
 		"markdownlint-cli2-formatter-default": "^0.0.6",
 		"prettier": "^3.9.5",
-		"typescript-eslint": "^8.69.0"
+		"typescript-eslint": "^8.72.0"
 	},
 	"devDependencies": {
 		"@types/node": "^26.1.2",
 		"typescript": "^6.0.3",
-		"vitest": "^4.1.10"
+		"vitest": "^5.0.5"
 	},
 	"scripts": {
 		"check": "pnpm run check:format && pnpm run lint && pnpm run test && pnpm run check:package && pnpm run check:pack",

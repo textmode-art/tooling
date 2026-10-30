@@ -44,21 +44,21 @@
 	],
 	"dependencies": {
 		"@commitlint/cli": "^21.2.1",
-		"@commitlint/config-conventional": "^21.2.0",
+		"@commitlint/config-conventional": "^21.2.4",
 		"@semantic-release/commit-analyzer": "^13.0.1",
 		"@semantic-release/exec": "^7.1.0",
 		"@semantic-release/git": "^11.0.1",
-		"@semantic-release/github": "^12.0.9",
+		"@semantic-release/github": "^12.0.10",
 		"@semantic-release/npm": "^13.1.5",
 		"@semantic-release/release-notes-generator": "^14.1.0",
 		"@textmode/lint": "^0.1.0",
-		"lint-staged": "^17.0.8",
+		"lint-staged": "^17.6.0",
 		"semantic-release": "^25.0.5"
 	},
 	"devDependencies": {
 		"@types/node": "^26.1.2",
 		"typescript": "^6.0.3",
-		"vitest": "^4.1.10"
+		"vitest": "^5.0.5"
 	},
 	"scripts": {
 		"check": "pnpm run check:format && pnpm run lint && pnpm run check:types && pnpm run test && pnpm run check:package && pnpm run check:pack",
