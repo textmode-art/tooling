@@ -194,7 +194,11 @@ describe('api-frontmatter builder', () => {
 			comment: comment('Current background color.'),
 		};
 
-		const frontmatter = buildApiFrontmatter(method, { layout: 'doc', editLink: true, owner: 'previous' }, library);
+		const frontmatter = buildApiFrontmatter(
+			method,
+			{ layout: 'doc', editLink: true, owner: 'previous', lastModified: '2026-08-24' },
+			library
+		);
 
 		expect(frontmatter).toMatchObject({
 			layout: 'doc',
@@ -206,7 +210,7 @@ describe('api-frontmatter builder', () => {
 			owner: 'Textmodifier',
 			namespace: 'color',
 			kind: 'Method',
-			lastModified: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+			lastModified: '2026-08-24',
 		});
 		expect(frontmatter).not.toHaveProperty('ecosystem');
 		expect(frontmatter).not.toHaveProperty('hasConstructor');
@@ -234,5 +238,6 @@ describe('api-frontmatter builder', () => {
 		// When the runner omits editLink entirely, the plugin must not synthesize one.
 		const omitted = buildApiFrontmatter(method, { layout: 'doc' }, library);
 		expect(omitted).not.toHaveProperty('editLink');
+		expect(omitted).not.toHaveProperty('lastModified');
 	});
 });

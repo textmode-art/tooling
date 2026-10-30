@@ -32,7 +32,7 @@ Descriptions come from the first useful TypeDoc comment summary on the reflectio
 setter signature. The summary is reduced to the first paragraph, sanitized for YAML frontmatter, and truncated to a
 short SEO-friendly length. If no summary exists, the plugin generates a kind-specific fallback description.
 
-`lastModified` intentionally uses the docs build date to preserve the existing generated output contract.
+`lastModified` preserves an explicitly supplied source date. A regeneration does not invent a new modification date. The documentation site uses Git history for last-updated and sitemap dates.
 
 Packages whose names start with `textmode` are assigned to the `textmode.js` ecosystem. Other package names use their
 own name as the ecosystem.
@@ -45,13 +45,13 @@ own name as the ecosystem.
   templates.
 - Descriptions use the first paragraph, strip markdown links/raw URLs/backticks, collapse whitespace, and truncate to
   160 characters.
-- `lastModified` remains the docs build date.
+- `lastModified` remains the supplied source date when present, and is omitted otherwise.
 
 ## Contributor Notes
 
 - Safe to edit: constants, helper names, fallback tests, and README wording.
 - Be careful with: YAML sanitization and description truncation, because those values feed SEO metadata.
-- Do not casually change: frontmatter key names, merge precedence, textmode ecosystem detection, or build-date output.
+- Do not casually change: frontmatter key names, merge precedence, textmode ecosystem detection, or source-date semantics.
 
 ## Maintenance
 
