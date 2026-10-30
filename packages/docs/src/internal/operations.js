@@ -53,25 +53,28 @@ function exampleScopeLabel(targetKinds) {
 		: 'exported functions and methods';
 }
 
-async function loadPrimaryCheckProject(config) {
-	const primaryEntryPoint = config.linkEntryPoints[0] ?? {
-		path: config.entryPoints[0],
-		tsconfig: config.tsconfig,
-	};
-	return loadEntryPointProject({
-		entryPoint: primaryEntryPoint.path,
-		tsconfig: primaryEntryPoint.tsconfig,
-		packageName: config.packageName,
-		projectRoot: config.projectRoot,
-	});
+async function loadCheckProjects(config) {
+	const entryPoints = config.linkEntryPoints.length
+		? config.linkEntryPoints
+		: [{ path: config.entryPoints[0], tsconfig: config.tsconfig }];
+	return Promise.all(
+		entryPoints.map((entryPoint) =>
+			loadEntryPointProject({
+				entryPoint: entryPoint.path,
+				tsconfig: entryPoint.tsconfig,
+				packageName: config.packageName,
+				projectRoot: config.projectRoot,
+			})
+		)
+	);
 }
 
 export async function apiCheck(config, routes, { includeAccessors = false } = {}) {
-	const project = await loadPrimaryCheckProject(config);
+	const projects = await loadCheckProjects(config);
 	const kinds = checkKinds(config, includeAccessors);
-	const apiLinkReflections = getIncludedReflections(project, kinds.apiLinks);
-	const docstringReflections = getIncludedReflections(project, kinds.docstrings);
-	const exampleReflections = getIncludedReflections(project, kinds.examples);
+	const apiLinkReflections = projects.flatMap((project) => getIncludedReflections(project, kinds.apiLinks));
+	const docstringReflections = projects.flatMap((project) => getIncludedReflections(project, kinds.docstrings));
+	const exampleReflections = projects.flatMap((project) => getIncludedReflections(project, kinds.examples));
 	const issues = collectApiDocIssues({
 		apiBaseUrl: config.apiBaseUrl,
 		apiLinkReflections,
@@ -80,12 +83,15 @@ export async function apiCheck(config, routes, { includeAccessors = false } = {}
 		routes,
 	});
 	const issueCount = countApiDocIssues(issues);
-	const entryPoint = path.relative(config.projectRoot, config.linkEntryPoints[0].path);
+	const entryPoints = config.linkEntryPoints.map((entryPoint) => path.relative(config.projectRoot, entryPoint.path));
+	const entryPointLabel = entryPoints.join(', ');
 	const scopeLabel = exampleScopeLabel(kinds.examples);
 
 	if (issueCount === 0) {
 		console.log('Public API documentation check passed.');
-		console.log(`Scanned ${docstringReflections.length} documented public API reflections from ${entryPoint}.`);
+		console.log(
+			`Scanned ${docstringReflections.length} documented public API reflections from ${entryPointLabel}.`
+		);
 		console.log('Policy: skip private/protected/inherited members and any API path segment starting with "_".');
 		console.log('Every included API item has a JSDoc docstring and a valid code.textmode.art API link.');
 		console.log(`Every included ${scopeLabel} has at least one @example tag.`);
@@ -96,7 +102,7 @@ export async function apiCheck(config, routes, { includeAccessors = false } = {}
 	}
 
 	console.error('Public API documentation check failed.');
-	console.error(`Scanned ${docstringReflections.length} documented public API reflections from ${entryPoint}.`);
+	console.error(`Scanned ${docstringReflections.length} documented public API reflections from ${entryPointLabel}.`);
 	console.error('Policy: skip private/protected/inherited members and any API path segment starting with "_".');
 	console.error(
 		`Found ${issueCount} issue(s): ${issues.missingDocstrings.length} missing docstring, ${issues.missingExamples.length} missing @example, ${issues.missingApiLinks.length} missing API link, ${issues.invalidApiLinks.length} invalid API link.`

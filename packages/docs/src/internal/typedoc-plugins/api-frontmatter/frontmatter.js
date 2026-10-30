@@ -49,7 +49,8 @@ export function buildApiFrontmatter(model, existingFrontmatter, library) {
 		namespace: isInNamespace(model) ? getNamespacePath(model) : undefined,
 		kind: ReflectionKind[kind],
 		ecosystem: library.ecosystem !== library.name ? library.ecosystem : undefined,
-		lastModified: new Date().toISOString().split('T')[0],
+		// A regeneration is not a content edit. Preserve an explicitly supplied date.
+		lastModified: existingFrontmatter.lastModified,
 		hasConstructor: getHasConstructor(model),
 		isInterface: getIsInterface(model),
 	});

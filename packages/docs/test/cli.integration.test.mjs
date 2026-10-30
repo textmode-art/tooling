@@ -163,6 +163,30 @@ describe('textmode-docs CLI', () => {
 		expect(fs.readdirSync(staleOutput)).toEqual(['stale.md']);
 	}, 20_000);
 
+	it('checks every configured API entry point', () => {
+		const projectRoot = createFixture();
+		fs.writeFileSync(
+			path.join(projectRoot, 'src', 'font.ts'),
+			`/**
+ * Return a font label.
+ *
+ * @example
+ * fontLabel('Ada');
+ */
+export function fontLabel(name: string): string {
+	return name;
+}
+`
+		);
+		fs.writeFileSync(
+			path.join(projectRoot, 'textmode.docs.config.mjs'),
+			`import { defineDocs } from '${path.resolve(new URL('../src/index.js', import.meta.url).pathname)}';\nexport default defineDocs({ entryPoints: ['src/index.ts', 'src/font.ts'], examples: false, checks: { apiLinks: [], docstrings: ['function'], examples: ['function'] } });\n`
+		);
+		const check = runCli(projectRoot, ['api-check']);
+		expect(check.status, `${check.stdout}\n${check.stderr}`).toBe(0);
+		expect(check.stdout).toContain('Scanned 2 documented public API reflections from src/index.ts, src/font.ts.');
+	}, 20_000);
+
 	it('watches with an initial render and a source-triggered rebuild', async () => {
 		const projectRoot = createFixture();
 		const generatedFunction = path.join(projectRoot, 'api', 'fixture.textmode.js', 'functions', 'greet.md');
