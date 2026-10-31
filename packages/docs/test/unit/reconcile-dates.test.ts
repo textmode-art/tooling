@@ -10,6 +10,53 @@ afterEach(async () => {
 });
 
 describe('published API dates', () => {
+	it('rejects overlapping directories and invalid dates', async () => {
+		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'docs-invalid-'));
+		roots.push(root);
+		const target = path.join(root, 'target');
+		await fs.mkdir(target);
+		await expect(reconcileDates({ baseline: root, target, date: '2026-10-31' })).rejects.toThrow(
+			'Baseline and target must be separate directories.'
+		);
+		await expect(reconcileDates({ baseline: target, target, date: '2026-10-31' })).rejects.toThrow(
+			'Baseline and target must be separate directories.'
+		);
+		await expect(reconcileDates({ baseline: root + '-baseline', target, date: '2026-02-30' })).rejects.toThrow(
+			'Date must be in YYYY-MM-DD format.'
+		);
+	});
+
+	it('rejects duplicate dates in frontmatter', async () => {
+		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'docs-duplicate-'));
+		roots.push(root);
+		const baseline = path.join(root, 'before');
+		const target = path.join(root, 'after');
+		await Promise.all([fs.mkdir(baseline), fs.mkdir(target)]);
+		await fs.writeFile(
+			path.join(target, 'page.md'),
+			'---\nlastModified: 2026-01-01\nlastModified: 2026-01-02\n---\n'
+		);
+		await expect(reconcileDates({ baseline, target, date: '2026-10-31' })).rejects.toThrow(
+			'Duplicate lastModified field.'
+		);
+	});
+
+	it('preserves dates after a reconciled page becomes the published baseline', async () => {
+		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'docs-repeat-'));
+		roots.push(root);
+		const baseline = path.join(root, 'before');
+		const target = path.join(root, 'after');
+		await Promise.all([fs.mkdir(baseline), fs.mkdir(target)]);
+		const page = '---\ntitle: Example\n---\n\nExample\n';
+		await fs.writeFile(path.join(target, 'page.md'), page);
+		await reconcileDates({ baseline, target, date: '2026-10-31' });
+		const published = await fs.readFile(path.join(target, 'page.md'), 'utf8');
+		await fs.writeFile(path.join(baseline, 'page.md'), published);
+		await fs.writeFile(path.join(target, 'page.md'), page);
+		await reconcileDates({ baseline, target, date: '2026-11-01' });
+		expect(await fs.readFile(path.join(target, 'page.md'), 'utf8')).toBe(published);
+	});
+
 	it('preserves unchanged dates and updates changed, new, and undated pages', async () => {
 		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'docs-dates-'));
 		roots.push(root);
