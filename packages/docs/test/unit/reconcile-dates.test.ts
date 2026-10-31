@@ -10,6 +10,31 @@ afterEach(async () => {
 });
 
 describe('published API dates', () => {
+	it.each(['\n', '\r\n'])('preserves line endings when reconciling dates (%j)', async (newline) => {
+		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'docs-line-endings-'));
+		roots.push(root);
+		const baseline = path.join(root, 'before');
+		const target = path.join(root, 'after');
+		await Promise.all([fs.mkdir(baseline), fs.mkdir(target)]);
+		const page = (date: string, body: string) =>
+			[
+				'---',
+				'title: Example',
+				...(date ? [`lastModified: ${date}`] : []),
+				'isInterface: true',
+				'---',
+				'',
+				body,
+				'',
+			].join(newline);
+		await fs.writeFile(path.join(baseline, 'same.md'), page('2026-01-01', 'same'));
+		await fs.writeFile(path.join(target, 'same.md'), page('2025-01-01', 'same'));
+		await fs.writeFile(path.join(target, 'new.md'), page('', 'new'));
+		await reconcileDates({ baseline, target, date: '2026-10-31' });
+		expect(await fs.readFile(path.join(target, 'same.md'), 'utf8')).toBe(page('2026-01-01', 'same'));
+		expect(await fs.readFile(path.join(target, 'new.md'), 'utf8')).toBe(page('2026-10-31', 'new'));
+	});
+
 	it('rejects overlapping directories and invalid dates', async () => {
 		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'docs-invalid-'));
 		roots.push(root);

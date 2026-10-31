@@ -56,10 +56,11 @@ export async function reconcileDates({ baseline, target, date = new Date().toISO
 			(_, opening, fields, closing) => {
 				const marker = /^(?:hasConstructor|isInterface):/m.exec(fields);
 				const position = marker ? marker.index : fields.length;
+				const newline = opening.endsWith('\r\n') ? '\r\n' : '\n';
 				return (
 					opening +
 					fields.slice(0, position) +
-					`lastModified: ${lastModified}\n` +
+					`lastModified: ${lastModified}${newline}` +
 					fields.slice(position) +
 					closing
 				);
