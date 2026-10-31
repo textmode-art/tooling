@@ -171,3 +171,13 @@ The `@textmode/docs` package is licensed under the [CC0 1.0 Universal](./LICENSE
 - **[`typedoc-plugin-markdown`](https://typedoc-plugin-markdown.org/)**
     - Markdown output and the frontmatter and VitePress theme plugins used for API pages.
     - License: [MIT License](https://github.com/typedoc2md/typedoc-plugin-markdown/blob/main/LICENSE).
+
+### Preserve published page dates
+
+After generating documentation and applying all publishing transformations, reconcile the final Markdown against the previous published pages:
+
+```sh
+textmode-docs dates reconcile --baseline ./previous-api --target ./new-api
+```
+
+The command preserves `lastModified` when a page is unchanged, ignoring the date field itself. It assigns the current UTC date to changed pages, new pages, and unchanged pages without a previous date. Deleted pages are ignored. `--date YYYY-MM-DD` can supply a date for reproducible builds. Keep the baseline outside the target directory: TypeDoc cleans its output during generation.

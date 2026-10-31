@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import process from 'node:process';
 import { parseArgs } from 'node:util';
 
+import { reconcileDates } from '../internal/reconcile-dates.js';
 import { formatResolvedConfig, resolveDocsConfig } from '../internal/config.js';
 import {
 	addApiLinks,
@@ -25,6 +26,7 @@ function printGeneralHelp() {
 	console.log('  check                         Validate generated docs, public API docs, and examples');
 	console.log('  build [--out <directory>]     Generate documentation');
 	console.log('  watch [--out <directory>]     Generate documentation and watch for changes');
+	console.log('  dates reconcile --baseline <directory> --target <directory> [--date YYYY-MM-DD]');
 	console.log('  links add                     Insert or update public API links in source JSDoc');
 	console.log('  api-check [--include-accessors]');
 	console.log('                                Run the focused public API documentation check');
@@ -123,6 +125,25 @@ function commandDetails(command) {
 }
 
 async function run(argv) {
+	if (argv[0] === 'dates' && argv[1] === 'reconcile') {
+		try {
+			const { values, positionals } = parseArgs({
+				args: argv.slice(2),
+				strict: true,
+				options: { baseline: { type: 'string' }, target: { type: 'string' }, date: { type: 'string' } },
+			});
+			if (positionals.length || !values.baseline || !values.target)
+				throw new Error(
+					'Usage: textmode-docs dates reconcile --baseline <directory> --target <directory> [--date YYYY-MM-DD]'
+				);
+			const count = await reconcileDates(values);
+			console.log(`Reconciled dates for ${count} pages.`);
+		} catch (error) {
+			console.error(error instanceof Error ? error.message : String(error));
+			process.exitCode = 1;
+		}
+		return;
+	}
 	let cli;
 	try {
 		cli = parseCli(argv);

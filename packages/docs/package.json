@@ -1,6 +1,6 @@
 {
 	"name": "@textmode/docs",
-	"version": "0.4.0",
+	"version": "0.4.2",
 	"type": "module",
 	"license": "CC0-1.0",
 	"description": "Shared documentation generation and validation for the textmode.js ecosystem",
