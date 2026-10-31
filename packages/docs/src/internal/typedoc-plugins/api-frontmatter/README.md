@@ -32,7 +32,7 @@ Descriptions come from the first useful TypeDoc comment summary on the reflectio
 setter signature. The summary is reduced to the first paragraph, sanitized for YAML frontmatter, and truncated to a
 short SEO-friendly length. If no summary exists, the plugin generates a kind-specific fallback description.
 
-`lastModified` preserves an explicitly supplied source date. A regeneration does not invent a new modification date. The documentation site uses Git history for last-updated and sitemap dates.
+`lastModified` preserves an explicitly supplied source date. A regeneration does not invent a new modification date. Run `textmode-docs dates reconcile` after all publishing transformations to retain and update published page dates. The documentation site separately uses Git history for last-updated and sitemap dates.
 
 Packages whose names start with `textmode` are assigned to the `textmode.js` ecosystem. Other package names use their
 own name as the ecosystem.
