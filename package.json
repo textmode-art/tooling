@@ -23,10 +23,10 @@
 		"@semantic-release/npm": "^13.2.0",
 		"@semantic-release/release-notes-generator": "^14.1.0",
 		"@types/node": "^26.1.2",
-		"eslint": "^10.13.0",
+		"eslint": "^10.14.0",
 		"prettier": "^3.9.10",
 		"semantic-release": "^25.0.9",
 		"typescript": "^6.0.3",
-		"vitest": "^5.0.5"
+		"vitest": "^5.1.0"
 	}
 }
