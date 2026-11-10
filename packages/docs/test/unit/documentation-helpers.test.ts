@@ -16,7 +16,6 @@ let findJsdocBeforeLine: Helper;
 let upsertSeeLine: Helper;
 let getManifestExamples: Helper;
 let validateExamplesManifest: Helper;
-let checkSketch: Helper;
 
 beforeAll(async () => {
 	const apiDocRoutesModulePath = '../../src/internal/lib/api-doc-routes.mjs';
@@ -29,7 +28,7 @@ beforeAll(async () => {
 	({ getApiLinkTargets, getInvalidApiLinkTargets } = await import(apiDocChecksModulePath));
 	({ isIncludedReflection } = await import(reflectionPolicyModulePath));
 	({ getLineStartOffsets, findJsdocBeforeLine, upsertSeeLine } = await import(jsdocCommentsModulePath));
-	({ getManifestExamples, validateExamplesManifest, checkSketch } = await import(exampleChecksModulePath));
+	({ getManifestExamples, validateExamplesManifest } = await import(exampleChecksModulePath));
 });
 
 function fakeComment(targets: string[] = []) {
@@ -337,34 +336,5 @@ describe('example checks', () => {
 		expect(result).toEqual(
 			expect.arrayContaining(['Manifest subgroup "Sg" in group "G" contains unknown key: label'])
 		);
-	});
-
-	it('validates sketch conventions from a fixture file', () => {
-		const root = mkdtempSync(join(tmpdir(), 'textmode-sketch-'));
-		const sketch = resolve(root, 'sketch.js');
-
-		try {
-			writeFileSync(
-				sketch,
-				`/**
- * @title Fixture
- */
-const t = textmode.create({ width: window.innerWidth, height: window.innerHeight, fontSize: 16 });
-
-function windowResized() {
-\tt.resizeCanvas(window.innerWidth, window.innerHeight);
-}
-
-t.layers.add('label');
-const x = -Math.floor(t.grid.cols / 2);
-const y = -Math.floor(t.grid.rows / 2);
-t.drawText('Fixture', x, y);
-`
-			);
-
-			expect(checkSketch(sketch)).toEqual({ skipped: false, issues: [] });
-		} finally {
-			rmSync(root, { recursive: true, force: true });
-		}
 	});
 });

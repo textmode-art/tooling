@@ -159,7 +159,7 @@ describe('textmode-docs CLI', () => {
 		fs.writeFileSync(path.join(staleOutput, 'stale.md'), '# stale\n');
 		const check = runCli(projectRoot, ['check']);
 		expect(check.status, `${check.stdout}\n${check.stderr}`).toBe(0);
-		expect(check.stdout).toContain('Results: 1 passed, 0 failed, 0 skipped.');
+		expect(check.stdout).toContain('Results: 1 passed, 0 failed.');
 		expect(fs.readdirSync(staleOutput)).toEqual(['stale.md']);
 	}, 20_000);
 

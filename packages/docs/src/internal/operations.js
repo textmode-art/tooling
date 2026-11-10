@@ -3,11 +3,11 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { ReflectionKind } from 'typedoc';
+import { analyzeExampleSource } from '../example-quality.mjs';
 
 import { collectApiDocIssues, countApiDocIssues, createApiLinkTargets } from './lib/api-doc-checks.mjs';
 import { readMarkdownRoutes } from './lib/api-doc-routes.mjs';
 import {
-	checkSketch,
 	getManifestExamples,
 	readExamplesIndex,
 	readExamplesManifest,
@@ -146,18 +146,22 @@ export function examplesCheck(config) {
 		return false;
 	}
 
-	const files = getManifestExamples(manifest).map((example) => example.sourceFile);
-	console.log(`Found ${files.length} manifest examples from examples/manifest.json.`);
+	const examples = getManifestExamples(manifest);
+	console.log(`Found ${examples.length} manifest examples from examples/manifest.json.`);
 
 	let passedCount = 0;
 	let failedCount = 0;
-	let skippedCount = 0;
 	const failures = [];
-	for (const file of files) {
-		const { skipped, issues } = checkSketch(path.join(config.projectRoot, file));
-		if (skipped) {
-			skippedCount += 1;
-		} else if (issues.length === 0) {
+	const reviews = [];
+	for (const { sourceFile: file, title } of examples) {
+		const sketchPath = path.join(config.projectRoot, file);
+		const { issues, review } = analyzeExampleSource(fs.readFileSync(sketchPath, 'utf8'), {
+			title,
+			fileName: sketchPath,
+		});
+		const actionable = review.filter((item) => !item.startsWith('Inspect label layer identity'));
+		if (actionable.length) reviews.push({ file, items: actionable });
+		if (issues.length === 0) {
 			passedCount += 1;
 		} else {
 			failedCount += 1;
@@ -165,9 +169,12 @@ export function examplesCheck(config) {
 		}
 	}
 
-	console.log(`\nResults: ${passedCount} passed, ${failedCount} failed, ${skippedCount} skipped.\n`);
+	console.log(`\nResults: ${passedCount} passed, ${failedCount} failed.\n`);
+	for (const { file, items } of reviews) {
+		for (const item of items) console.log(`Review ${file}: ${item}`);
+	}
 	if (failures.length === 0) {
-		console.log('All checked sketches meet the requirements successfully.');
+		console.log('All checked sketches passed automated checks; visual and educational review remains necessary.');
 		return true;
 	}
 

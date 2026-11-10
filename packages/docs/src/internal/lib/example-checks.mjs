@@ -1,3 +1,4 @@
+import { checkSketchTitle } from './sketch-title.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -46,14 +47,6 @@ export function readExamplesManifest(manifestPath = EXAMPLES_MANIFEST) {
 
 export function readExamplesIndex(indexPath = EXAMPLES_INDEX) {
 	return fs.readFileSync(indexPath, 'utf8');
-}
-
-export function getSketchTitle(filePath) {
-	const content = fs.readFileSync(filePath, 'utf8');
-	const docstringMatch = content.match(/^\s*\/\*\*([\s\S]*?)\*\//);
-	const titleMatch = docstringMatch?.[1].match(/@title\s+([^\r\n]+)/);
-
-	return titleMatch?.[1].trim() ?? null;
 }
 
 export function getManifestExamples(manifest) {
@@ -298,13 +291,13 @@ export function validateExamplesManifest(manifest, options = {}) {
 			continue;
 		}
 
-		const sketchTitle = getSketchTitle(sketchPath);
+		const titleCheck = checkSketchTitle(fs.readFileSync(sketchPath, 'utf8'), example.title);
 
-		if (!sketchTitle) {
+		if (titleCheck.kind === 'missing') {
 			issues.push(`Manifest example "${example.sourceFile}" sketch is missing an @title tag.`);
-		} else if (sketchTitle !== example.title) {
+		} else if (titleCheck.kind === 'mismatch') {
 			issues.push(
-				`Manifest example "${example.sourceFile}" title "${example.title}" must match sketch @title "${sketchTitle}".`
+				`Manifest example "${example.sourceFile}" title "${example.title}" must match sketch @title "${titleCheck.actual}".`
 			);
 		}
 	}
@@ -319,87 +312,4 @@ export function validateExamplesManifest(manifest, options = {}) {
 	}
 
 	return issues;
-}
-
-export function checkSketch(filePath) {
-	const content = fs.readFileSync(filePath, 'utf8');
-	const issues = [];
-
-	if (content.includes('import ') || content.includes('export ')) {
-		return { skipped: true, issues };
-	}
-
-	const docstringMatch = content.match(/^\s*\/\*\*([\s\S]*?)\*\//);
-	if (!docstringMatch) {
-		issues.push('Missing JSDoc-style block comment header at the top of the file.');
-	} else {
-		const docstring = docstringMatch[1];
-		if (!docstring.includes('@title')) {
-			issues.push('Docstring header is missing `@title` tag.');
-		}
-	}
-
-	const createMatch = content.match(/textmode\.create\s*\(\s*\{([\s\S]*?)\}\s*\)/);
-	if (!createMatch) {
-		issues.push('Could not find `textmode.create({ ... })` call.');
-	} else {
-		const options = createMatch[1];
-
-		if (!options.match(/width:\s*window\.innerWidth/)) {
-			issues.push('`width` must be set to `window.innerWidth` in create options.');
-		}
-
-		if (!options.match(/height:\s*window\.innerHeight/)) {
-			issues.push('`height` must be set to `window.innerHeight` in create options.');
-		}
-
-		const fontSizeMatch = options.match(/fontSize:\s*(\d+)/);
-		if (fontSizeMatch) {
-			const size = parseInt(fontSizeMatch[1], 10);
-			if (size !== 8 && size !== 16 && size !== 32) {
-				issues.push(`\`fontSize\` is set to \`${size}\`, but must be exactly \`8\`, \`16\`, or \`32\`.`);
-			}
-		}
-	}
-
-	if (!content.includes('windowResized')) {
-		issues.push('Missing `windowResized` callback registration.');
-	}
-	if (!content.match(/resizeCanvas\(\s*window\.innerWidth\s*,\s*window\.innerHeight\s*\)/)) {
-		issues.push(
-			'`resizeCanvas` must be called with `window.innerWidth` and `window.innerHeight` inside the sketch.'
-		);
-	}
-
-	if (/\bvar\b/.test(content)) {
-		issues.push('Do not use `var`; prefer `const` or `let`.');
-	}
-
-	const lines = content.split('\n');
-	if (lines.length > 100) {
-		issues.push(`Sketch file has ${lines.length} lines, but must not exceed 100 lines.`);
-	}
-
-	if (!content.includes('layers.add(')) {
-		issues.push('Missing dedicated label layer registration (`t.layers.add()`).');
-	}
-
-	const leftMatch = content.includes('grid.cols / 2') || content.includes('grid.cols/2');
-	const topMatch = content.includes('grid.rows / 2') || content.includes('grid.rows/2');
-	if (!leftMatch || !topMatch) {
-		issues.push(
-			'Missing top-left labeling alignment coordinates calculation using grid center offset (`-Math.floor(t.grid.cols / 2)` and `-Math.floor(t.grid.rows / 2)`).'
-		);
-	}
-
-	const textDrawingRegex = /(?:drawText|drawCenteredText|t\.char)\s*\(\s*(['"`])(.*?)\1/g;
-	let match;
-	while ((match = textDrawingRegex.exec(content)) !== null) {
-		const text = match[2];
-		if (text.length > 40) {
-			issues.push(`Row of text exceeds 40 characters limit: "${text}" (${text.length} chars).`);
-		}
-	}
-
-	return { skipped: false, issues };
 }
