@@ -1,5 +1,8 @@
 const CONFIG_MARKER = Symbol.for('@textmode/docs/config');
 
+export { checkExampleQuality, countSketchLines, displayedRowLength, findLabelDeclaration } from './example-quality.mjs';
+export { validateExamplesManifest } from './internal/lib/example-checks.mjs';
+
 /**
  * Define project-specific documentation policy.
  *

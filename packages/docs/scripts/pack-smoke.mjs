@@ -56,7 +56,7 @@ try {
 		[
 			'--input-type=module',
 			'--eval',
-			'import * as docs from "@textmode/docs"; if (Object.keys(docs).join() !== "defineDocs" || !docs.defineDocs({})) process.exitCode = 1;',
+			'import * as docs from "@textmode/docs"; if (!["defineDocs", "checkExampleQuality", "countSketchLines", "displayedRowLength", "validateExamplesManifest"].every((name) => typeof docs[name] === "function") || !docs.defineDocs({})) process.exitCode = 1;',
 		],
 		{
 			cwd: consumerRoot,

@@ -35,3 +35,16 @@ export interface TextmodeDocsConfig {
 }
 
 export declare function defineDocs<const T extends TextmodeDocsConfig>(config: T): T;
+
+export interface ExampleQualityResult {
+	lineCount: number;
+	issues: string[];
+	review: string[];
+	recognizedDefaults: string[];
+}
+
+export declare function countSketchLines(content: string): number;
+export declare function displayedRowLength(value: string, markup?: boolean): number;
+export declare function findLabelDeclaration(content: string): { end: number; layer: string; instance: string } | null;
+export declare function checkExampleQuality(filePath: string, options?: { title?: string }): ExampleQualityResult;
+export declare function validateExamplesManifest(manifest: unknown, options?: Record<string, unknown>): string[];

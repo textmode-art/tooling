@@ -181,3 +181,9 @@ textmode-docs dates reconcile --baseline ./previous-api --target ./new-api
 ```
 
 The command preserves `lastModified` when a page is unchanged, ignoring the date field itself. It assigns the current UTC date to changed pages, new pages, and unchanged pages without a previous date. Deleted pages are ignored. `--date YYYY-MM-DD` can supply a date for reproducible builds. Keep the baseline outside the target directory: TypeDoc cleans its output during generation.
+
+### Targeted example quality checks
+
+`checkExampleQuality(filePath, { title })` is a public API for targeted review of a sketch. It returns `lineCount`, definite `issues`, and `review` items. It does not replace the existing collection-wide documentation check. It checks JavaScript parsing, the manifest title, physical line count, and statically recognizable label text. Equivalent or dynamic label code can require manual review. `countSketchLines`, `displayedRowLength`, and `validateExamplesManifest` are also exported for tooling consumers. The quality check uses the package's TypeScript peer dependency.
+
+A clean result does not establish rendering, label appearance, interaction, or educational quality. Inspect those properties in the actual target host.
