@@ -37,9 +37,9 @@
 		"typescript": ">=6 <7"
 	},
 	"devDependencies": {
-		"@types/node": "^26.1.2",
+		"@types/node": "^26.6.6",
 		"typescript": "^6.0.3",
-		"vitest": "^5.0.5"
+		"vitest": "^5.1.0"
 	},
 	"scripts": {
 		"check": "pnpm run check:format && pnpm run lint && pnpm run test && pnpm run check:package",

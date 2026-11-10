@@ -35,3 +35,30 @@ export interface TextmodeDocsConfig {
 }
 
 export declare function defineDocs<const T extends TextmodeDocsConfig>(config: T): T;
+
+export interface ExampleQualityResult {
+	lineCount: number;
+	issues: string[];
+	review: string[];
+	recognizedDefaults: string[];
+}
+
+export interface ExampleSourceAnalysis extends ExampleQualityResult {
+	labelDeclaration: { end: number; layer: string; instance: string } | null;
+}
+
+export declare function displayedRowLength(value: string, markup?: boolean): number;
+export declare const exampleLabelSchema: Readonly<{
+	rowLimit: number;
+	dividerLength: number;
+	panelColor: string;
+	palette: Readonly<Record<string, string>>;
+}>;
+export declare function analyzeExampleSource(
+	content: string,
+	options?: { title?: string; fileName?: string }
+): ExampleSourceAnalysis;
+export declare function validateExamplesManifest(
+	manifest: unknown,
+	options: { projectRoot: string; examplesDir?: string; examplesManifest?: string; sourceDir?: string }
+): string[];

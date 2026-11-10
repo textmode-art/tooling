@@ -1,5 +1,9 @@
 const CONFIG_MARKER = Symbol.for('@textmode/docs/config');
 
+export { analyzeExampleSource, displayedRowLength } from './example-quality.mjs';
+export { LABEL_SCHEMA as exampleLabelSchema } from './internal/lib/label-schema.mjs';
+export { validateExamplesManifest } from './internal/lib/example-checks.mjs';
+
 /**
  * Define project-specific documentation policy.
  *

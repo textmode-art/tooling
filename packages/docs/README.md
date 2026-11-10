@@ -181,3 +181,11 @@ textmode-docs dates reconcile --baseline ./previous-api --target ./new-api
 ```
 
 The command preserves `lastModified` when a page is unchanged, ignoring the date field itself. It assigns the current UTC date to changed pages, new pages, and unchanged pages without a previous date. Deleted pages are ignored. `--date YYYY-MM-DD` can supply a date for reproducible builds. Keep the baseline outside the target directory: TypeDoc cleans its output during generation.
+
+### Example quality checks
+
+`analyzeExampleSource(content, { title, fileName })` returns the line count, definite issues, review items, recognized defaults, and a conventional label declaration for runtime observation. The documentation check and workbench use the same analyzer. A clean result does not establish rendering, label appearance, interaction, or educational quality; inspect those in the target host.
+
+`displayedRowLength(value, markup = true)` counts Unicode code points after removing recognized `fg`, `bg`, `inv`, `rot`, `fx`, and `fy` formatting tags. Pass `false` to count markup literally. It is a text-length helper; it does not account for glyph width, line breaks, or tab expansion.
+
+`exampleLabelSchema` exposes the shared row limit, divider length, panel color, and palette used by the example tooling.

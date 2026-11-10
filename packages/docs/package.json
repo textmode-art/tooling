@@ -1,6 +1,6 @@
 {
 	"name": "@textmode/docs",
-	"version": "0.4.2",
+	"version": "0.4.3",
 	"type": "module",
 	"license": "CC0-1.0",
 	"description": "Shared documentation generation and validation for the textmode.js ecosystem",
@@ -37,7 +37,7 @@
 	"dependencies": {
 		"typedoc": "^0.28.20",
 		"typedoc-plugin-frontmatter": "^1.3.3",
-		"typedoc-plugin-markdown": "^4.12.0",
+		"typedoc-plugin-markdown": "^4.14.1",
 		"typedoc-vitepress-theme": "^1.1.4"
 	},
 	"peerDependencies": {
