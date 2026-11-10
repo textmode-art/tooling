@@ -1,6 +1,6 @@
 {
 	"name": "@textmode/lint",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"type": "module",
 	"license": "CC0-1.0",
 	"description": "Shared linting and formatting for the textmode.js ecosystem (ESLint, Prettier, markdownlint-cli2).",
