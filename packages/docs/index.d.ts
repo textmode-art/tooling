@@ -43,8 +43,22 @@ export interface ExampleQualityResult {
 	recognizedDefaults: string[];
 }
 
-export declare function countSketchLines(content: string): number;
+export interface ExampleSourceAnalysis extends ExampleQualityResult {
+	labelDeclaration: { end: number; layer: string; instance: string } | null;
+}
+
 export declare function displayedRowLength(value: string, markup?: boolean): number;
-export declare function findLabelDeclaration(content: string): { end: number; layer: string; instance: string } | null;
-export declare function checkExampleQuality(filePath: string, options?: { title?: string }): ExampleQualityResult;
-export declare function validateExamplesManifest(manifest: unknown, options?: Record<string, unknown>): string[];
+export declare const exampleLabelSchema: Readonly<{
+	rowLimit: number;
+	dividerLength: number;
+	panelColor: string;
+	palette: Readonly<Record<string, string>>;
+}>;
+export declare function analyzeExampleSource(
+	content: string,
+	options?: { title?: string; fileName?: string }
+): ExampleSourceAnalysis;
+export declare function validateExamplesManifest(
+	manifest: unknown,
+	options: { projectRoot: string; examplesDir?: string; examplesManifest?: string; sourceDir?: string }
+): string[];

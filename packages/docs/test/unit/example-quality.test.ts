@@ -1,18 +1,8 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { checkExampleQuality, countSketchLines, displayedRowLength } from '../../src/index.js';
+import { analyzeExampleSource, displayedRowLength } from '../../src/index.js';
 
 function check(source: string, title = 'Fixture') {
-	const dir = mkdtempSync(join(tmpdir(), 'example-quality-'));
-	try {
-		const file = join(dir, 'sketch.js');
-		writeFileSync(file, source);
-		return checkExampleQuality(file, { title });
-	} finally {
-		rmSync(dir, { recursive: true, force: true });
-	}
+	return analyzeExampleSource(source, { title });
 }
 
 const sketch = (text: string) =>
@@ -20,9 +10,9 @@ const sketch = (text: string) =>
 
 describe('strict example quality', () => {
 	it('counts physical lines without counting a final newline', () => {
-		expect(countSketchLines('')).toBe(0);
-		expect(countSketchLines('a\n')).toBe(1);
-		expect(countSketchLines('a\r\n\r\n')).toBe(2);
+		expect(analyzeExampleSource('').lineCount).toBe(0);
+		expect(analyzeExampleSource('a\n').lineCount).toBe(1);
+		expect(analyzeExampleSource('a\r\n\r\n').lineCount).toBe(2);
 		expect(check('/** @title Fixture */\n' + '// x\n'.repeat(99)).issues).toEqual([]);
 		expect(check('/** @title Fixture */\n' + '// x\n'.repeat(100)).issues.join()).toMatch(/101 lines/);
 	});
@@ -30,6 +20,47 @@ describe('strict example quality', () => {
 		expect(check('import x from "x";\n' + sketch("'OK'")).issues.join()).toMatch(/Missing @title/);
 		expect(check(sketch("'OK'") + '\nexport const = ;').issues.join()).toMatch(/Syntax:/);
 		expect(check(sketch("'OK'"), 'Other').issues.join()).toMatch(/does not match/);
+	});
+	it('checks declared canvas options and var without treating comments as code', () => {
+		const source = `/** @title Fixture */\nconst t = textmode.create({ width: 10, height: window.innerHeight, fontSize: 12 });\nvar x = 1;`;
+		const result = check(source);
+		expect(result.issues.join()).toMatch(/width/);
+		expect(result.issues.join()).toMatch(/fontSize/);
+		expect(result.issues.join()).toMatch(/var/);
+		expect(result.review.join()).toMatch(/resize/);
+		expect(check('/** @title Fixture */\n// var x = 1').issues.join()).not.toMatch(/var/);
+	});
+	it('recognizes resize callbacks for the instance and declared global forms', () => {
+		const prefix =
+			'/** @title Fixture */\nconst t = textmode.create({ width: window.innerWidth, height: window.innerHeight });\n';
+		const resizeReview = /Check the resize handler/;
+		expect(
+			check(
+				prefix + 't.windowResized(() => t.resizeCanvas(window.innerWidth, window.innerHeight));'
+			).review.join()
+		).not.toMatch(resizeReview);
+		expect(
+			check(
+				prefix + 'function windowResized() { resizeCanvas(window.innerWidth, window.innerHeight); }'
+			).review.join()
+		).not.toMatch(resizeReview);
+		expect(
+			check(
+				prefix + 'other.windowResized(() => other.resizeCanvas(window.innerWidth, window.innerHeight));'
+			).review.join()
+		).toMatch(resizeReview);
+	});
+	it('flags uncertain sizing for review and rejects definite literal violations', () => {
+		const result = check(
+			'/** @title Fixture */\nconst t = textmode.create({ ...options, width: window.innerWidth, height: window.innerHeight });'
+		);
+		expect(result.issues.join()).not.toMatch(/width|height/);
+		expect(result.review.join()).toMatch(/width/);
+		expect(
+			check(
+				'/** @title Fixture */\nconst t = textmode.create({ width: size, height: window.innerHeight });'
+			).review.join()
+		).toMatch(/width/);
 	});
 	it('checks conventional label rows and reports dynamic or ambiguous cases', () => {
 		expect(check(sketch(`'${'a'.repeat(40)}'`)).issues).toEqual([]);

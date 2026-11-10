@@ -1,8 +1,8 @@
-import fs from 'node:fs';
 import ts from 'typescript';
+import { checkSketchTitle } from './internal/lib/sketch-title.mjs';
+import { LABEL_SCHEMA } from './internal/lib/label-schema.mjs';
 
-/** Count physical lines without counting a terminating newline as another line. */
-export function countSketchLines(content) {
+function countSketchLines(content) {
 	if (!content) return 0;
 	const lines = content.split(/\r\n|\r|\n/);
 	if (/\r\n$|[\r\n]$/.test(content)) lines.pop();
@@ -16,8 +16,7 @@ export function displayedRowLength(value, markup = true) {
 }
 
 /** Locate a conventional top-level label declaration for optional observation. */
-export function findLabelDeclaration(content) {
-	const source = ts.createSourceFile('sketch.js', content, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+function labelDeclaration(source) {
 	for (const statement of source.statements) {
 		if (!ts.isVariableStatement(statement) || !(statement.declarationList.flags & ts.NodeFlags.Const)) continue;
 		for (const declaration of statement.declarationList.declarations) {
@@ -44,9 +43,8 @@ export function findLabelDeclaration(content) {
 }
 
 /** Check what can be established from source; leave visual and dynamic claims for review. */
-export function checkExampleQuality(filePath, { title } = {}) {
-	const content = fs.readFileSync(filePath, 'utf8');
-	const source = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+export function analyzeExampleSource(content, { title, fileName = 'sketch.js' } = {}) {
+	const source = ts.createSourceFile(fileName, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
 	const issues = [];
 	const review = [];
 	const lineCount = countSketchLines(content);
@@ -54,15 +52,56 @@ export function checkExampleQuality(filePath, { title } = {}) {
 	for (const diagnostic of source.parseDiagnostics) {
 		issues.push(`Syntax: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`);
 	}
-	const header = content.match(/^\s*\/\*\*([\s\S]*?)\*\//);
-	const headerTitle = header?.[1].match(/@title\s+([^\r\n*]+)/)?.[1].trim();
-	if (!headerTitle) issues.push('Missing @title in the leading JSDoc header.');
-	else if (title && headerTitle !== title)
-		issues.push(`Header title "${headerTitle}" does not match manifest title "${title}".`);
+	const titleCheck = checkSketchTitle(content, title);
+	if (titleCheck.kind === 'missing') issues.push('Missing @title in the leading JSDoc header.');
+	else if (titleCheck.kind === 'mismatch')
+		issues.push(`Header title "${titleCheck.actual}" does not match manifest title "${title}".`);
 
 	const layers = new Set();
 	const callbacks = [];
+	const instances = new Set();
+	function findInstances(node) {
+		if (
+			ts.isVariableDeclaration(node) &&
+			ts.isIdentifier(node.name) &&
+			node.initializer &&
+			ts.isCallExpression(node.initializer) &&
+			node.initializer.expression.getText(source) === 'textmode.create'
+		)
+			instances.add(node.name.text);
+		ts.forEachChild(node, findInstances);
+	}
+	findInstances(source);
+	let createOptions;
+	let hasResizeHandler = false;
+	let hasViewportResize = false;
 	function visit(node) {
+		if (ts.isFunctionDeclaration(node) && node.name?.text === 'windowResized') hasResizeHandler = true;
+		if (ts.isVariableDeclarationList(node) && !(node.flags & (ts.NodeFlags.Const | ts.NodeFlags.Let))) {
+			issues.push('Do not use `var`; prefer `const` or `let`.');
+		}
+		if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+			const method = node.expression.name.text;
+			if (method === 'create' && node.expression.expression.getText(source) === 'textmode')
+				createOptions = node.arguments[0];
+			if (method === 'windowResized' && instances.has(node.expression.expression.getText(source)))
+				hasResizeHandler = true;
+			if (
+				method === 'resizeCanvas' &&
+				instances.has(node.expression.expression.getText(source)) &&
+				node.arguments[0]?.getText(source) === 'window.innerWidth' &&
+				node.arguments[1]?.getText(source) === 'window.innerHeight'
+			)
+				hasViewportResize = true;
+		}
+		if (
+			ts.isCallExpression(node) &&
+			ts.isIdentifier(node.expression) &&
+			node.expression.text === 'resizeCanvas' &&
+			node.arguments[0]?.getText(source) === 'window.innerWidth' &&
+			node.arguments[1]?.getText(source) === 'window.innerHeight'
+		)
+			hasViewportResize = true;
 		if (
 			ts.isVariableDeclaration(node) &&
 			ts.isIdentifier(node.name) &&
@@ -88,6 +127,32 @@ export function checkExampleQuality(filePath, { title } = {}) {
 		ts.forEachChild(node, visit);
 	}
 	visit(source);
+	if (!createOptions || !ts.isObjectLiteralExpression(createOptions)) {
+		review.push('Could not establish viewport sizing in textmode.create options.');
+	} else {
+		const options = new Map(
+			createOptions.properties
+				.filter(ts.isPropertyAssignment)
+				.map((property) => [property.name.getText(source), property.initializer])
+		);
+		for (const [name, expected] of [
+			['width', 'window.innerWidth'],
+			['height', 'window.innerHeight'],
+		]) {
+			const option = options.get(name);
+			if (
+				createOptions.properties.some(ts.isSpreadAssignment) ||
+				(option && !ts.isNumericLiteral(option) && option.getText(source) !== expected)
+			)
+				review.push(`Check \`${name}\` in create options; its value cannot be established statically.`);
+			else if (!option || option.getText(source) !== expected)
+				issues.push(`\`${name}\` must be set to \`${expected}\` in create options.`);
+		}
+		const fontSize = options.get('fontSize');
+		if (fontSize && ts.isNumericLiteral(fontSize) && ![8, 16, 32].includes(Number(fontSize.text)))
+			issues.push('Literal `fontSize` must be 8, 16, or 32.');
+	}
+	if (!hasResizeHandler || !hasViewportResize) review.push('Check the resize handler and viewport resize behavior.');
 	// A layer name alone does not prove intent, but it limits definite row checks
 	// to the conventional label callback instead of unrelated artwork text.
 	const layerCallbacks = callbacks.filter(
@@ -98,14 +163,7 @@ export function checkExampleQuality(filePath, { title } = {}) {
 	let foundPrint = false;
 	let dynamic = false;
 	const recognizedDefaults = new Set();
-	const palette = {
-		'120,240,180': 'title color',
-		'70,100,140': 'divider color',
-		'140,210,255': 'concept color',
-		'140,160,190': 'explanation color',
-		'140,255,200': 'live value color',
-		'255,200,80': 'interaction color',
-	};
+	const palette = LABEL_SCHEMA.palette;
 	for (const callback of layerCallbacks) {
 		function inspect(node) {
 			if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
@@ -115,7 +173,7 @@ export function checkExampleQuality(filePath, { title } = {}) {
 					.map((arg) => (ts.isNumericLiteral(arg) ? arg.text : '?'))
 					.join(',');
 				if (method === 'charColor' && palette[rgb]) recognizedDefaults.add(palette[rgb]);
-				if (method === 'cellColor' && rgb === '6,10,22') recognizedDefaults.add('panel color');
+				if (method === 'cellColor' && rgb === LABEL_SCHEMA.panelColor) recognizedDefaults.add('panel color');
 			}
 			if (
 				ts.isCallExpression(node) &&
@@ -125,7 +183,8 @@ export function checkExampleQuality(filePath, { title } = {}) {
 				foundPrint = true;
 				const value = node.arguments[0];
 				if (value && (ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value))) {
-					if (value.text === '-'.repeat(36)) recognizedDefaults.add('36-character divider');
+					if (value.text === '-'.repeat(LABEL_SCHEMA.dividerLength))
+						recognizedDefaults.add(`${LABEL_SCHEMA.dividerLength}-character divider`);
 					const options = node.arguments[3];
 					const markupDisabled =
 						options &&
@@ -140,8 +199,10 @@ export function checkExampleQuality(filePath, { title } = {}) {
 						review.push('Label text or print options need review to establish displayed row lengths.');
 					} else {
 						const length = displayedRowLength(value.text, !markupDisabled);
-						if (length > 40)
-							issues.push(`Possible label row has ${length} displayed characters; maximum is 40.`);
+						if (length > LABEL_SCHEMA.rowLimit)
+							issues.push(
+								`Possible label row has ${length} displayed characters; maximum is ${LABEL_SCHEMA.rowLimit}.`
+							);
 					}
 				} else dynamic = true;
 			}
@@ -151,7 +212,16 @@ export function checkExampleQuality(filePath, { title } = {}) {
 			if (ts.isArrowFunction(arg) || ts.isFunctionExpression(arg)) inspect(arg.body);
 	}
 	if (!foundPrint) review.push('Label text could not be identified statically; inspect row lengths and content.');
-	if (dynamic) review.push('Dynamic label text needs runtime observation and a bound of 40 displayed characters.');
+	if (dynamic)
+		review.push(
+			`Dynamic label text needs runtime observation and a bound of ${LABEL_SCHEMA.rowLimit} displayed characters.`
+		);
 	review.push('Inspect label layer identity, opaque panel, layout, palette, readability, and educational quality.');
-	return { lineCount, issues, review, recognizedDefaults: [...recognizedDefaults] };
+	return {
+		lineCount,
+		issues,
+		review,
+		recognizedDefaults: [...recognizedDefaults],
+		labelDeclaration: labelDeclaration(source),
+	};
 }

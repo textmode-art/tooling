@@ -56,7 +56,7 @@ try {
 		[
 			'--input-type=module',
 			'--eval',
-			'import * as docs from "@textmode/docs"; if (!["defineDocs", "checkExampleQuality", "countSketchLines", "displayedRowLength", "validateExamplesManifest"].every((name) => typeof docs[name] === "function") || !docs.defineDocs({})) process.exitCode = 1;',
+			'import * as docs from "@textmode/docs"; if (!["defineDocs", "analyzeExampleSource", "displayedRowLength", "validateExamplesManifest"].every((name) => typeof docs[name] === "function") || !docs.defineDocs({}) || docs.analyzeExampleSource("// sketch").lineCount !== 1) process.exitCode = 1;',
 		],
 		{
 			cwd: consumerRoot,
