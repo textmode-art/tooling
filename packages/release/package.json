@@ -48,17 +48,17 @@
 		"@semantic-release/commit-analyzer": "^13.0.1",
 		"@semantic-release/exec": "^7.1.0",
 		"@semantic-release/git": "^11.0.1",
-		"@semantic-release/github": "^12.0.10",
+		"@semantic-release/github": "^12.0.11",
 		"@semantic-release/npm": "^13.2.0",
 		"@semantic-release/release-notes-generator": "^14.1.0",
 		"@textmode/lint": "^0.1.0",
-		"lint-staged": "^17.6.0",
+		"lint-staged": "^17.6.2",
 		"semantic-release": "^25.0.5"
 	},
 	"devDependencies": {
 		"@types/node": "^26.6.11",
 		"typescript": "^6.0.3",
-		"vitest": "^5.1.0"
+		"vitest": "^5.1.2"
 	},
 	"scripts": {
 		"check": "pnpm run check:format && pnpm run lint && pnpm run check:types && pnpm run test && pnpm run check:package && pnpm run check:pack",
