@@ -58,7 +58,7 @@ project root and TypeScript config.
   removes `@category` and `@categoryDescription` blocks from emitted JSDoc.
   Source comments are unchanged, so TypeDoc continues to use that metadata when
   generating API documentation; other declaration documentation is preserved.
-- `verify` resolves every package export from an isolated consumer with
+- `verify` checks non-JSON package exports from a temporary consumer with
   `skipLibCheck: false`, including dependencies that reference the package or
   one of its exported subpaths.
 - `show-config` reports the complete authoring and declaration programs.

@@ -12,6 +12,8 @@ function buildDeclarations(project): boolean;
 
 Emit production `.d.ts` declarations to `dist/types` and strip TypeDoc category tags.
 
+Replaces the contents of the declaration output directory before running the compiler.
+
 ## Parameters
 
 | Parameter | Type | Description |

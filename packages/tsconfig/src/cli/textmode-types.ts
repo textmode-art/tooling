@@ -4,14 +4,9 @@ import fs from 'node:fs';
 import process from 'node:process';
 import { parseArgs } from 'node:util';
 
-import {
-	ProjectError,
-	buildDeclarations,
-	checkProject,
-	describeProject,
-	resolveProject,
-	verifyDeclarations,
-} from '../internal/project.js';
+import { checkProject, describeProject } from '../internal/check-project.js';
+import { buildDeclarations, verifyDeclarations } from '../internal/declarations.js';
+import { ProjectError, resolveProject } from '../internal/project.js';
 
 const PACKAGE_JSON = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
 	version: string;

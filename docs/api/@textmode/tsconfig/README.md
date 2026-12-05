@@ -46,4 +46,4 @@ Shared TypeScript project orchestration and declaration sanitization utilities f
 | [resolveProject](functions/resolveProject.md) | Resolve and validate the package manifest, `tsconfig.json`, and source layout for a project. |
 | [sanitizeDeclarationDocTags](functions/sanitizeDeclarationDocTags.md) | Recursively sanitize emitted `.d.ts`, `.d.mts`, and `.d.cts` files under a directory. |
 | [stripDeclarationDocTags](functions/stripDeclarationDocTags.md) | Strip TypeDoc category tags (`@category` and `@categoryDescription`) from JSDoc blocks in declaration source text. |
-| [verifyDeclarations](functions/verifyDeclarations.md) | Verify that every published package export resolves cleanly from an isolated consumer project. |
+| [verifyDeclarations](functions/verifyDeclarations.md) | Check package declarations from a temporary consumer using bundler and NodeNext resolution. |

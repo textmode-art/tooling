@@ -10,7 +10,9 @@
 function verifyDeclarations(project): boolean;
 ```
 
-Verify that every published package export resolves cleanly from an isolated consumer project.
+Check package declarations from a temporary consumer using bundler and NodeNext resolution.
+
+JSON config exports are outside the declaration check.
 
 ## Parameters
 

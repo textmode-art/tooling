@@ -14,18 +14,18 @@ export {
 } from './internal/declaration-doc-tags.js';
 
 export {
-	ProjectError,
-	buildDeclarations,
 	checkProject,
 	describeProject,
-	discoverAuthoredFiles,
 	findUnclaimedFiles,
-	readEffectiveConfig,
-	resolveProject,
-	verifyDeclarations,
-	type EffectiveTypeScriptConfig,
-	type PackageManifest,
 	type ProjectDescription,
+} from './internal/check-project.js';
+export { buildDeclarations, verifyDeclarations } from './internal/declarations.js';
+export {
+	ProjectError,
+	discoverAuthoredFiles,
+	resolveProject,
+	type PackageManifest,
 	type ResolveProjectOptions,
 	type ResolvedTypeScriptProject,
 } from './internal/project.js';
+export { readEffectiveConfig, type EffectiveTypeScriptConfig } from './internal/typescript-compiler.js';
