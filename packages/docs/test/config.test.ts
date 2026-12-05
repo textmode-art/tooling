@@ -13,6 +13,7 @@ import {
 	DEFAULT_TYPEDOC_OPTIONS,
 	formatResolvedConfig,
 	resolveDocsConfig,
+	validateDocsConfig,
 } from '../src/internal/config.js';
 
 const temporaryDirectories: string[] = [];
@@ -149,5 +150,13 @@ describe('documentation configuration', () => {
 		await expect(resolveDocsConfig({ cwd: projectRoot })).rejects.toThrow(
 			'checks.examples contains unsupported value "constructor"'
 		);
+	});
+
+	it('reports unknown keys first, then validates fields in policy order', () => {
+		const invalid = { editLink: 'yes', entryPoints: [] };
+		expect(() => validateDocsConfig({ ...invalid, unknown: true })).toThrow(
+			'Documentation config contains unknown key: unknown'
+		);
+		expect(() => validateDocsConfig(invalid)).toThrow('entryPoints must be a non-empty array.');
 	});
 });

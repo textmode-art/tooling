@@ -99,20 +99,6 @@ export interface ResolvedDocsConfig {
 	origins: Record<string, unknown>;
 }
 
-const TOP_LEVEL_KEYS = new Set([
-	'entryPoints',
-	'linkEntryPoints',
-	'sourceRoots',
-	'outputDir',
-	'apiBaseUrl',
-	'tsconfig',
-	'memberPageKinds',
-	'stripApiSelfLinks',
-	'editLink',
-	'checks',
-	'examples',
-	'typedoc',
-]);
 const CHECK_KEYS = new Set(['apiLinks', 'docstrings', 'examples']);
 const EXAMPLE_KEYS = new Set(['forbidGallerySourceBase']);
 const LINK_ENTRY_POINT_KEYS = new Set(['path', 'tsconfig', 'namespaceExportsOnly']);
@@ -262,59 +248,50 @@ function validateTypeDocOverrides(value: unknown): void {
 	}
 }
 
+// The order determines which field error is reported first.
+const CONFIG_VALIDATORS = {
+	entryPoints: assertStringArray,
+	linkEntryPoints: validateLinkEntryPoints,
+	sourceRoots: assertStringArray,
+	outputDir: assertString,
+	apiBaseUrl(value, key) {
+		assertString(value, key);
+		try {
+			new URL(value);
+		} catch {
+			throw new Error('apiBaseUrl must be an absolute URL.');
+		}
+	},
+	tsconfig: assertString,
+	memberPageKinds(value, key) {
+		assertStringArray(value, key, { allowEmpty: true, allowedValues: MEMBER_PAGE_KINDS });
+	},
+	stripApiSelfLinks(value) {
+		if (value !== 'minimal' && value !== 'full') {
+			throw new Error('stripApiSelfLinks must be "minimal" or "full".');
+		}
+	},
+	editLink(value) {
+		if (typeof value !== 'boolean') {
+			throw new Error('editLink must be a boolean.');
+		}
+	},
+	checks: validateChecks,
+	examples: validateExamples,
+	typedoc: validateTypeDocOverrides,
+} satisfies Record<keyof TextmodeDocsConfig, (value: unknown, key: string) => void>;
+
+const TOP_LEVEL_KEYS = new Set(Object.keys(CONFIG_VALIDATORS));
+
 export function validateDocsConfig(config: unknown): asserts config is TextmodeDocsConfig {
 	if (!isRecord(config)) {
 		throw new Error('The documentation config must export an object created by defineDocs().');
 	}
 	assertNoUnknownKeys(config, TOP_LEVEL_KEYS, 'Documentation config');
 
-	if (config.entryPoints !== undefined) {
-		assertStringArray(config.entryPoints, 'entryPoints');
-	}
-	if (config.linkEntryPoints !== undefined) {
-		validateLinkEntryPoints(config.linkEntryPoints);
-	}
-	if (config.sourceRoots !== undefined) {
-		assertStringArray(config.sourceRoots, 'sourceRoots');
-	}
-	if (config.outputDir !== undefined) {
-		assertString(config.outputDir, 'outputDir');
-	}
-	if (config.apiBaseUrl !== undefined) {
-		assertString(config.apiBaseUrl, 'apiBaseUrl');
-		try {
-			new URL(config.apiBaseUrl);
-		} catch {
-			throw new Error('apiBaseUrl must be an absolute URL.');
-		}
-	}
-	if (config.tsconfig !== undefined) {
-		assertString(config.tsconfig, 'tsconfig');
-	}
-	if (config.memberPageKinds !== undefined) {
-		assertStringArray(config.memberPageKinds, 'memberPageKinds', {
-			allowEmpty: true,
-			allowedValues: MEMBER_PAGE_KINDS,
-		});
-	}
-	if (
-		config.stripApiSelfLinks !== undefined &&
-		config.stripApiSelfLinks !== 'minimal' &&
-		config.stripApiSelfLinks !== 'full'
-	) {
-		throw new Error('stripApiSelfLinks must be "minimal" or "full".');
-	}
-	if (config.editLink !== undefined && typeof config.editLink !== 'boolean') {
-		throw new Error('editLink must be a boolean.');
-	}
-	if (config.checks !== undefined) {
-		validateChecks(config.checks);
-	}
-	if (config.examples !== undefined) {
-		validateExamples(config.examples);
-	}
-	if (config.typedoc !== undefined) {
-		validateTypeDocOverrides(config.typedoc);
+	for (const [key, validate] of Object.entries(CONFIG_VALIDATORS)) {
+		const value = config[key];
+		if (value !== undefined) validate(value, key);
 	}
 }
 
