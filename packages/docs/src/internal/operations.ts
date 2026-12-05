@@ -9,11 +9,10 @@ import type { ResolvedDocsConfig } from './config.js';
 import { collectApiDocIssues, countApiDocIssues, createApiLinkTargets } from './lib/api-doc-checks.js';
 import { readMarkdownRoutes } from './lib/api-doc-routes.js';
 import {
-	getManifestExamples,
+	inspectExamplesManifest,
 	readExamplesIndex,
 	readExamplesManifest,
 	validateExamplesGallery,
-	validateExamplesManifest,
 } from './lib/example-checks.js';
 import { findJsdocBeforeLine, getLineStartOffsets, upsertSeeLine } from './lib/jsdoc-comments.js';
 import { getIncludedReflections, shouldProcessEntryPointReflection, sourceIsInRoots } from './lib/reflection-policy.js';
@@ -139,7 +138,7 @@ export function examplesCheck(config: ResolvedDocsConfig): boolean {
 		examplesManifest: 'examples/manifest.json',
 		forbidGallerySourceBase: config.examples.forbidGallerySourceBase,
 	});
-	const manifestIssues = validateExamplesManifest(manifest, {
+	const { examples, issues: manifestIssues } = inspectExamplesManifest(manifest, {
 		projectRoot: config.projectRoot,
 		examplesDir: 'examples',
 		examplesManifest: 'examples/manifest.json',
@@ -151,7 +150,6 @@ export function examplesCheck(config: ResolvedDocsConfig): boolean {
 		return false;
 	}
 
-	const examples = getManifestExamples(manifest as { groups: unknown[] });
 	console.log(`Found ${examples.length} manifest examples from examples/manifest.json.`);
 
 	let passedCount = 0;

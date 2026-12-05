@@ -14,7 +14,7 @@ let isIncludedReflection: Helper;
 let getLineStartOffsets: Helper;
 let findJsdocBeforeLine: Helper;
 let upsertSeeLine: Helper;
-let getManifestExamples: Helper;
+let inspectExamplesManifest: Helper;
 let validateExamplesManifest: Helper;
 
 beforeAll(async () => {
@@ -28,7 +28,7 @@ beforeAll(async () => {
 	({ getApiLinkTargets, getInvalidApiLinkTargets } = await import(apiDocChecksModulePath));
 	({ isIncludedReflection } = await import(reflectionPolicyModulePath));
 	({ getLineStartOffsets, findJsdocBeforeLine, upsertSeeLine } = await import(jsdocCommentsModulePath));
-	({ getManifestExamples, validateExamplesManifest } = await import(exampleChecksModulePath));
+	({ inspectExamplesManifest, validateExamplesManifest } = await import(exampleChecksModulePath));
 });
 
 function fakeComment(targets: string[] = []) {
@@ -229,7 +229,7 @@ describe('example checks', () => {
 		}
 	});
 
-	it('flattens subgroups into flat examples via getManifestExamples', () => {
+	it('collects examples from subgroups in manifest order', () => {
 		const manifest = {
 			version: 1,
 			description: 'A test manifest',
@@ -251,13 +251,15 @@ describe('example checks', () => {
 			],
 		};
 
-		const result = getManifestExamples(manifest);
+		const { examples: result } = withEmptySourceDir((sourceDir) =>
+			inspectExamplesManifest(manifest, { sourceDir, projectRoot: resolve(sourceDir, '..') })
+		);
 		expect(result).toHaveLength(2);
 		expect(result[0]).toMatchObject({ title: 'Group.a', subgroupName: 'SubA' });
 		expect(result[1]).toMatchObject({ title: 'Group.b', subgroupName: 'SubB' });
 	});
 
-	it('flattens flat examples without subgroupName via getManifestExamples', () => {
+	it('collects group examples without a subgroup name', () => {
 		const manifest = {
 			version: 1,
 			description: 'A test manifest',
@@ -270,7 +272,9 @@ describe('example checks', () => {
 			],
 		};
 
-		const result = getManifestExamples(manifest);
+		const { examples: result } = withEmptySourceDir((sourceDir) =>
+			inspectExamplesManifest(manifest, { sourceDir, projectRoot: resolve(sourceDir, '..') })
+		);
 		expect(result).toHaveLength(1);
 		expect(result[0]).toMatchObject({ title: 'Group.a' });
 		expect(result[0].subgroupName).toBeUndefined();
@@ -285,7 +289,12 @@ describe('example checks', () => {
 					name: 'Bad',
 					description: 'Has both',
 					examples: [{ title: 'Bad.a', sourceFile: 'examples/Bad/a/sketch.js' }],
-					subgroups: [{ name: 'Sg', examples: [{ title: 'Bad.b', sourceFile: 'examples/Bad/b/sketch.js' }] }],
+					subgroups: [
+						{
+							name: 'Sg',
+							examples: [{ title: 'Bad.b', sourceFile: 'examples/Bad/b/sketch.js', extra: true }],
+						},
+					],
 				},
 			],
 		};
@@ -293,11 +302,10 @@ describe('example checks', () => {
 		const result = withEmptySourceDir((sourceDir) =>
 			validateExamplesManifest(manifest, { sourceDir, projectRoot: resolve(sourceDir, '..') })
 		);
-		expect(result).toEqual(
-			expect.arrayContaining([
-				'Manifest group "Bad" must not have both `examples` and `subgroups`. Use one or the other.',
-			])
-		);
+		expect(result).toEqual([
+			'Manifest group "Bad" must not have both `examples` and `subgroups`. Use one or the other.',
+			'Manifest example is missing its sketch file: examples/Bad/b/sketch.js',
+		]);
 	});
 
 	it('rejects groups with neither examples nor subgroups', () => {

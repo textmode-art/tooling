@@ -17,7 +17,7 @@ export const SOURCE_DIR = 'src';
 /**
  * Flattened example entry extracted from an examples manifest.
  */
-export interface ManifestExampleEntry {
+interface ManifestExampleEntry {
 	title?: unknown;
 	description?: unknown;
 	sourceFile?: unknown;
@@ -41,11 +41,11 @@ export interface ValidateExamplesManifestOptions {
 	sourceDir?: string;
 }
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
+function isRecord(value: unknown): value is Record<string, unknown> {
 	return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-export function getUnknownKeys(value: Record<string, unknown>, allowedKeys: ReadonlySet<string>): string[] {
+function getUnknownKeys(value: Record<string, unknown>, allowedKeys: ReadonlySet<string>): string[] {
 	return Object.keys(value).filter((key) => !allowedKeys.has(key));
 }
 
@@ -75,35 +75,6 @@ export function readExamplesManifest(manifestPath: string = EXAMPLES_MANIFEST): 
 
 export function readExamplesIndex(indexPath: string = EXAMPLES_INDEX): string {
 	return fs.readFileSync(indexPath, 'utf8');
-}
-
-export function getManifestExamples(manifest: { groups: unknown[] }): ManifestExampleEntry[] {
-	return manifest.groups.flatMap((group) => {
-		if (!isRecord(group)) {
-			return [];
-		}
-
-		if (Array.isArray(group.subgroups)) {
-			return group.subgroups.flatMap((sg) =>
-				isRecord(sg) && Array.isArray(sg.examples)
-					? sg.examples.filter(isRecord).map((example) => ({
-							...example,
-							groupName: group.name,
-							groupDescription: group.description,
-							subgroupName: sg.name,
-						}))
-					: []
-			);
-		}
-
-		return Array.isArray(group.examples)
-			? group.examples.filter(isRecord).map((example) => ({
-					...example,
-					groupName: group.name,
-					groupDescription: group.description,
-				}))
-			: [];
-	});
 }
 
 export function getTypeDocExampleIncludes(
@@ -163,6 +134,38 @@ export function validateExamplesGallery(
 	return issues;
 }
 
+function collectExamples(
+	entries: unknown[],
+	examples: ManifestExampleEntry[],
+	group: Record<string, unknown>,
+	subgroup?: Record<string, unknown>,
+	issues?: string[]
+): void {
+	for (const [index, entry] of entries.entries()) {
+		if (!isRecord(entry)) {
+			if (issues) {
+				const parent = subgroup ? `subgroup "${String(subgroup.name)}" of group` : 'group';
+				issues.push(`Manifest example ${index + 1} in ${parent} "${String(group.name)}" must be an object.`);
+			}
+			continue;
+		}
+		examples.push({
+			...entry,
+			groupName: group.name,
+			groupDescription: group.description,
+			...(subgroup && { subgroupName: subgroup.name }),
+		});
+		if (issues) {
+			for (const key of getUnknownKeys(entry, EXAMPLE_KEYS)) {
+				const label =
+					entry.sourceFile ??
+					`${String(group.name)}${subgroup ? `.${String(subgroup.name)}` : ''}.${index + 1}`;
+				issues.push(`Manifest example "${String(label)}" contains unknown key: ${key}`);
+			}
+		}
+	}
+}
+
 /**
  * Validate an examples manifest object against repository files, sketch headers, and TypeDoc `@includeCode` targets.
  *
@@ -171,6 +174,14 @@ export function validateExamplesGallery(
  * @returns List of human-readable validation error messages (empty when valid).
  */
 export function validateExamplesManifest(manifest: unknown, options: ValidateExamplesManifestOptions): string[] {
+	return inspectExamplesManifest(manifest, options).issues;
+}
+
+/** Validate the manifest and collect its examples in manifest order. */
+export function inspectExamplesManifest(
+	manifest: unknown,
+	options: ValidateExamplesManifestOptions
+): { issues: string[]; examples: ManifestExampleEntry[] } {
 	if (typeof options?.projectRoot !== 'string' || options.projectRoot.length === 0) {
 		throw new Error('validateExamplesManifest requires projectRoot.');
 	}
@@ -179,9 +190,10 @@ export function validateExamplesManifest(manifest: unknown, options: ValidateExa
 	const examplesManifest = options.examplesManifest ?? EXAMPLES_MANIFEST;
 	const sourceDir = options.sourceDir ?? path.resolve(projectRoot, SOURCE_DIR);
 	const issues: string[] = [];
+	const examples: ManifestExampleEntry[] = [];
 
 	if (!isRecord(manifest)) {
-		return ['Manifest root must be an object.'];
+		return { issues: ['Manifest root must be an object.'], examples };
 	}
 
 	for (const key of getUnknownKeys(manifest, MANIFEST_KEYS)) {
@@ -197,7 +209,7 @@ export function validateExamplesManifest(manifest: unknown, options: ValidateExa
 	}
 
 	if (!Array.isArray(manifest.groups)) {
-		return ['Manifest `groups` must be an array.'];
+		return { issues: ['Manifest `groups` must be an array.'], examples };
 	}
 
 	for (const [groupIndex, group] of manifest.groups.entries()) {
@@ -218,89 +230,63 @@ export function validateExamplesManifest(manifest: unknown, options: ValidateExa
 			issues.push(`Manifest group "${String(group.name ?? groupIndex + 1)}" is missing a description.`);
 		}
 
-		const hasExamples = Array.isArray(group.examples);
-		const hasSubgroups = Array.isArray(group.subgroups);
+		if (Array.isArray(group.subgroups)) {
+			const hasExamples = Array.isArray(group.examples);
+			if (hasExamples) {
+				issues.push(
+					`Manifest group "${String(group.name)}" must not have both \`examples\` and \`subgroups\`. Use one or the other.`
+				);
+			}
 
-		if (hasExamples && hasSubgroups) {
-			issues.push(
-				`Manifest group "${String(group.name)}" must not have both \`examples\` and \`subgroups\`. Use one or the other.`
-			);
-			continue;
-		}
+			for (const [sgIndex, sg] of group.subgroups.entries()) {
+				// Ambiguous groups still contribute subgroup examples to the file checks.
+				if (!isRecord(sg)) {
+					if (!hasExamples) {
+						issues.push(
+							`Manifest subgroup ${sgIndex + 1} in group "${String(group.name)}" must be an object.`
+						);
+					}
+					continue;
+				}
 
-		if (!hasExamples && !hasSubgroups) {
+				if (!hasExamples) {
+					for (const key of getUnknownKeys(sg, SUBGROUP_KEYS)) {
+						issues.push(
+							`Manifest subgroup "${String(sg.name ?? sgIndex + 1)}" in group "${String(group.name)}" contains unknown key: ${key}`
+						);
+					}
+
+					if (typeof sg.name !== 'string' || sg.name.length === 0) {
+						issues.push(
+							`Manifest subgroup ${sgIndex + 1} in group "${String(group.name)}" is missing a name.`
+						);
+					}
+
+					if (!Array.isArray(sg.examples)) {
+						issues.push(
+							`Manifest subgroup "${String(sg.name ?? sgIndex + 1)}" in group "${String(group.name)}" examples must be an array.`
+						);
+					}
+				}
+				if (Array.isArray(sg.examples)) {
+					collectExamples(sg.examples, examples, group, sg, hasExamples ? undefined : issues);
+				}
+			}
+		} else if (Array.isArray(group.examples)) {
+			collectExamples(group.examples, examples, group, undefined, issues);
+		} else {
 			issues.push(
 				`Manifest group "${String(group.name)}" must have either an \`examples\` array or a \`subgroups\` array.`
 			);
-			continue;
-		}
-
-		if (hasSubgroups) {
-			for (const [sgIndex, sg] of (group.subgroups as unknown[]).entries()) {
-				if (!isRecord(sg)) {
-					issues.push(`Manifest subgroup ${sgIndex + 1} in group "${String(group.name)}" must be an object.`);
-					continue;
-				}
-
-				for (const key of getUnknownKeys(sg, SUBGROUP_KEYS)) {
-					issues.push(
-						`Manifest subgroup "${String(sg.name ?? sgIndex + 1)}" in group "${String(group.name)}" contains unknown key: ${key}`
-					);
-				}
-
-				if (typeof sg.name !== 'string' || sg.name.length === 0) {
-					issues.push(`Manifest subgroup ${sgIndex + 1} in group "${String(group.name)}" is missing a name.`);
-				}
-
-				if (!Array.isArray(sg.examples)) {
-					issues.push(
-						`Manifest subgroup "${String(sg.name ?? sgIndex + 1)}" in group "${String(group.name)}" examples must be an array.`
-					);
-					continue;
-				}
-
-				for (const [exampleIndex, example] of sg.examples.entries()) {
-					if (!isRecord(example)) {
-						issues.push(
-							`Manifest example ${exampleIndex + 1} in subgroup "${String(sg.name)}" of group "${String(group.name)}" must be an object.`
-						);
-						continue;
-					}
-
-					for (const key of getUnknownKeys(example, EXAMPLE_KEYS)) {
-						issues.push(
-							`Manifest example "${String(example.sourceFile ?? `${String(group.name)}.${String(sg.name)}.${exampleIndex + 1}`)}" contains unknown key: ${key}`
-						);
-					}
-				}
-			}
-		} else {
-			for (const [exampleIndex, example] of (group.examples as unknown[]).entries()) {
-				if (!isRecord(example)) {
-					issues.push(
-						`Manifest example ${exampleIndex + 1} in group "${String(group.name)}" must be an object.`
-					);
-					continue;
-				}
-
-				for (const key of getUnknownKeys(example, EXAMPLE_KEYS)) {
-					issues.push(
-						`Manifest example "${String(example.sourceFile ?? `${String(group.name)}.${exampleIndex + 1}`)}" contains unknown key: ${key}`
-					);
-				}
-			}
 		}
 	}
 
-	const manifestExamples = getManifestExamples({ groups: manifest.groups });
-	const manifestFiles = manifestExamples.map((example) => example.sourceFile);
-
-	if (manifestFiles.length === 0) {
+	if (examples.length === 0) {
 		issues.push('Manifest must include at least one example.');
 	}
 
 	const seen = new Set<string>();
-	for (const example of manifestExamples) {
+	for (const example of examples) {
 		if (typeof example.sourceFile !== 'string') {
 			issues.push('Manifest examples must include a string sourceFile.');
 			continue;
@@ -350,14 +336,13 @@ export function validateExamplesManifest(manifest: unknown, options: ValidateExa
 		}
 	}
 
-	const manifestFileSet = new Set(manifestFiles);
 	for (const include of getTypeDocExampleIncludes(sourceDir, examplesDir, projectRoot)) {
-		if (!manifestFileSet.has(include.sourceFile)) {
+		if (!seen.has(include.sourceFile)) {
 			issues.push(
 				`TypeDoc includeCode in "${include.file}" references "${include.includeTarget}" (${include.sourceFile}), but that sketch is not in ${examplesManifest}.`
 			);
 		}
 	}
 
-	return issues;
+	return { issues, examples };
 }
