@@ -59,7 +59,7 @@ function hasLocalEslintConfig(cwd: string): boolean {
 	return ESLINT_CONFIG_FILES.some((file) => fs.existsSync(path.join(cwd, file)));
 }
 
-function parseArgv(argv: string[]): {
+function parseLintArguments(argv: string[]): {
 	command: Command | undefined;
 	forwarded: string[];
 	values: { cwd: string | undefined; help: boolean; version: boolean };
@@ -74,7 +74,7 @@ function parseArgv(argv: string[]): {
 
 	for (let index = 0; index < argv.length; index += 1) {
 		const arg = argv[index];
-		if (!commandSeen && arg === '--cwd') {
+		if (arg === '--cwd') {
 			if (index + 1 >= argv.length || argv[index + 1].startsWith('-')) {
 				throw new Error('--cwd requires a directory value.');
 			}
@@ -94,13 +94,6 @@ function parseArgv(argv: string[]): {
 			if (!arg.startsWith('-')) {
 				commandSeen = true;
 			}
-		} else if (arg === '--cwd') {
-			if (index + 1 >= argv.length || argv[index + 1].startsWith('-')) {
-				throw new Error('--cwd requires a directory value.');
-			}
-			values.cwd = argv[index + 1];
-			index += 1;
-			continue;
 		}
 		rest.push(arg);
 	}
@@ -117,13 +110,7 @@ function parseArgv(argv: string[]): {
 	return { command, forwarded, values };
 }
 
-function engineFor(command: Exclude<Command, 'check'>): LintEngineName {
-	if (command === 'lint') return 'eslint';
-	if (command === 'format' || command === 'format:check') return 'prettier';
-	return 'markdownlint-cli2';
-}
-
-function prettierBaseArgs(cwd: string, check: boolean): string[] {
+function buildPrettierBaseArgs(cwd: string, check: boolean): string[] {
 	const args = [check ? '--check' : '--write', '--config', path.join(PACKAGE_ROOT, 'prettier.json')];
 	if (!fs.existsSync(path.join(cwd, '.prettierignore'))) {
 		args.push('--ignore-path', path.join(PACKAGE_ROOT, '.prettierignore'));
@@ -132,28 +119,38 @@ function prettierBaseArgs(cwd: string, check: boolean): string[] {
 	return args;
 }
 
-function commandArgs(command: Exclude<Command, 'check'>, forwarded: string[], cwd: string): string[] {
+function resolveLintEngineInvocation(
+	command: Exclude<Command, 'check'>,
+	forwarded: string[],
+	cwd: string
+): { engine: LintEngineName; args: string[] } {
 	switch (command) {
 		case 'lint': {
 			const hasExplicitConfig = forwarded.some((arg) => arg === '--config' || arg === '-c');
+			// Use the shared config when the caller and the project have no ESLint config.
 			const configArgs =
 				hasExplicitConfig || hasLocalEslintConfig(cwd)
 					? []
 					: ['--config', path.join(PACKAGE_ROOT, 'dist', 'index.js')];
 			const hasTarget = forwarded.some((arg) => !arg.startsWith('-'));
-			return [...configArgs, ...forwarded, ...(hasTarget ? [] : ['.'])];
+			return { engine: 'eslint', args: [...configArgs, ...forwarded, ...(hasTarget ? [] : ['.'])] };
 		}
 		case 'format':
-			return [...prettierBaseArgs(cwd, false), ...(forwarded.length > 0 ? forwarded : ['.'])];
 		case 'format:check':
-			return [...prettierBaseArgs(cwd, true), ...(forwarded.length > 0 ? forwarded : ['.'])];
+			return {
+				engine: 'prettier',
+				args: [
+					...buildPrettierBaseArgs(cwd, command === 'format:check'),
+					...(forwarded.length > 0 ? forwarded : ['.']),
+				],
+			};
 		case 'lint:markdown': {
 			const hasTarget = forwarded.some((arg) => !arg.startsWith('-'));
 			const args = ['--config', path.join(PACKAGE_ROOT, 'markdownlint-cli2.jsonc'), ...forwarded];
 			if (!hasTarget) {
 				args.push('**/*.md');
 			}
-			return args;
+			return { engine: 'markdownlint-cli2', args };
 		}
 	}
 }
@@ -161,7 +158,7 @@ function commandArgs(command: Exclude<Command, 'check'>, forwarded: string[], cw
 function main(argv: string[]): number {
 	let parsed;
 	try {
-		parsed = parseArgv(argv);
+		parsed = parseLintArguments(argv);
 	} catch (error) {
 		console.error(error instanceof Error ? error.message : String(error));
 		return 2;
@@ -190,7 +187,8 @@ function main(argv: string[]): number {
 	if (command === 'check') {
 		for (const step of ['format:check', 'lint', 'lint:markdown'] as const) {
 			console.log(`\n[textmode-lint] ${step}`);
-			const status = runEngine(engineFor(step), commandArgs(step, [], cwd), { cwd });
+			const { engine, args } = resolveLintEngineInvocation(step, [], cwd);
+			const status = runEngine(engine, args, { cwd });
 			if (status !== 0) {
 				return status;
 			}
@@ -198,7 +196,8 @@ function main(argv: string[]): number {
 		return 0;
 	}
 
-	return runEngine(engineFor(command), commandArgs(command, forwarded, cwd), { cwd });
+	const { engine, args } = resolveLintEngineInvocation(command, forwarded, cwd);
+	return runEngine(engine, args, { cwd });
 }
 
 process.exitCode = main(process.argv.slice(2));

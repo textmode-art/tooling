@@ -71,6 +71,19 @@ describe('textmode-lint CLI', () => {
 		expect(failingCheck.status).toBe(1);
 	});
 
+	it('uses the working directory passed after an engine command', () => {
+		const projectRoot = createFixture();
+		const target = write(projectRoot, 'src/index.ts', 'const value:number=1;\n');
+
+		const result = spawnSync(process.execPath, [cliPath, 'format', '--cwd', projectRoot, 'src/index.ts'], {
+			cwd: os.tmpdir(),
+			encoding: 'utf8',
+		});
+
+		expect(result.status, result.stderr).toBe(0);
+		expect(fs.readFileSync(target, 'utf8')).toBe('const value: number = 1;\n');
+	});
+
 	it('uses the shared ignore file only when the project has no .prettierignore', () => {
 		const projectRoot = createFixture();
 		write(projectRoot, 'src/index.ts', 'const a:number=1;\n');

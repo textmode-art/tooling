@@ -66,23 +66,25 @@ textmode-lint check
 - `lint:markdown` lints Markdown with markdownlint-cli2.
 - `check` runs `format:check`, `lint`, and `lint:markdown` in order and stops at the first failure.
 
-Every argument after the command is forwarded to the underlying engine, so
-`textmode-lint lint --fix`, `textmode-lint lint src tests`, and
-`textmode-lint lint:markdown --fix` work without special handling.
+Use `textmode-lint --help` or `textmode-lint --version` for the wrapper.
+Use `--cwd <directory>` to set the working directory. Engine commands forward
+their options to the engine, including `--help` after the command name and
+`--fix` where supported. The `check` command takes no engine arguments.
 
-Every command accepts `--cwd <directory>`, `--help`, and `--version`. Exit
-status `0` means success, `1` means the engine reported a problem, and `2`
-means the invocation was invalid.
+Exit status `0` means success, `1` means the engine reported a problem, and
+`2` means the invocation was invalid or the engine could not start.
 
 ## Configuration
 
 ### ESLint
 
-Re-export the shared flat config from `eslint.config.js`:
+Re-export the browser flat config from `eslint.config.js`:
 
 ```js
 export { default } from '@textmode/lint';
 ```
+
+For Node.js tooling, import the preset from `@textmode/lint/node`.
 
 To extend the shared config, compose it into a local flat config array:
 
