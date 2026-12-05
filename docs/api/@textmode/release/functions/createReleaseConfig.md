@@ -12,6 +12,8 @@ function createReleaseConfig(options?): ReleaseConfig;
 
 Create a semantic-release configuration for a `textmode.js` package.
 
+Reads the current package manifest when the GitHub asset list or release mode is omitted.
+
 ## Parameters
 
 | Parameter | Type | Description |

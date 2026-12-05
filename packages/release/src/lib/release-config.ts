@@ -92,7 +92,7 @@ export function githubAssetsFromPackageJson(packageJson: PackageExportsSource): 
 	return [...assets].sort();
 }
 
-function readCurrentPackageJson(): Record<string, unknown> | undefined {
+function readCurrentPackageManifest(): Record<string, unknown> | undefined {
 	const packagePath = path.resolve(process.cwd(), 'package.json');
 	if (!fs.existsSync(packagePath)) {
 		return undefined;
@@ -100,18 +100,18 @@ function readCurrentPackageJson(): Record<string, unknown> | undefined {
 	return JSON.parse(fs.readFileSync(packagePath, 'utf8')) as Record<string, unknown>;
 }
 
-function githubAssetsFromCurrentPackage(): string[] {
-	const manifest = readCurrentPackageJson();
+function getCurrentPackageGitHubAssets(): string[] {
+	const manifest = readCurrentPackageManifest();
 	return manifest ? githubAssetsFromPackageJson(manifest) : [];
 }
 
-function githubReleaseFromCurrentPackage(): string | undefined {
-	const manifest = readCurrentPackageJson();
+function getCurrentPackageGitHubReleaseMode(): string | undefined {
+	const manifest = readCurrentPackageManifest();
 	const releaseOptions = manifest?.textmodeRelease as { githubRelease?: string } | undefined;
 	return releaseOptions?.githubRelease;
 }
 
-function githubReleaseToDraft(githubRelease: string | undefined): boolean {
+function resolveDraftReleaseFlag(githubRelease: string | undefined): boolean {
 	if (githubRelease === 'direct') {
 		return false;
 	}
@@ -126,6 +126,8 @@ function githubReleaseToDraft(githubRelease: string | undefined): boolean {
 /**
  * Create a semantic-release configuration for a `textmode.js` package.
  *
+ * Reads the current package manifest when the GitHub asset list or release mode is omitted.
+ *
  * @param options - Optional asset, GitHub release mode, build command, and committed asset overrides.
  * @returns Configured semantic-release options object.
  * @example
@@ -137,8 +139,8 @@ function githubReleaseToDraft(githubRelease: string | undefined): boolean {
  */
 export function createReleaseConfig(options: ReleaseConfigOptions = {}): ReleaseConfig {
 	const {
-		githubAssets = githubAssetsFromCurrentPackage(),
-		githubRelease = githubReleaseFromCurrentPackage(),
+		githubAssets = getCurrentPackageGitHubAssets(),
+		githubRelease = getCurrentPackageGitHubReleaseMode(),
 		buildCommand = 'npm run build --if-present',
 		gitAssets = ['package.json', 'package-lock.json'],
 	} = options;
@@ -169,6 +171,7 @@ export function createReleaseConfig(options: ReleaseConfigOptions = {}): Release
 				},
 			],
 			'@semantic-release/release-notes-generator',
+			// Set the next package version before the build reads it.
 			[
 				'@semantic-release/npm',
 				{
@@ -187,6 +190,7 @@ export function createReleaseConfig(options: ReleaseConfigOptions = {}): Release
 					npmPublish: true,
 				},
 			],
+			// Commit the release files after preparation. GitHub attaches the resulting bundles.
 			[
 				'@semantic-release/git',
 				{
@@ -198,7 +202,7 @@ export function createReleaseConfig(options: ReleaseConfigOptions = {}): Release
 				'@semantic-release/github',
 				{
 					assets: githubAssets,
-					draftRelease: githubReleaseToDraft(githubRelease),
+					draftRelease: resolveDraftReleaseFlag(githubRelease),
 					successComment: false,
 					failComment: false,
 					releasedLabels: false,
@@ -211,7 +215,9 @@ export function createReleaseConfig(options: ReleaseConfigOptions = {}): Release
 }
 
 /**
- * Default static semantic-release configuration with draft GitHub releases and no import-time filesystem side effects.
+ * Static semantic-release configuration for draft GitHub releases without package-derived assets.
+ *
+ * Use {@link createReleaseConfig} to derive release settings from the current package.
  */
 export const releaseConfig: ReleaseConfig = createReleaseConfig({
 	githubAssets: [],

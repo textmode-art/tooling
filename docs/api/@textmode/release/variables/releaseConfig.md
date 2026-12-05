@@ -10,4 +10,6 @@
 const releaseConfig: ReleaseConfig;
 ```
 
-Default static semantic-release configuration with draft GitHub releases and no import-time filesystem side effects.
+Static semantic-release configuration for draft GitHub releases without package-derived assets.
+
+Use [createReleaseConfig](../functions/createReleaseConfig.md) to derive release settings from the current package.

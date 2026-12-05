@@ -41,7 +41,8 @@ function removeLegacyHuskyHookPath(cwd: string): boolean {
 	return true;
 }
 
-function gitHooksDir(cwd: string): string | undefined {
+function resolveSharedGitHooksDirectory(cwd: string): string | undefined {
+	// Linked worktrees share hooks through Git's common directory.
 	const result = runGit(['rev-parse', '--git-common-dir'], cwd);
 	if (result.status !== 0) {
 		return undefined;
@@ -49,7 +50,7 @@ function gitHooksDir(cwd: string): string | undefined {
 	return path.resolve(cwd, result.stdout.trim(), 'hooks');
 }
 
-function writeHook(hooksDir: string, hookName: string, source: string): void {
+function writeManagedHook(hooksDir: string, hookName: string, source: string): void {
 	const targetPath = path.join(hooksDir, hookName);
 	if (fs.existsSync(targetPath) && !fs.readFileSync(targetPath, 'utf8').includes(MANAGED_MARKER)) {
 		console.warn(`Skipping existing unmanaged Git hook: ${targetPath}`);
@@ -74,7 +75,7 @@ export function installGitHooks(options: { cwd?: string } = {}): boolean {
 		return false;
 	}
 
-	const hooksDir = gitHooksDir(cwd);
+	const hooksDir = resolveSharedGitHooksDirectory(cwd);
 	if (!hooksDir) {
 		console.log('Skipping Git hook installation outside a Git worktree.');
 		return true;
@@ -84,8 +85,8 @@ export function installGitHooks(options: { cwd?: string } = {}): boolean {
 
 	const hookPrologue = 'PATH="./node_modules/.bin:$PATH"\nexport PATH';
 
-	writeHook(hooksDir, 'commit-msg', `${hookPrologue}\nexec textmode-release hook commit-msg "$1"\n`);
-	writeHook(hooksDir, 'pre-commit', `${hookPrologue}\nexec textmode-release hook pre-commit\n`);
-	writeHook(hooksDir, 'pre-push', `${hookPrologue}\n${PRE_PUSH_BODY}`);
+	writeManagedHook(hooksDir, 'commit-msg', `${hookPrologue}\nexec textmode-release hook commit-msg "$1"\n`);
+	writeManagedHook(hooksDir, 'pre-commit', `${hookPrologue}\nexec textmode-release hook pre-commit\n`);
+	writeManagedHook(hooksDir, 'pre-push', `${hookPrologue}\n${PRE_PUSH_BODY}`);
 	return true;
 }

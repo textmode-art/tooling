@@ -56,12 +56,13 @@ textmode-release release [args...]
 textmode-release hooks
 ```
 
-Every argument after `release` is forwarded to semantic-release, so
-`textmode-release release --dry-run` works without special handling.
+The `release` command forwards engine options such as `--dry-run` and `--help`
+to semantic-release. Use `textmode-release --help` or
+`textmode-release --version` for the wrapper, and `--cwd <directory>` to set the
+working directory.
 
-Every command accepts `--cwd <directory>`, `--help`, and `--version`. Exit
-status `0` means success, `1` means an engine reported a problem, and `2` means
-the invocation was invalid.
+Exit status `0` means success, `1` means an engine or hook reported a problem,
+and `2` means the invocation was invalid or the engine could not start.
 
 The managed pre-commit hook also invokes the internal `format-staged` command.
 It is an implementation detail of the hook interface, not a project workflow.
@@ -118,7 +119,7 @@ and publishes directly.
 | --- | --- |
 | `commit-msg` | Validates the message with the shared commitlint config |
 | `pre-commit` | Runs the shared lint-staged config (formats staged files with `textmode-release format-staged`) |
-| `pre-push` | Blocks direct pushes to `dev`, `beta`, and `main` |
+| `pre-push` | Blocks pushes while the local `dev`, `beta`, or `main` branch is checked out |
 
 ### commitlint
 

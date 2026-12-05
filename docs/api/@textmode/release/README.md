@@ -31,7 +31,7 @@ Shared semantic-release, commitlint, lint-staged, and managed Git-hook tooling f
 | ------ | ------ |
 | [commitlintConfig](variables/commitlintConfig.md) | Shared commitlint configuration extending `@commitlint/config-conventional`. |
 | [lintStagedConfig](variables/lintStagedConfig.md) | Shared lint-staged configuration that formats staged files via `textmode-release format-staged`. |
-| [releaseConfig](variables/releaseConfig.md) | Default static semantic-release configuration with draft GitHub releases and no import-time filesystem side effects. |
+| [releaseConfig](variables/releaseConfig.md) | Static semantic-release configuration for draft GitHub releases without package-derived assets. |
 
 ## Functions
 
