@@ -3,30 +3,43 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"packageManager": "pnpm@10.34.5",
 	"engines": {
-		"node": ">=24 <25"
+		"node": ">=24.0.0"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/textmode-art/tooling.git"
 	},
 	"scripts": {
-		"check": "pnpm -r --workspace-concurrency=1 check",
-		"test": "pnpm -r --if-present test",
-		"lint": "pnpm -r lint",
+		"build": "tsc -b && node scripts/postbuild.ts",
+		"clean": "tsc -b --clean && node -e \"import('node:fs').then(fs => { for (const p of ['docs/api', 'packages/build/dist', 'packages/docs/dist', 'packages/lint/dist', 'packages/release/dist', 'packages/tsconfig/dist']) fs.rmSync(p, { recursive: true, force: true }); })\"",
+		"typecheck": "tsc -b --noEmit && tsc --noEmit -p tsconfig.scripts.json",
+		"lint": "eslint .",
+		"lint:markdown": "node packages/lint/dist/cli/textmode-lint.js lint:markdown",
 		"format": "prettier --write .",
-		"check:format": "prettier --check ."
+		"check:format": "prettier --check .",
+		"docs:build": "typedoc",
+		"docs:check": "typedoc --emit none --treatWarningsAsErrors",
+		"test": "pnpm -r --workspace-concurrency=1 test",
+		"check:packages": "node scripts/check-packages.ts",
+		"check:pack": "node scripts/pack-smoke.ts",
+		"check": "pnpm run build && pnpm run check:format && pnpm run lint && pnpm run lint:markdown && pnpm run typecheck && pnpm run docs:check && pnpm run test && pnpm run check:packages",
+		"changeset": "changeset",
+		"version-packages": "changeset version",
+		"release": "pnpm run build && changeset publish"
 	},
 	"devDependencies": {
-		"@commitlint/cli": "^21.2.4",
-		"@semantic-release/exec": "^7.1.0",
-		"@semantic-release/git": "^11.0.1",
-		"@semantic-release/github": "^12.0.10",
-		"@semantic-release/npm": "^13.2.0",
-		"@semantic-release/release-notes-generator": "^14.1.0",
-		"@types/node": "^26.6.11",
-		"eslint": "^10.14.0",
-		"prettier": "^3.9.10",
-		"semantic-release": "^25.0.9",
-		"typescript": "^6.0.3",
-		"vitest": "^5.1.0"
+		"@arethetypeswrong/cli": "catalog:",
+		"@changesets/changelog-github": "catalog:",
+		"@changesets/cli": "catalog:",
+		"@types/node": "catalog:",
+		"eslint": "catalog:",
+		"prettier": "catalog:",
+		"publint": "catalog:",
+		"typedoc": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
 	}
 }
