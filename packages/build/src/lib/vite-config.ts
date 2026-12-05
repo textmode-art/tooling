@@ -34,10 +34,10 @@ interface LibraryManifest {
 	peerDependencies?: Record<string, string>;
 }
 
-interface DerivedContract {
-	entry: string;
+interface LibraryBuildLayout {
+	entryPath: string;
 	esmFileName: string;
-	externalTextmode: boolean;
+	hasTextmodePeer: boolean;
 	packageName: string;
 	umdFileName: string;
 	version: string;
@@ -48,6 +48,8 @@ interface DerivedContract {
  *
  * @param options - Library build configuration options.
  * @returns Vite configuration object.
+ * @throws {Error} If the library entry or package manifest cannot be loaded or the manifest does not match the output layout.
+ * @throws {TypeError} If the global name or plugin list is invalid.
  * @example
  * ```ts
  * import { defineTextmodeLibrary } from '@textmode/build';
@@ -70,7 +72,7 @@ export function defineTextmodeLibrary(options: TextmodeLibraryOptions): UserConf
 	const resolvedRoot = path.resolve(root);
 	const manifestPath = path.join(resolvedRoot, 'package.json');
 	const manifest = readManifest(manifestPath);
-	const contract = deriveContract(manifest, resolvedRoot, manifestPath);
+	const layout = resolveLibraryBuildLayout(manifest, resolvedRoot, manifestPath);
 
 	if (typeof globalName !== 'string' || globalName.trim().length === 0) {
 		throw new TypeError('@textmode/build: globalName must be a non-empty string.');
@@ -79,9 +81,9 @@ export function defineTextmodeLibrary(options: TextmodeLibraryOptions): UserConf
 		throw new TypeError('@textmode/build: plugins must be an array when provided.');
 	}
 
-	const external = [...new Set([...(contract.externalTextmode ? [TEXTMODE_PEER] : []), ...extraExternal])];
+	const external = [...new Set([...(layout.hasTextmodePeer ? [TEXTMODE_PEER] : []), ...extraExternal])];
 	const globals: Record<string, string> = {
-		...(contract.externalTextmode ? { [TEXTMODE_PEER]: 'textmode' } : {}),
+		...(layout.hasTextmodePeer ? { [TEXTMODE_PEER]: 'textmode' } : {}),
 		...extraGlobals,
 	};
 
@@ -90,20 +92,20 @@ export function defineTextmodeLibrary(options: TextmodeLibraryOptions): UserConf
 		plugins,
 		resolve: {
 			alias: {
-				[contract.packageName]: contract.entry,
+				[layout.packageName]: layout.entryPath,
 			},
 		},
 		server: {
 			open,
 		},
 		define: {
-			__TEXTMODE_VERSION__: JSON.stringify(contract.version),
+			__TEXTMODE_VERSION__: JSON.stringify(layout.version),
 			IS_MINIFIED: 'true',
 		},
 		build: {
 			emptyOutDir: true,
 			lib: {
-				entry: contract.entry,
+				entry: layout.entryPath,
 			},
 			minify: 'terser',
 			terserOptions: {
@@ -117,6 +119,7 @@ export function defineTextmodeLibrary(options: TextmodeLibraryOptions): UserConf
 							mangle: {
 								properties: {
 									regex: /^_/,
+									// Quoted properties can be part of the public interface used by consumers.
 									keep_quoted: true,
 								},
 							},
@@ -134,12 +137,12 @@ export function defineTextmodeLibrary(options: TextmodeLibraryOptions): UserConf
 				output: [
 					{
 						format: 'es',
-						entryFileNames: contract.esmFileName,
+						entryFileNames: layout.esmFileName,
 					},
 					{
 						format: 'umd',
 						name: globalName,
-						entryFileNames: contract.umdFileName,
+						entryFileNames: layout.umdFileName,
 						globals,
 					},
 				],
@@ -160,23 +163,23 @@ function readManifest(manifestPath: string): LibraryManifest {
 	}
 }
 
-function deriveOutputStem(packageName: string): string {
+function getBundleFileStem(packageName: string): string {
 	const unscoped = packageName.includes('/') ? packageName.slice(packageName.lastIndexOf('/') + 1) : packageName;
 	return unscoped.endsWith('.js') ? unscoped.slice(0, -3) : unscoped;
 }
 
-function deriveContract(manifest: LibraryManifest, root: string, manifestPath: string): DerivedContract {
+function resolveLibraryBuildLayout(manifest: LibraryManifest, root: string, manifestPath: string): LibraryBuildLayout {
 	const packageName = requireNonEmptyString(manifest.name, 'package.json#name', manifestPath);
 	const version = requireNonEmptyString(manifest.version, 'package.json#version', manifestPath);
-	const outputStem = deriveOutputStem(packageName);
-	const entry = path.join(root, 'src', 'index.ts');
+	const outputStem = getBundleFileStem(packageName);
+	const entryPath = path.join(root, 'src', 'index.ts');
 	const esmFileName = `${outputStem}.esm.js`;
 	const umdFileName = `${outputStem}.umd.js`;
 	const expectedEsm = `./dist/${esmFileName}`;
 	const expectedUmd = `./dist/${umdFileName}`;
 
-	if (!existsSync(entry)) {
-		throw new Error(`@textmode/build: expected library entry ${entry}.`);
+	if (!existsSync(entryPath)) {
+		throw new Error(`@textmode/build: expected library entry ${entryPath}.`);
 	}
 
 	assertManifestField(manifest.main, expectedUmd, 'package.json#main', manifestPath);
@@ -193,9 +196,9 @@ function deriveContract(manifest: LibraryManifest, root: string, manifestPath: s
 	assertManifestField(exportRecord.require, expectedUmd, 'package.json#exports["."].require', manifestPath);
 
 	return {
-		entry,
+		entryPath,
 		esmFileName,
-		externalTextmode: Object.hasOwn(manifest.peerDependencies ?? {}, TEXTMODE_PEER),
+		hasTextmodePeer: Object.hasOwn(manifest.peerDependencies ?? {}, TEXTMODE_PEER),
 		packageName,
 		umdFileName,
 		version,

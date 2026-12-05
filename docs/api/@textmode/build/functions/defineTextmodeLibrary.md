@@ -24,6 +24,14 @@ Create the standard ESM and UMD Vite build configuration for a `textmode.js` lib
 
 Vite configuration object.
 
+## Throws
+
+If the library entry or package manifest cannot be loaded or the manifest does not match the output layout.
+
+## Throws
+
+If the global name or plugin list is invalid.
+
 ## Example
 
 ```ts

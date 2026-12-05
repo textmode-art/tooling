@@ -1,4 +1,5 @@
-export function rewriteHostIdentifiers(code: string, lookup: (name: string) => string | undefined): string {
+/** Rewrite host uniform and attribute references using names already assigned to shaders. */
+export function rewriteHostShaderIdentifiers(code: string, lookup: (name: string) => string | undefined): string {
 	const replaceName = (name: string) => lookup(name) ?? name;
 
 	code = code.replace(/\._setUniform\s*\(\s*(['"])(u_[A-Za-z0-9_]+)\1/g, (match, quote: string, name: string) =>

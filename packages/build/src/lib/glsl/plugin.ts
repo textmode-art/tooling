@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 import type { Plugin } from 'vite';
 
-import { rewriteHostIdentifiers } from './host-rewriter.js';
+import { rewriteHostShaderIdentifiers } from './rewrite-host-shader-identifiers.js';
 import { buildIdentifierMapping, findGLSLDeclaredSymbols, IdentifierObfuscator } from './identifiers.js';
 import { IncludeGraph } from './include-graph.js';
 import { resolveShaderIncludes } from './include-resolver.js';
@@ -52,6 +52,7 @@ function requireStringArray(value: unknown, field: string, allowEmpty = false): 
  *
  * @param options - Shader roots, include roots, preserved symbols, and optional host rewriting settings.
  * @returns Configured Vite plugin instance.
+ * @throws {TypeError} If a root list or symbol option has an invalid shape.
  * @example
  * ```ts
  * import { defineTextmodeLibrary, textmodeGlsl } from '@textmode/build';
@@ -98,6 +99,13 @@ export function textmodeGlsl(options: TextmodeGlslOptions): Plugin {
 	let includeRoots: string[] = [];
 	let hostRoots: string[] = [];
 
+	function refreshShaderIncludes(source: string, shaderPath: string) {
+		includeGraph.clearParent(shaderPath);
+		return resolveShaderIncludes(source, shaderPath, includeRoots, (parent, child) =>
+			includeGraph.record(parent, child)
+		);
+	}
+
 	return {
 		name: 'textmode-glsl',
 		enforce: 'pre',
@@ -112,6 +120,7 @@ export function textmodeGlsl(options: TextmodeGlslOptions): Plugin {
 		},
 
 		async buildStart() {
+			// Seed one mapping before transforming shaders or their host-side references.
 			await indexShaderRoots(
 				[...new Set([...shaderRoots, ...includeRoots])],
 				includeRoots,
@@ -127,13 +136,11 @@ export function textmodeGlsl(options: TextmodeGlslOptions): Plugin {
 				return undefined;
 			}
 
-			const code = await readFile(file, 'utf8');
-			includeGraph.clearParent(file);
-			const resolved = await resolveShaderIncludes(code, file, includeRoots, (parent, child) =>
-				includeGraph.record(parent, child)
-			);
-			buildIdentifierMapping(resolved.expandedCode, obfuscator);
+			const source = await readFile(file, 'utf8');
+			const resolvedIncludes = await refreshShaderIncludes(source, file);
+			buildIdentifierMapping(resolvedIncludes.expandedCode, obfuscator);
 
+			// A changed include can affect shaders that reference it through other includes.
 			const parents = new Set<string>();
 			includeGraph.collectParents(file, parents);
 			if (parents.size === 0) {
@@ -158,16 +165,11 @@ export function textmodeGlsl(options: TextmodeGlslOptions): Plugin {
 			const normalizedId = normalizePath(id);
 			const shaderDirectories = [...shaderRoots, ...includeRoots];
 			if (isBareShaderRequest(normalizedId) && isInsideAnyDirectory(normalizedId, shaderDirectories)) {
-				includeGraph.clearParent(normalizedId);
-				const resolvedIncludes = await resolveShaderIncludes(
-					code,
-					normalizedId,
-					includeRoots,
-					(parent, child) => includeGraph.record(parent, child)
-				);
+				const resolvedIncludes = await refreshShaderIncludes(code, normalizedId);
 				resolvedIncludes.includedFiles.forEach((includePath) => this.addWatchFile(includePath));
 
 				const mapping = buildIdentifierMapping(resolvedIncludes.expandedCode, obfuscator);
+				// Preserve declarations shared with other shader segments that are minified separately.
 				const isSharedInclude = includeGraph.hasParent(normalizedId);
 				const boundarySymbols = isSharedInclude
 					? findGLSLDeclaredSymbols(resolvedIncludes.expandedCode)
@@ -189,7 +191,7 @@ export function textmodeGlsl(options: TextmodeGlslOptions): Plugin {
 				hostFilePattern.test(normalizedId) &&
 				isInsideAnyDirectory(normalizedId, hostRoots)
 			) {
-				const updated = rewriteHostIdentifiers(code, (name) => obfuscator.lookup(name));
+				const updated = rewriteHostShaderIdentifiers(code, (name) => obfuscator.lookup(name));
 				return updated === code ? null : { code: updated, map: null };
 			}
 			return null;

@@ -14,6 +14,7 @@ export function createShaderMinifier(preservedSymbols: readonly string[]): GlslM
 	});
 }
 
+/** Minify a shader segment or keep its mapped source when the minifier fails. */
 export async function runShaderMinifier(source: string, id: string, minifier: GlslMinify): Promise<string> {
 	if (!source.trim()) {
 		return '';

@@ -24,6 +24,10 @@ Create the shared Vite plugin for loading, composing, minifying, and coordinatin
 
 Configured Vite plugin instance.
 
+## Throws
+
+If a root list or symbol option has an invalid shape.
+
 ## Example
 
 ```ts
