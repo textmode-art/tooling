@@ -8,7 +8,7 @@ import {
 	findDeclarationDocTags,
 	sanitizeDeclarationDocTags,
 	stripDeclarationDocTags,
-} from '../src/internal/declaration-doc-tags.mjs';
+} from '../src/internal/declaration-doc-tags.js';
 
 describe('declaration documentation tag sanitizer', () => {
 	it('removes category tags and their multiline payloads while preserving supported documentation', () => {

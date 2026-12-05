@@ -1,27 +1,56 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const STRIPPED_DECLARATION_DOC_TAGS = ['category', 'categoryDescription'];
+/**
+ * TypeDoc JSDoc tags stripped from emitted declaration files.
+ */
+export const STRIPPED_DECLARATION_DOC_TAGS: readonly string[] = ['category', 'categoryDescription'];
 
 const DECLARATION_FILE_PATTERN = /\.d\.(?:ts|mts|cts)$/;
 const TAG_PATTERN = new RegExp(`^@(?:${STRIPPED_DECLARATION_DOC_TAGS.join('|')})(?=\\s|$)`);
 const ANY_TAG_PATTERN = /^@[A-Za-z][A-Za-z0-9_-]*(?=\s|$)/;
 
-function splitLines(text) {
+/**
+ * Result returned after stripping prohibited TypeDoc tags from a source string.
+ */
+export interface StripDeclarationDocTagsResult {
+	/** Updated declaration source text. */
+	code: string;
+	/** Total number of prohibited tags removed. */
+	removedTags: number;
+}
+
+/**
+ * Result returned after sanitizing all declaration files in a directory.
+ */
+export interface SanitizeDeclarationDocTagsResult {
+	/** Absolute paths of files that were modified on disk. */
+	changedFiles: string[];
+	/** Total number of prohibited tags removed across all files. */
+	removedTags: number;
+}
+
+interface ActiveFence {
+	character: string;
+	length: number;
+}
+
+function splitLines(text: string): string[] {
 	const lines = text.match(/.*(?:\r\n|\n|\r|$)/g) ?? [];
 	return lines.filter((line) => line.length > 0);
 }
 
-function docLineBody(line) {
+function docLineBody(line: string): string {
 	const match = /^(\s*\*?[ \t]*)(.*?)(\r\n|\n|\r)?$/.exec(line);
 	return match ? match[2] : line;
 }
 
-function updateFence(line, activeFence) {
+function updateFence(line: string, activeFence: ActiveFence | null): ActiveFence | null {
 	const match = /^(`{3,}|~{3,})(.*)$/.exec(docLineBody(line).trimStart());
 	if (!match) return activeFence;
 
-	const [marker, suffix] = match.slice(1);
+	const marker = match[1];
+	const suffix = match[2];
 	if (!activeFence) return { character: marker[0], length: marker.length };
 	if (marker[0] === activeFence.character && marker.length >= activeFence.length && suffix.trim().length === 0) {
 		return null;
@@ -29,16 +58,16 @@ function updateFence(line, activeFence) {
 	return activeFence;
 }
 
-function categoryTag(line) {
+function categoryTag(line: string): boolean {
 	return TAG_PATTERN.test(docLineBody(line).trimStart());
 }
 
-function anyTag(line) {
+function anyTag(line: string): boolean {
 	return ANY_TAG_PATTERN.test(docLineBody(line).trimStart());
 }
 
-function compactBlankLines(lines) {
-	const compacted = [];
+function compactBlankLines(lines: string[]): string[] {
+	const compacted: string[] = [];
 	let previousWasBlank = false;
 	for (const line of lines) {
 		const blank = docLineBody(line).trim().length === 0;
@@ -49,9 +78,9 @@ function compactBlankLines(lines) {
 	return compacted;
 }
 
-function stripTagsFromJsDocContent(content) {
-	const retained = [];
-	let activeFence = null;
+function stripTagsFromJsDocContent(content: string): { content: string; removedTags: number } {
+	const retained: string[] = [];
+	let activeFence: ActiveFence | null = null;
 	let removingTagContent = false;
 	let removedTags = 0;
 
@@ -83,7 +112,30 @@ function stripTagsFromJsDocContent(content) {
 	};
 }
 
-function transformJsDocComments(source, transform) {
+function findCommentEnd(source: string, start: number): number {
+	const closingIndex = source.indexOf('*/', start);
+	return closingIndex === -1 ? source.length : closingIndex + 2;
+}
+
+function findLineEnd(source: string, start: number): number {
+	const lineBreak = source.slice(start).search(/[\r\n]/);
+	return lineBreak === -1 ? source.length : start + lineBreak;
+}
+
+function skipQuotedText(source: string, start: number, quote: string): number {
+	let index = start + 1;
+	while (index < source.length) {
+		if (source[index] === '\\') {
+			index += 2;
+			continue;
+		}
+		index += 1;
+		if (source[index - 1] === quote) break;
+	}
+	return index;
+}
+
+function transformJsDocComments(source: string, transform: (comment: string) => string): string {
 	let output = '';
 	let index = 0;
 
@@ -115,30 +167,7 @@ function transformJsDocComments(source, transform) {
 	return output;
 }
 
-function findCommentEnd(source, start) {
-	const closingIndex = source.indexOf('*/', start);
-	return closingIndex === -1 ? source.length : closingIndex + 2;
-}
-
-function findLineEnd(source, start) {
-	const lineBreak = source.slice(start).search(/[\r\n]/);
-	return lineBreak === -1 ? source.length : start + lineBreak;
-}
-
-function skipQuotedText(source, start, quote) {
-	let index = start + 1;
-	while (index < source.length) {
-		if (source[index] === '\\') {
-			index += 2;
-			continue;
-		}
-		index += 1;
-		if (source[index - 1] === quote) break;
-	}
-	return index;
-}
-
-function declarationFiles(directory, files = []) {
+function declarationFiles(directory: string, files: string[] = []): string[] {
 	if (!fs.existsSync(directory)) return files;
 	for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
 		if (entry.isSymbolicLink()) continue;
@@ -152,7 +181,13 @@ function declarationFiles(directory, files = []) {
 	return files.sort();
 }
 
-export function stripDeclarationDocTags(source) {
+/**
+ * Strip TypeDoc category tags (`@category` and `@categoryDescription`) from JSDoc blocks in declaration source text.
+ *
+ * @param source - Declaration file source text.
+ * @returns The transformed source text and the count of removed tags.
+ */
+export function stripDeclarationDocTags(source: string): StripDeclarationDocTagsResult {
 	let removedTags = 0;
 	const code = transformJsDocComments(source, (comment) => {
 		const { content, removedTags: removed } = stripTagsFromJsDocContent(comment.slice(3, -2));
@@ -162,12 +197,20 @@ export function stripDeclarationDocTags(source) {
 	return { code, removedTags };
 }
 
-export function findDeclarationDocTags(source) {
-	const found = [];
+/**
+ * Find prohibited TypeDoc category tags remaining in declaration JSDoc comments.
+ *
+ * @param source - Declaration file source text.
+ * @returns List of discovered tag names (such as `@category`).
+ */
+export function findDeclarationDocTags(source: string): string[] {
+	const found: string[] = [];
 	transformJsDocComments(source, (comment) => {
-		let activeFence = null;
+		let activeFence: ActiveFence | null = null;
 		for (const line of splitLines(comment.slice(3, -2))) {
-			if (!activeFence && categoryTag(line)) found.push(docLineBody(line).trimStart().split(/\s/, 1)[0]);
+			if (!activeFence && categoryTag(line)) {
+				found.push(docLineBody(line).trimStart().split(/\s/, 1)[0]);
+			}
 			activeFence = updateFence(line, activeFence);
 		}
 		return comment;
@@ -175,8 +218,15 @@ export function findDeclarationDocTags(source) {
 	return found;
 }
 
-export function sanitizeDeclarationDocTags(directory) {
-	const changedFiles = [];
+/**
+ * Recursively sanitize emitted `.d.ts`, `.d.mts`, and `.d.cts` files under a directory.
+ *
+ * @param directory - Directory containing emitted declaration files.
+ * @returns The modified file paths and total count of removed tags.
+ * @throws {Error} When prohibited tags remain after sanitization.
+ */
+export function sanitizeDeclarationDocTags(directory: string): SanitizeDeclarationDocTagsResult {
+	const changedFiles: string[] = [];
 	let removedTags = 0;
 
 	for (const filePath of declarationFiles(directory)) {

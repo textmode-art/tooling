@@ -1,14 +1,15 @@
 import { spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-const temporaryDirectories = [];
-const cliPath = path.resolve(new URL('../src/cli/textmode-types.mjs', import.meta.url).pathname);
-const browserPreset = path.resolve(new URL('../browser-library.json', import.meta.url).pathname);
+const temporaryDirectories: string[] = [];
+const cliPath = fileURLToPath(new URL('../dist/cli/textmode-types.js', import.meta.url));
+const browserPreset = fileURLToPath(new URL('../browser-library.json', import.meta.url));
 const require = createRequire(import.meta.url);
 const typescriptRoot = path.dirname(require.resolve('typescript/package.json'));
 
@@ -30,6 +31,7 @@ function createFixture({ stripInternal = true, unclaimed = false } = {}) {
 			types: './dist/types/index.d.ts',
 			exports: {
 				'.': { types: './dist/types/index.d.ts', import: './dist/fixture.esm.js' },
+				'./package.json': './package.json',
 			},
 		})
 	);
@@ -55,7 +57,7 @@ export const internalValue = 1;
  * @see {@link publicValue}
  */
 export const publicValue = 2;
-export { nestedValue } from './nested/value';
+export { nestedValue } from './nested/value.js';
 `
 	);
 	fs.writeFileSync(
@@ -72,17 +74,17 @@ export const nestedValue = 3;
 	);
 	fs.writeFileSync(
 		path.join(root, 'src', 'index.test.ts'),
-		`import { publicValue } from './index';
+		`import { publicValue } from './index.js';
 const checked: number = publicValue;
 void checked;
 `
 	);
-	fs.writeFileSync(path.join(root, 'tests', 'consumer.test.ts'), `import '../src/index';\n`);
+	fs.writeFileSync(path.join(root, 'tests', 'consumer.test.ts'), `import '../src/index.js';\n`);
 	if (unclaimed) fs.writeFileSync(path.join(root, 'vite.config.ts'), 'export default {};\n');
 	return root;
 }
 
-function addPackageBackReference(root) {
+function addPackageBackReference(root: string) {
 	const dependencyRoot = path.join(root, 'node_modules', 'fixture-extension');
 	fs.mkdirSync(dependencyRoot, { recursive: true });
 	fs.writeFileSync(
@@ -134,7 +136,7 @@ export interface PublicValue {
 	fs.writeFileSync(manifestPath, JSON.stringify(manifest));
 }
 
-function run(root, command) {
+function run(root: string, command: string) {
 	return spawnSync(process.execPath, [cliPath, command, '--cwd', root], { encoding: 'utf8' });
 }
 

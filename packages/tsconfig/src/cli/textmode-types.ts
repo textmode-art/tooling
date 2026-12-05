@@ -11,12 +11,24 @@ import {
 	describeProject,
 	resolveProject,
 	verifyDeclarations,
-} from '../internal/project.mjs';
+} from '../internal/project.js';
 
-const PACKAGE_JSON = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
-const COMMANDS = new Set(['check', 'build', 'verify', 'show-config']);
+const PACKAGE_JSON = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+	version: string;
+};
+const COMMANDS = new Set(['check', 'build', 'verify', 'show-config'] as const);
+type Command = 'check' | 'build' | 'verify' | 'show-config';
 
-function printHelp() {
+type ParsedCli =
+	| { action: 'help' }
+	| { action: 'version' }
+	| {
+			action: 'run';
+			command: Command;
+			values: { cwd?: string; project?: string; help?: boolean; version?: boolean };
+	  };
+
+function printHelp(): void {
 	console.log(`@textmode/tsconfig ${PACKAGE_JSON.version}`);
 	console.log('');
 	console.log('Usage: textmode-types <command> [options]');
@@ -31,10 +43,10 @@ function printHelp() {
 	console.log('  --cwd <dir>       Project root containing package.json');
 	console.log('  --project <file>  TypeScript config relative to the project root');
 	console.log('  --help, -h        Show help');
-	console.log('  --version         Show version');
+	console.log('  --version, -v     Show version');
 }
 
-function parseCli(argv) {
+function parseCli(argv: string[]): ParsedCli {
 	const parsed = parseArgs({
 		args: argv,
 		allowPositionals: true,
@@ -43,20 +55,21 @@ function parseCli(argv) {
 			cwd: { type: 'string' },
 			project: { type: 'string' },
 			help: { type: 'boolean', short: 'h' },
-			version: { type: 'boolean' },
+			version: { type: 'boolean', short: 'v' },
 		},
 	});
 	if (parsed.values.version) return { action: 'version' };
 	if (parsed.values.help && parsed.positionals.length === 0) return { action: 'help' };
-	if (parsed.positionals.length !== 1 || !COMMANDS.has(parsed.positionals[0])) {
+	const command = parsed.positionals[0] as Command | undefined;
+	if (parsed.positionals.length !== 1 || !command || !COMMANDS.has(command)) {
 		throw new ProjectError('Expected one command: check, build, verify, or show-config.');
 	}
 	if (parsed.values.help) return { action: 'help' };
-	return { action: 'run', command: parsed.positionals[0], values: parsed.values };
+	return { action: 'run', command, values: parsed.values };
 }
 
-function run(argv) {
-	let cli;
+function run(argv: string[]): void {
+	let cli: ParsedCli;
 	try {
 		cli = parseCli(argv);
 	} catch (error) {
