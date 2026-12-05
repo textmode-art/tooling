@@ -1,15 +1,15 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-const temporaryDirectories = [];
-const cliPath = fileURLToPath(new URL('../src/cli/textmode-release.mjs', import.meta.url));
+const temporaryDirectories: string[] = [];
+const cliPath = fileURLToPath(new URL('../dist/cli/textmode-release.js', import.meta.url));
 
-function createRepository() {
+function createRepository(): string {
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'textmode-hooks-'));
 	temporaryDirectories.push(directory);
 	execFileSync('git', ['init'], { cwd: directory });

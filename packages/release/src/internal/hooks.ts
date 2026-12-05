@@ -1,22 +1,26 @@
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-
-import { resolveEngine } from './engines.mjs';
 
 const MANAGED_MARKER = '# textmode-tooling managed hook';
-const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-function runGit(args, cwd) {
+const PRE_PUSH_BODY = `branch="$(git rev-parse --abbrev-ref HEAD)"
+
+if [ "$branch" = "dev" ] || [ "$branch" = "beta" ] || [ "$branch" = "main" ]; then
+  echo "Direct pushes to '$branch' are not allowed. Open a pull request to dev, then promote dev -> beta -> main."
+  exit 1
+fi
+`;
+
+function runGit(args: string[], cwd: string): SpawnSyncReturns<string> {
 	return spawnSync('git', args, {
 		cwd,
 		encoding: 'utf8',
 	});
 }
 
-function removeLegacyHuskyHookPath(cwd) {
+function removeLegacyHuskyHookPath(cwd: string): boolean {
 	const configuredHookPath = runGit(['config', '--local', '--get', 'core.hooksPath'], cwd);
 	if (configuredHookPath.status !== 0) {
 		return true;
@@ -37,17 +41,15 @@ function removeLegacyHuskyHookPath(cwd) {
 	return true;
 }
 
-function gitHooksDir(cwd) {
+function gitHooksDir(cwd: string): string | undefined {
 	const result = runGit(['rev-parse', '--git-common-dir'], cwd);
-
 	if (result.status !== 0) {
 		return undefined;
 	}
-
 	return path.resolve(cwd, result.stdout.trim(), 'hooks');
 }
 
-function writeHook(hooksDir, hookName, source) {
+function writeHook(hooksDir: string, hookName: string, source: string): void {
 	const targetPath = path.join(hooksDir, hookName);
 	if (fs.existsSync(targetPath) && !fs.readFileSync(targetPath, 'utf8').includes(MANAGED_MARKER)) {
 		console.warn(`Skipping existing unmanaged Git hook: ${targetPath}`);
@@ -59,36 +61,31 @@ function writeHook(hooksDir, hookName, source) {
 	console.log(`Installed Git hook: ${hookName}`);
 }
 
-export function installGitHooks({ cwd = process.cwd() } = {}) {
+/**
+ * Install portable managed Git hooks (`commit-msg`, `pre-commit`, and `pre-push`) in a Git repository.
+ *
+ * @param options - Working directory options.
+ * @param options.cwd - Git repository directory.
+ * @returns `true` when hooks were installed or intentionally skipped outside Git; `false` when blocked by an external `core.hooksPath`.
+ */
+export function installGitHooks(options: { cwd?: string } = {}): boolean {
+	const cwd = options.cwd ?? process.cwd();
 	if (!removeLegacyHuskyHookPath(cwd)) {
-		return;
+		return false;
 	}
 
 	const hooksDir = gitHooksDir(cwd);
 	if (!hooksDir) {
 		console.log('Skipping Git hook installation outside a Git worktree.');
-		return;
+		return true;
 	}
 
 	fs.mkdirSync(hooksDir, { recursive: true });
 
-	const nodeBinDir = path.dirname(process.execPath);
-	const hookPrologue = `PATH="${nodeBinDir}:./node_modules/.bin:$PATH"\nexport PATH`;
+	const hookPrologue = 'PATH="./node_modules/.bin:$PATH"\nexport PATH';
 
-	const commitlintBin = resolveEngine('@commitlint/cli', 'commitlint');
-	const lintStagedBin = resolveEngine('lint-staged', 'lint-staged');
-	const commitlintConfig = path.join(packageRoot, 'commitlint.config.cjs');
-	const lintStagedConfig = path.join(packageRoot, 'lint-staged.config.cjs');
-
-	writeHook(
-		hooksDir,
-		'commit-msg',
-		`${hookPrologue}\nnode "${commitlintBin}" --config "${commitlintConfig}" --edit "$1"`
-	);
-	writeHook(hooksDir, 'pre-commit', `${hookPrologue}\nnode "${lintStagedBin}" --config "${lintStagedConfig}"`);
-	writeHook(
-		hooksDir,
-		'pre-push',
-		`${hookPrologue}\n${fs.readFileSync(path.join(packageRoot, 'src/husky/pre-push'), 'utf8')}`
-	);
+	writeHook(hooksDir, 'commit-msg', `${hookPrologue}\nexec textmode-release hook commit-msg "$1"\n`);
+	writeHook(hooksDir, 'pre-commit', `${hookPrologue}\nexec textmode-release hook pre-commit\n`);
+	writeHook(hooksDir, 'pre-push', `${hookPrologue}\n${PRE_PUSH_BODY}`);
+	return true;
 }

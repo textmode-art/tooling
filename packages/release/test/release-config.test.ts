@@ -1,22 +1,26 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { createReleaseConfig, githubAssetsFromPackageJson, releaseConfig } from '../index.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { createReleaseConfig, githubAssetsFromPackageJson, releaseConfig, type ReleaseConfig } from '../src/index.js';
 
 const originalCwd = process.cwd();
-const temporaryDirectories = [];
+const temporaryDirectories: string[] = [];
 
-function withPackageFixture(packageJson) {
+function withPackageFixture(packageJson: Record<string, unknown>): void {
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'textmode-release-config-'));
 	temporaryDirectories.push(directory);
 	fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify(packageJson));
 	process.chdir(directory);
 }
 
-function githubPlugin(config) {
-	return config.plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === '@semantic-release/github');
+function githubPlugin(config: ReleaseConfig): [string, Record<string, unknown>] {
+	return config.plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === '@semantic-release/github') as [
+		string,
+		Record<string, unknown>,
+	];
 }
 
 afterEach(() => {
@@ -72,7 +76,7 @@ describe('createReleaseConfig GitHub release mode', () => {
 		const config = createReleaseConfig({ githubRelease: 'published' });
 		expect(githubPlugin(config)[1].draftRelease).toBe(true);
 		expect(warn).toHaveBeenCalledTimes(1);
-		expect(warn.mock.calls[0][0]).toContain('unknown textmodeRelease.githubRelease value');
+		expect(String(warn.mock.calls[0][0])).toContain('unknown textmodeRelease.githubRelease value');
 	});
 
 	it('keeps the draft default when the package.json has no textmodeRelease field', () => {

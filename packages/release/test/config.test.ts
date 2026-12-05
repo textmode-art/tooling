@@ -6,7 +6,12 @@ import {
 	githubAssetsFromPackageJson,
 	lintStagedConfig,
 	releaseConfig,
-} from '../index.js';
+} from '../src/index.js';
+
+function findGithubPlugin(plugins: unknown[]): [string, Record<string, unknown>] {
+	const entry = plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === '@semantic-release/github');
+	return entry as [string, Record<string, unknown>];
+}
 
 describe('@textmode/release configuration', () => {
 	it('exports the shared release config', () => {
@@ -19,17 +24,13 @@ describe('@textmode/release configuration', () => {
 
 	it('creates a release config with explicit GitHub assets', () => {
 		const config = createReleaseConfig({ githubAssets: ['dist/example.esm.js'] });
-		const githubPlugin = config.plugins.find(
-			(plugin) => Array.isArray(plugin) && plugin[0] === '@semantic-release/github'
-		);
+		const githubPlugin = findGithubPlugin(config.plugins);
 		expect(githubPlugin[1].assets).toEqual(['dist/example.esm.js']);
 		expect(githubPlugin[1].draftRelease).toBe(true);
 	});
 
 	it('publishes GitHub releases as drafts by default', () => {
-		const githubPlugin = releaseConfig.plugins.find(
-			(plugin) => Array.isArray(plugin) && plugin[0] === '@semantic-release/github'
-		);
+		const githubPlugin = findGithubPlugin(releaseConfig.plugins);
 		expect(githubPlugin[1].draftRelease).toBe(true);
 	});
 
@@ -48,15 +49,16 @@ describe('@textmode/release configuration', () => {
 	});
 
 	it('exposes the commitlint rules', () => {
+		const rules = commitlintConfig.rules as Record<string, unknown[]>;
 		expect(commitlintConfig.extends).toEqual(['@commitlint/config-conventional']);
-		expect(commitlintConfig.rules['type-enum'][0]).toBe(2);
-		expect(commitlintConfig.rules['header-max-length']).toEqual([2, 'always', 100]);
-		expect(commitlintConfig.rules['subject-case']).toEqual([0]);
+		expect(rules['type-enum'][0]).toBe(2);
+		expect(rules['header-max-length']).toEqual([2, 'always', 100]);
+		expect(rules['subject-case']).toEqual([0]);
 	});
 
 	it('exposes the lint-staged config with an absolute release binary path', () => {
-		const task = lintStagedConfig['*'];
-		expect(task).toContain('textmode-release.mjs');
+		const task = String(lintStagedConfig['*']);
+		expect(task).toContain('textmode-release.js');
 		expect(task).toContain('format-staged');
 		expect(task).toMatch(/^node "/u);
 		expect(task).not.toContain('textmode-lint format');

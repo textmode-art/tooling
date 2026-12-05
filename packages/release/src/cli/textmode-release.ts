@@ -5,15 +5,19 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-import { runEngine } from '../internal/engines.mjs';
-import { installGitHooks } from '../internal/hooks.mjs';
+import { runEngine } from '../internal/engines.js';
+import { installGitHooks } from '../internal/hooks.js';
 
-const PACKAGE_JSON = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+const PACKAGE_JSON = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+	version: string;
+};
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-const COMMANDS = new Set(['release', 'hooks', 'format-staged']);
+type Command = 'release' | 'hooks' | 'format-staged' | 'hook';
 
-function printGeneralHelp() {
+const COMMANDS = new Set<Command>(['release', 'hooks', 'format-staged', 'hook']);
+
+function printGeneralHelp(): void {
 	console.log(`@textmode/release ${PACKAGE_JSON.version}`);
 	console.log('');
 	console.log('Usage: textmode-release <command> [options]');
@@ -31,18 +35,27 @@ function printGeneralHelp() {
 	console.log('Every argument after the release command is forwarded to semantic-release.');
 }
 
-function printCommandHelp(command) {
-	const usage = {
+function printCommandHelp(command: Command): void {
+	const usage: Record<Command, string> = {
 		release: 'textmode-release release [args...]',
 		hooks: 'textmode-release hooks',
 		'format-staged': 'textmode-release format-staged [files...]',
+		hook: 'textmode-release hook <commit-msg|pre-commit> [args...]',
 	};
 	console.log(`Usage: ${usage[command]}`);
 }
 
-function parseArgv(argv) {
-	const values = { cwd: undefined, help: false, version: false };
-	const rest = [];
+function parseArgv(argv: string[]): {
+	command: Command | undefined;
+	forwarded: string[];
+	values: { cwd: string | undefined; help: boolean; version: boolean };
+} {
+	const values: { cwd: string | undefined; help: boolean; version: boolean } = {
+		cwd: undefined,
+		help: false,
+		version: false,
+	};
+	const rest: string[] = [];
 	let commandSeen = false;
 
 	for (let index = 0; index < argv.length; index += 1) {
@@ -71,23 +84,24 @@ function parseArgv(argv) {
 		rest.push(arg);
 	}
 
-	const [command, ...forwarded] = rest;
-	if (command !== undefined && !COMMANDS.has(command)) {
-		throw new Error(`Unknown command "${command}".`);
+	const [rawCommand, ...forwarded] = rest;
+	if (rawCommand !== undefined && !COMMANDS.has(rawCommand as Command)) {
+		throw new Error(`Unknown command "${rawCommand}".`);
 	}
-	if (command !== 'release' && command !== 'format-staged' && forwarded.length > 0) {
+	const command = rawCommand as Command | undefined;
+	if (command === 'hooks' && forwarded.length > 0) {
 		throw new Error(`The ${command} command does not accept arguments.`);
 	}
 
 	return { command, forwarded, values };
 }
 
-function runRelease(forwarded, cwd) {
-	const releaseConfig = path.join(PACKAGE_ROOT, 'src', 'lib', 'release-config.js');
+function runRelease(forwarded: string[], cwd: string): number {
+	const releaseConfig = path.join(PACKAGE_ROOT, 'dist', 'lib', 'release-config-cli.js');
 	return runEngine('semantic-release', 'semantic-release', ['--extends', releaseConfig, ...forwarded], { cwd });
 }
 
-function runFormatStaged(files, cwd) {
+function runFormatStaged(files: string[], cwd: string): number {
 	if (files.length === 0) {
 		console.error('format-staged requires at least one staged file.');
 		return 2;
@@ -95,7 +109,28 @@ function runFormatStaged(files, cwd) {
 	return runEngine('@textmode/lint', 'textmode-lint', ['format', ...files], { cwd });
 }
 
-function main(argv) {
+function runManagedHook(args: string[], cwd: string): number {
+	const [hookName, ...hookArgs] = args;
+	if (hookName === 'commit-msg') {
+		const commitlintConfig = path.join(PACKAGE_ROOT, 'commitlint.config.cjs');
+		const messageFile = hookArgs[0];
+		if (!messageFile) {
+			console.error('commit-msg hook requires a commit message file path.');
+			return 2;
+		}
+		return runEngine('@commitlint/cli', 'commitlint', ['--config', commitlintConfig, '--edit', messageFile], {
+			cwd,
+		});
+	}
+	if (hookName === 'pre-commit') {
+		const lintStagedConfig = path.join(PACKAGE_ROOT, 'lint-staged.config.cjs');
+		return runEngine('lint-staged', 'lint-staged', ['--config', lintStagedConfig, ...hookArgs], { cwd });
+	}
+	console.error(`Unknown hook "${hookName ?? ''}". Expected "commit-msg" or "pre-commit".`);
+	return 2;
+}
+
+function main(argv: string[]): number {
 	let parsed;
 	try {
 		parsed = parseArgv(argv);
@@ -128,11 +163,11 @@ function main(argv) {
 		case 'release':
 			return runRelease(forwarded, cwd);
 		case 'hooks':
-			return installGitHooks({ cwd }) === false ? 1 : 0;
+			return installGitHooks({ cwd }) ? 0 : 1;
 		case 'format-staged':
 			return runFormatStaged(forwarded, cwd);
-		default:
-			return 2;
+		case 'hook':
+			return runManagedHook(forwarded, cwd);
 	}
 }
 
