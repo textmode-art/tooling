@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img alt="@textmode/build — build textmode with vite and vitest" src=".github/assets/readme-og.png" />
+<img alt="@textmode/build — build textmode with vite and vitest" src="https://raw.githubusercontent.com/textmode-art/tooling/main/packages/build/.github/assets/readme-og.png" />
 
-| [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/) [![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
+| [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/) [![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
 | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 
 </div>
@@ -146,23 +146,23 @@ is provided.
 
 `@textmode/build` works with the following textmode-tooling packages:
 
-| Package                                       | Relationship                                                |
-| --------------------------------------------- | ----------------------------------------------------------- |
-| [`@textmode/release`](../release/README.md)   | Publishes artifacts produced by this package's `build` script |
-| [`@textmode/tsconfig`](../tsconfig/README.md) | Library builds compile against the shared TypeScript policy |
+| Package | Relationship |
+| --- | --- |
+| [`@textmode/release`](https://github.com/textmode-art/tooling/tree/main/packages/release) | Publishes artifacts produced by this package's `build` script |
+| [`@textmode/tsconfig`](https://github.com/textmode-art/tooling/tree/main/packages/tsconfig) | Library builds compile against the shared TypeScript policy |
 
 ## License
 
-The `@textmode/build` package is licensed under the [CC0 1.0 Universal](./LICENSE).
+The `@textmode/build` package is licensed under the [MIT License](https://github.com/textmode-art/tooling/blob/main/LICENSE).
 
 ## Acknowledgements
 
 - **[Vite](https://vitejs.dev/)**
-    - The bundler and dev server behind `textmode-build build`, `dev`, and `preview`.
-    - License: [MIT](https://github.com/vitejs/vite/blob/main/LICENSE).
+  - The bundler and dev server behind `textmode-build build`, `dev`, and `preview`.
+  - License: [MIT](https://github.com/vitejs/vite/blob/main/LICENSE).
 - **[Vitest](https://vitest.dev/)**
-    - The test runner behind `textmode-build test` and `test:watch`.
-    - License: [MIT](https://github.com/vitest-dev/vitest/blob/main/LICENSE).
+  - The test runner behind `textmode-build test` and `test:watch`.
+  - License: [MIT](https://github.com/vitest-dev/vitest/blob/main/LICENSE).
 - **[`glsl-minify`](https://github.com/mapwhit/glsl-minify)**
-    - The GLSL minifier used by the shared plugin.
-    - License: [MIT](https://github.com/mapwhit/glsl-minify/blob/main/LICENSE).
+  - The GLSL minifier used by the shared plugin.
+  - License: [MIT](https://github.com/mapwhit/glsl-minify/blob/main/LICENSE).

@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a defect in one of the @textmode/* tooling packages.
+labels: ['bug']
+body:
+    - type: dropdown
+      id: package
+      attributes:
+          label: Package
+          options:
+              - '@textmode/build'
+              - '@textmode/docs'
+              - '@textmode/lint'
+              - '@textmode/release'
+              - '@textmode/tsconfig'
+              - Workspace / other
+      validations:
+          required: true
+    - type: input
+      id: version
+      attributes:
+          label: Package version
+          placeholder: e.g. 0.4.3
+      validations:
+          required: true
+    - type: input
+      id: environment
+      attributes:
+          label: Environment
+          description: Node.js version, package manager, and operating system.
+          placeholder: e.g. Node 24.19.0, pnpm 10.34.5, macOS 15
+      validations:
+          required: true
+    - type: textarea
+      id: description
+      attributes:
+          label: What happened?
+          description: Describe the expected behavior and actual behavior.
+      validations:
+          required: true
+    - type: textarea
+      id: reproduction
+      attributes:
+          label: Reproduction steps
+          description: Minimal steps, command, or repository link to reproduce the issue.
+      validations:
+          required: true

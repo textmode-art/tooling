@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img alt="@textmode/lint — lint textmode everywhere" src=".github/assets/readme-og.png" />
+<img alt="@textmode/lint — lint textmode everywhere" src="https://raw.githubusercontent.com/textmode-art/tooling/main/packages/lint/.github/assets/readme-og.png" />
 
-| [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![ESLint](https://img.shields.io/badge/ESLint-4B32C3?logo=eslint&logoColor=white)](https://eslint.org/) [![Prettier](https://img.shields.io/badge/Prettier-F7B93E?logo=prettier&logoColor=black)](https://prettier.io/) [![markdownlint](https://img.shields.io/badge/markdownlint-000000?logo=markdownlint&logoColor=white)](https://github.com/DavidAnson/markdownlint) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
+| [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![ESLint](https://img.shields.io/badge/ESLint-4B32C3?logo=eslint&logoColor=white)](https://eslint.org/) [![Prettier](https://img.shields.io/badge/Prettier-F7B93E?logo=prettier&logoColor=black)](https://prettier.io/) [![markdownlint](https://img.shields.io/badge/markdownlint-000000?logo=markdownlint&logoColor=white)](https://github.com/DavidAnson/markdownlint) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
 | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 
 </div>
@@ -129,23 +129,23 @@ and formatter). A project can override or extend it with its own
 
 `@textmode/lint` works with the following textmode-tooling packages:
 
-| Package                                       | Relationship                                                                           |
-| --------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [`@textmode/release`](../release/README.md)   | `textmode-release format-staged` uses `@textmode/lint` for the shared `pre-commit` hook |
-| [`@textmode/tsconfig`](../tsconfig/README.md) | Consumers commonly run type checks alongside lint checks in local package scripts      |
+| Package | Relationship |
+| --- | --- |
+| [`@textmode/release`](https://github.com/textmode-art/tooling/tree/main/packages/release) | `textmode-release format-staged` uses `@textmode/lint` for the shared `pre-commit` hook |
+| [`@textmode/tsconfig`](https://github.com/textmode-art/tooling/tree/main/packages/tsconfig) | Consumers commonly run type checks alongside lint checks in local package scripts |
 
 ## License
 
-The `@textmode/lint` package is licensed under the [CC0 1.0 Universal](./LICENSE).
+The `@textmode/lint` package is licensed under the [MIT License](https://github.com/textmode-art/tooling/blob/main/LICENSE).
 
 ## Acknowledgements
 
 - **[ESLint](https://eslint.org/)**
-    - The linter behind `textmode-lint lint`.
-    - License: [MIT](https://github.com/eslint/eslint/blob/main/LICENSE).
+  - The linter behind `textmode-lint lint`.
+  - License: [MIT](https://github.com/eslint/eslint/blob/main/LICENSE).
 - **[Prettier](https://prettier.io/)**
-    - The formatter behind `textmode-lint format` and `format:check`.
-    - License: [MIT](https://github.com/prettier/prettier/blob/main/LICENSE).
+  - The formatter behind `textmode-lint format` and `format:check`.
+  - License: [MIT](https://github.com/prettier/prettier/blob/main/LICENSE).
 - **[markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2)**
-    - The Markdown linter behind `textmode-lint lint:markdown`.
-    - License: [MIT](https://github.com/DavidAnson/markdownlint-cli2/blob/main/LICENSE).
+  - The Markdown linter behind `textmode-lint lint:markdown`.
+  - License: [MIT](https://github.com/DavidAnson/markdownlint-cli2/blob/main/LICENSE).

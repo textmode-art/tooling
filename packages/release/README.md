@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img alt="@textmode/release — release textmode from one command" src=".github/assets/readme-og.png" />
+<img alt="@textmode/release — release textmode from one command" src="https://raw.githubusercontent.com/textmode-art/tooling/main/packages/release/.github/assets/readme-og.png" />
 
-| [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![semantic-release](https://img.shields.io/badge/semantic--release-494949?logo=semanticrelease&logoColor=white)](https://semantic-release.gitbook.io/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
+| [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![semantic-release](https://img.shields.io/badge/semantic--release-494949?logo=semanticrelease&logoColor=white)](https://semantic-release.gitbook.io/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
 | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 
 </div>
@@ -136,13 +136,13 @@ resolves the `textmode-lint` binary from this package's own dependency graph.
 `@textmode/lint` remains an implementation dependency because the managed
 `pre-commit` hook formats staged files through it:
 
-| Package                                                             | Relationship                                             |
-| ------------------------------------------------------------------- | -------------------------------------------------------- |
-| [`@textmode/lint`](../lint/README.md)                               | Powers `textmode-release format-staged` for the lint-staged hook |
+| Package | Relationship |
+| --- | --- |
+| [`@textmode/lint`](https://github.com/textmode-art/tooling/tree/main/packages/lint) | Powers `textmode-release format-staged` for the lint-staged hook |
 
 ## License
 
-The `@textmode/release` package is licensed under the [CC0 1.0 Universal](./LICENSE).
+The `@textmode/release` package is licensed under the [MIT License](https://github.com/textmode-art/tooling/blob/main/LICENSE).
 
 ## Acknowledgements
 
