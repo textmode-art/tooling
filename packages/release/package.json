@@ -1,6 +1,6 @@
 {
 	"name": "@textmode/release",
-	"version": "0.2.1",
+	"version": "0.3.0",
 	"type": "module",
 	"license": "MIT",
 	"description": "Shared release and Git-hook tooling for the textmode.js ecosystem (semantic-release, commitlint, lint-staged).",
