@@ -2,15 +2,16 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 
+import type { Plugin } from 'vite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { textmodeGlsl } from '../index.js';
+import { textmodeGlsl, type TextmodeGlslOptions } from '../src/index.js';
 
-const temporaryRoots = [];
+const temporaryRoots: string[] = [];
 
 afterEach(() => {
 	while (temporaryRoots.length > 0) {
-		rmSync(temporaryRoots.pop(), { force: true, recursive: true });
+		rmSync(temporaryRoots.pop()!, { force: true, recursive: true });
 	}
 });
 
@@ -22,47 +23,51 @@ function createProject() {
 	return { root, shaderRoot };
 }
 
-function write(path, contents) {
-	mkdirSync(dirname(path), { recursive: true });
-	writeFileSync(path, contents);
-	return path;
+function write(filePath: string, contents: string): string {
+	mkdirSync(dirname(filePath), { recursive: true });
+	writeFileSync(filePath, contents);
+	return filePath;
 }
 
-async function configurePlugin(root, options = {}) {
+async function configurePlugin(root: string, options: Partial<TextmodeGlslOptions> = {}) {
 	const plugin = textmodeGlsl({
 		shaderRoots: ['src/shaders'],
 		...options,
 	});
-	const watched = [];
+	const watched: string[] = [];
 
-	await plugin.configResolved?.({ root });
-	await plugin.buildStart?.call({
-		addWatchFile(file) {
+	const configResolved = plugin.configResolved as ((config: { root: string }) => void) | undefined;
+	const buildStart = plugin.buildStart as
+		((this: { addWatchFile: (file: string) => void }) => Promise<void>) | undefined;
+
+	configResolved?.({ root });
+	await buildStart?.call({
+		addWatchFile(file: string) {
 			watched.push(file);
 		},
 	});
 	return { plugin, watched };
 }
 
-function getHook(plugin, hookName) {
+function getHook<K extends keyof Plugin>(plugin: Plugin, hookName: K): (...args: never[]) => unknown {
 	const hook = plugin[hookName];
 	expect(typeof hook).toBe('function');
 	if (typeof hook !== 'function') {
-		throw new Error(`Expected ${hookName} to be a function.`);
+		throw new Error(`Expected ${String(hookName)} to be a function.`);
 	}
-	return hook;
+	return hook as (...args: never[]) => unknown;
 }
 
-async function transform(plugin, code, id) {
+async function transform(plugin: Plugin, code: string, id: string): Promise<unknown> {
 	const hook = getHook(plugin, 'transform');
-	return hook.call({ addWatchFile: vi.fn() }, code, id);
+	return hook.call({ addWatchFile: vi.fn() }, code as never, id as never);
 }
 
-async function transformFile(plugin, file) {
+async function transformFile(plugin: Plugin, file: string): Promise<unknown> {
 	return transform(plugin, readFileSync(file, 'utf8'), file);
 }
 
-async function moduleCode(plugin, file) {
+async function moduleCode(plugin: Plugin, file: string): Promise<string> {
 	const result = await transformFile(plugin, file);
 	expect(result).toBeTruthy();
 	expect(typeof result).toBe('object');
@@ -72,10 +77,10 @@ async function moduleCode(plugin, file) {
 	return String(result.code);
 }
 
-async function renderShader(plugin, file) {
+async function renderShader(plugin: Plugin, file: string): Promise<string> {
 	const code = await moduleCode(plugin, file);
 	const imports = Array.from(code.matchAll(/^import\s+(\w+)\s+from\s+(['"])([^'"]+)\2;/gm));
-	const bindings = new Map();
+	const bindings = new Map<string, string>();
 
 	for (const [, name, , specifier] of imports) {
 		bindings.set(name, await renderShader(plugin, resolve(dirname(file), specifier)));
@@ -85,16 +90,17 @@ async function renderShader(plugin, file) {
 	if (!exportMatch) {
 		throw new Error('Expected a default export.');
 	}
-	return Function(...bindings.keys(), `return ${exportMatch[1]};`)(...bindings.values());
+	return Function(...bindings.keys(), `return ${exportMatch[1]};`)(...bindings.values()) as string;
 }
 
 describe('textmodeGlsl', () => {
-	it('requires explicit, project-relative shader roots', async () => {
+	it('requires explicit, project-relative shader roots', () => {
 		expect(() => textmodeGlsl({ shaderRoots: [] })).toThrow(/shaderRoots must be a non-empty array/);
 
 		const { root } = createProject();
 		const plugin = textmodeGlsl({ shaderRoots: ['/tmp/shaders'] });
-		expect(() => plugin.configResolved?.({ root })).toThrow(/must be relative/);
+		const configResolved = plugin.configResolved as ((config: { root: string }) => void) | undefined;
+		expect(() => configResolved?.({ root })).toThrow(/must be relative/);
 	});
 
 	it.each(['frag', 'vert', 'glsl'])('transforms bare .%s imports and defers resource queries', async (extension) => {
@@ -133,7 +139,7 @@ describe('textmodeGlsl', () => {
 			"const uniforms = { u_privateAmount: 1, u_unrelated: 2 }; shader._setUniform('u_privateAmount', 1);";
 		const hostResult = await transform(plugin, hostSource, hostFile);
 		const hostCode =
-			hostResult && typeof hostResult === 'object' && 'code' in hostResult ? hostResult.code : hostSource;
+			hostResult && typeof hostResult === 'object' && 'code' in hostResult ? String(hostResult.code) : hostSource;
 		const privateName = output.match(/uniform float (U[0-9A-Za-z]+);/)?.[1];
 
 		expect(output).toContain('uniform sampler2D u_texture');
@@ -194,7 +200,7 @@ describe('textmodeGlsl', () => {
 	});
 
 	it('rejects missing, cyclic, invalid, and escaping includes', async () => {
-		const cases = [
+		const cases: Array<[string, RegExp]> = [
 			['#include "./missing.glsl"', /Missing include/],
 			['#include "./data.txt"', /Expected \.glsl, \.vert, or \.frag/],
 			['#include "../outside.glsl"', /outside the configured include roots/],
@@ -231,14 +237,14 @@ describe('textmodeGlsl', () => {
 		const context = {
 			file: leaf,
 			modules: [leafModule],
-			server: { moduleGraph: { getModuleById: (id) => modules.get(id) } },
+			server: { moduleGraph: { getModuleById: (id: string) => modules.get(id) } },
 		};
 
-		expect(await hotUpdate(context)).toEqual([leafModule, chunkModule, shaderModule]);
+		expect(await hotUpdate(context as never)).toEqual([leafModule, chunkModule, shaderModule]);
 
 		write(shader, 'void main() {}');
-		await hotUpdate({ ...context, file: shader, modules: [shaderModule] });
-		expect(await hotUpdate(context)).toEqual([leafModule, chunkModule]);
+		await hotUpdate({ ...context, file: shader, modules: [shaderModule] } as never);
+		expect(await hotUpdate(context as never)).toEqual([leafModule, chunkModule]);
 	});
 
 	it('leaves shaders and host code outside configured roots untouched', async () => {

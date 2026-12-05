@@ -1,17 +1,13 @@
 export class IncludeGraph {
-	constructor() {
-		/** @type {Map<string, Set<string>>} */
-		this.includeParents = new Map();
-		/** @type {Map<string, Set<string>>} */
-		this.parentIncludes = new Map();
-	}
+	private readonly includeParents = new Map<string, Set<string>>();
+	private readonly parentIncludes = new Map<string, Set<string>>();
 
-	clear() {
+	clear(): void {
 		this.includeParents.clear();
 		this.parentIncludes.clear();
 	}
 
-	clearParent(parent) {
+	clearParent(parent: string): void {
 		const previousIncludes = this.parentIncludes.get(parent);
 		if (!previousIncludes) {
 			return;
@@ -27,7 +23,7 @@ export class IncludeGraph {
 		this.parentIncludes.delete(parent);
 	}
 
-	record(parent, child) {
+	record(parent: string, child: string): void {
 		let children = this.parentIncludes.get(parent);
 		if (!children) {
 			children = new Set();
@@ -43,11 +39,11 @@ export class IncludeGraph {
 		parents.add(parent);
 	}
 
-	hasParent(file) {
+	hasParent(file: string): boolean {
 		return this.includeParents.has(file);
 	}
 
-	collectParents(file, out) {
+	collectParents(file: string, out: Set<string>): void {
 		const parents = this.includeParents.get(file);
 		if (!parents) {
 			return;

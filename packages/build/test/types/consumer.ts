@@ -18,7 +18,7 @@ const libraryOptions: TextmodeLibraryOptions = {
 	root: process.cwd(),
 };
 
-defineTextmodeLibrary(libraryOptions).build?.lib;
+void defineTextmodeLibrary(libraryOptions).build?.lib;
 
 const projectOptions: TextmodeProjectOptions = {
 	projects: [

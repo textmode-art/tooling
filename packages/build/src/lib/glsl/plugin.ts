@@ -1,5 +1,8 @@
 import { readFile } from 'node:fs/promises';
 
+import type { Plugin } from 'vite';
+
+import { rewriteHostIdentifiers } from './host-rewriter.js';
 import { buildIdentifierMapping, findGLSLDeclaredSymbols, IdentifierObfuscator } from './identifiers.js';
 import { IncludeGraph } from './include-graph.js';
 import { resolveShaderIncludes } from './include-resolver.js';
@@ -7,12 +10,32 @@ import { buildShaderModule } from './module-builder.js';
 import { isBareShaderRequest, isInsideAnyDirectory, normalizePath, resolveConfiguredRoots } from './paths.js';
 import { builtInPreservedSymbols } from './preserved-symbols.js';
 import { indexShaderRoots } from './scanner.js';
-import { rewriteHostIdentifiers } from './host-rewriter.js';
 
 const hostFilePattern = /\.(?:ts|tsx|js|jsx)$/;
 
-/** @returns {string[]} */
-function requireStringArray(value, field, allowEmpty = false) {
+/**
+ * Host source rewriting options for {@link TextmodeGlslOptions}.
+ */
+export interface TextmodeGlslHostIdentifiersOptions {
+	/** Project-relative source directories whose uniform and attribute identifiers are rewritten. */
+	sourceRoots: readonly string[];
+}
+
+/**
+ * Configuration options accepted by {@link textmodeGlsl}.
+ */
+export interface TextmodeGlslOptions {
+	/** Project-relative directories containing shader entry files (`.glsl`, `.vert`, `.frag`). */
+	shaderRoots: readonly string[];
+	/** Project-relative directories permitted for `#include` resolution. Defaults to `shaderRoots`. */
+	includeRoots?: readonly string[];
+	/** Public GLSL symbol names preserved from minification and obfuscation. */
+	publicSymbols?: readonly string[];
+	/** Optional host identifier rewriting configuration. */
+	hostIdentifiers?: TextmodeGlslHostIdentifiersOptions;
+}
+
+function requireStringArray(value: unknown, field: string, allowEmpty = false): string[] {
 	if (!Array.isArray(value) || (!allowEmpty && value.length === 0)) {
 		throw new TypeError(`@textmode/build: ${field} must be a non-empty array.`);
 	}
@@ -21,16 +44,30 @@ function requireStringArray(value, field, allowEmpty = false) {
 			throw new TypeError(`@textmode/build: ${field} entries must be non-empty strings.`);
 		}
 	}
-	return [...value];
+	return [...(value as string[])];
 }
 
 /**
- * Create the shared textmode GLSL Vite plugin.
+ * Create the shared Vite plugin for loading, composing, minifying, and coordinating GLSL shaders.
  *
- * @param {import('../../../index.d.ts').TextmodeGlslOptions} options
- * @returns {import('vite').Plugin}
+ * @param options - Shader roots, include roots, preserved symbols, and optional host rewriting settings.
+ * @returns Configured Vite plugin instance.
+ * @example
+ * ```ts
+ * import { defineTextmodeLibrary, textmodeGlsl } from '@textmode/build';
+ *
+ * export default defineTextmodeLibrary({
+ * 	globalName: 'TextmodeFilters',
+ * 	plugins: [
+ * 		textmodeGlsl({
+ * 			shaderRoots: ['src/shaders'],
+ * 			includeRoots: ['src/shaders'],
+ * 		}),
+ * 	],
+ * });
+ * ```
  */
-export function textmodeGlsl(options) {
+export function textmodeGlsl(options: TextmodeGlslOptions): Plugin {
 	if (!options || typeof options !== 'object' || Array.isArray(options)) {
 		throw new TypeError('@textmode/build: options must be an object.');
 	}
@@ -42,7 +79,7 @@ export function textmodeGlsl(options) {
 			: requireStringArray(options.includeRoots, 'includeRoots');
 	const publicSymbols =
 		options.publicSymbols === undefined ? [] : requireStringArray(options.publicSymbols, 'publicSymbols', true);
-	let hostRootOptions = null;
+	let hostRootOptions: string[] | null = null;
 	if (options.hostIdentifiers !== undefined) {
 		if (
 			!options.hostIdentifiers ||
@@ -57,12 +94,9 @@ export function textmodeGlsl(options) {
 	const preservedSymbols = [...new Set([...builtInPreservedSymbols, ...publicSymbols])];
 	const obfuscator = new IdentifierObfuscator(preservedSymbols);
 	const includeGraph = new IncludeGraph();
-	/** @type {string[]} */
-	let shaderRoots = [];
-	/** @type {string[]} */
-	let includeRoots = [];
-	/** @type {string[]} */
-	let hostRoots = [];
+	let shaderRoots: string[] = [];
+	let includeRoots: string[] = [];
+	let hostRoots: string[] = [];
 
 	return {
 		name: 'textmode-glsl',
@@ -100,7 +134,7 @@ export function textmodeGlsl(options) {
 			);
 			buildIdentifierMapping(resolved.expandedCode, obfuscator);
 
-			const parents = new Set();
+			const parents = new Set<string>();
 			includeGraph.collectParents(file, parents);
 			if (parents.size === 0) {
 				return undefined;

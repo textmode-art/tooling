@@ -3,15 +3,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { fileURLToPath } from 'node:url';
 
-import { runEngine } from '../internal/engines.mjs';
+import { runEngine, type BuildEngineName } from '../internal/engines.js';
 
-const PACKAGE_JSON = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+const PACKAGE_JSON = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+	version: string;
+};
 
-const COMMANDS = new Set(['build', 'dev', 'preview', 'test', 'test:watch']);
+type Command = 'build' | 'dev' | 'preview' | 'test' | 'test:watch';
 
-function printGeneralHelp() {
+const COMMANDS = new Set<Command>(['build', 'dev', 'preview', 'test', 'test:watch']);
+
+function printGeneralHelp(): void {
 	console.log(`@textmode/build ${PACKAGE_JSON.version}`);
 	console.log('');
 	console.log('Usage: textmode-build <command> [options]');
@@ -31,8 +34,8 @@ function printGeneralHelp() {
 	console.log('Every argument after the command is forwarded to the underlying engine.');
 }
 
-function printCommandHelp(command) {
-	const usage = {
+function printCommandHelp(command: Command): void {
+	const usage: Record<Command, string> = {
 		build: 'textmode-build build [args...]',
 		dev: 'textmode-build dev [args...]',
 		preview: 'textmode-build preview [args...]',
@@ -42,9 +45,17 @@ function printCommandHelp(command) {
 	console.log(`Usage: ${usage[command]}`);
 }
 
-function parseArgv(argv) {
-	const values = { cwd: undefined, help: false, version: false };
-	const rest = [];
+function parseArgv(argv: string[]): {
+	command: Command | undefined;
+	forwarded: string[];
+	values: { cwd: string | undefined; help: boolean; version: boolean };
+} {
+	const values: { cwd: string | undefined; help: boolean; version: boolean } = {
+		cwd: undefined,
+		help: false,
+		version: false,
+	};
+	const rest: string[] = [];
 	let commandSeen = false;
 
 	for (let index = 0; index < argv.length; index += 1) {
@@ -73,15 +84,15 @@ function parseArgv(argv) {
 		rest.push(arg);
 	}
 
-	const [command, ...forwarded] = rest;
-	if (command !== undefined && !COMMANDS.has(command)) {
-		throw new Error(`Unknown command "${command}".`);
+	const [rawCommand, ...forwarded] = rest;
+	if (rawCommand !== undefined && !COMMANDS.has(rawCommand as Command)) {
+		throw new Error(`Unknown command "${rawCommand}".`);
 	}
 
-	return { command, forwarded, values };
+	return { command: rawCommand as Command | undefined, forwarded, values };
 }
 
-function engineAndArgs(command, forwarded) {
+function engineAndArgs(command: Command, forwarded: string[]): { engine: BuildEngineName; args: string[] } {
 	switch (command) {
 		case 'build':
 			return { engine: 'vite', args: ['build', ...forwarded] };
@@ -93,12 +104,10 @@ function engineAndArgs(command, forwarded) {
 			return { engine: 'vitest', args: ['run', ...forwarded] };
 		case 'test:watch':
 			return { engine: 'vitest', args: forwarded };
-		default:
-			throw new Error(`Unsupported command "${command}".`);
 	}
 }
 
-function main(argv) {
+function main(argv: string[]): number {
 	let parsed;
 	try {
 		parsed = parseArgv(argv);

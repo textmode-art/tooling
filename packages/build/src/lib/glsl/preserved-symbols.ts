@@ -1,5 +1,5 @@
 // GLSL ES/WebGL entrypoints, variables, and functions that the minifier must never rename.
-export const builtInPreservedSymbols = [
+export const builtInPreservedSymbols: readonly string[] = [
 	'gl_Position',
 	'gl_PointSize',
 	'gl_FragCoord',

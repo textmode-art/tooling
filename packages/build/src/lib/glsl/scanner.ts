@@ -1,14 +1,14 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-import { findGLSLHostIdentifiers } from './identifiers.js';
+import { findGLSLHostIdentifiers, type IdentifierObfuscator } from './identifiers.js';
+import type { IncludeGraph } from './include-graph.js';
 import { resolveShaderIncludes } from './include-resolver.js';
 import { isBareShaderRequest, normalizePath } from './paths.js';
 
-async function collectShaderFiles(directory) {
+async function collectShaderFiles(directory: string): Promise<string[]> {
 	const entries = await readdir(directory, { withFileTypes: true });
-	/** @type {string[]} */
-	const files = [];
+	const files: string[] = [];
 
 	for (const entry of entries.sort((left, right) => left.name.localeCompare(right.name))) {
 		const entryPath = resolve(directory, entry.name);
@@ -21,9 +21,15 @@ async function collectShaderFiles(directory) {
 	return files;
 }
 
-export async function indexShaderRoots(shaderRoots, includeRoots, obfuscator, includeGraph, addWatchFile) {
+export async function indexShaderRoots(
+	shaderRoots: readonly string[],
+	includeRoots: readonly string[],
+	obfuscator: IdentifierObfuscator,
+	includeGraph: IncludeGraph,
+	addWatchFile: (file: string) => void
+): Promise<string[]> {
 	const files = [...new Set((await Promise.all(shaderRoots.map(collectShaderFiles))).flat())].sort();
-	const identifiers = new Set();
+	const identifiers = new Set<string>();
 	includeGraph.clear();
 
 	for (const file of files) {

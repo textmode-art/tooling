@@ -6,17 +6,17 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-const cliPath = fileURLToPath(new URL('../src/cli/textmode-build.mjs', import.meta.url));
+const cliPath = fileURLToPath(new URL('../dist/cli/textmode-build.js', import.meta.url));
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const temporaryDirectories = [];
+const temporaryDirectories: string[] = [];
 
-function runCli(projectRoot, args) {
+function runCli(projectRoot: string, args: string[]) {
 	return spawnSync(process.execPath, [cliPath, '--cwd', projectRoot, ...args], {
 		encoding: 'utf8',
 	});
 }
 
-function createFixture() {
+function createFixture(): string {
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'textmode-build-cli-'));
 	temporaryDirectories.push(fixture);
 	fs.mkdirSync(path.join(fixture, 'src'));
@@ -44,10 +44,10 @@ function createFixture() {
 	return fixture;
 }
 
-function writeViteConfig(fixture) {
+function writeViteConfig(fixture: string): void {
 	fs.writeFileSync(
 		path.join(fixture, 'vite.config.mjs'),
-		`import { defineTextmodeLibrary } from ${JSON.stringify(path.join(packageRoot, 'index.js'))};\nexport default defineTextmodeLibrary({ globalName: 'CliFixture' });\n`
+		`import { defineTextmodeLibrary } from ${JSON.stringify(path.join(packageRoot, 'dist', 'index.js'))};\nexport default defineTextmodeLibrary({ globalName: 'CliFixture' });\n`
 	);
 }
 
@@ -65,7 +65,9 @@ describe('textmode-build CLI', () => {
 	});
 
 	it('reports its version', () => {
-		const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
+		const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8')) as {
+			version: string;
+		};
 		const result = runCli(os.tmpdir(), ['--version']);
 		expect(result.status).toBe(0);
 		expect(result.stdout.trim()).toBe(manifest.version);

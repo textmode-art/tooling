@@ -1,25 +1,31 @@
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 const shaderFilePattern = /\.(?:glsl|vert|frag)$/;
 
-export function normalizePath(id) {
+export function normalizePath(id: string): string {
 	return id.split('?')[0].replace(/\\/g, '/').replace(/^\0/, '');
 }
 
-export function isBareShaderRequest(id) {
+export function isBareShaderRequest(id: string): boolean {
 	return !id.includes('?') && shaderFilePattern.test(normalizePath(id));
 }
 
-export function isInsideDirectory(file, directory) {
+export function isInsideDirectory(file: string, directory: string): boolean {
 	const relativePath = relative(directory, file);
-	return relativePath === '' || (!relativePath.startsWith('..') && !isAbsolute(relativePath));
+	return (
+		relativePath === '' ||
+		(relativePath !== '..' &&
+			!relativePath.startsWith(`..${sep}`) &&
+			!relativePath.startsWith('../') &&
+			!isAbsolute(relativePath))
+	);
 }
 
-export function isInsideAnyDirectory(file, directories) {
+export function isInsideAnyDirectory(file: string, directories: readonly string[]): boolean {
 	return directories.some((directory) => isInsideDirectory(file, directory));
 }
 
-export function resolveConfiguredRoots(projectRoot, values, field) {
+export function resolveConfiguredRoots(projectRoot: string, values: readonly string[], field: string): string[] {
 	return values.map((value) => {
 		if (typeof value !== 'string' || value.trim().length === 0) {
 			throw new TypeError(`@textmode/build: ${field} entries must be non-empty strings.`);
@@ -36,7 +42,7 @@ export function resolveConfiguredRoots(projectRoot, values, field) {
 	});
 }
 
-export function toModuleSpecifier(fromFile, targetFile) {
+export function toModuleSpecifier(fromFile: string, targetFile: string): string {
 	let specifier = normalizePath(relative(dirname(fromFile), targetFile));
 	if (!specifier.startsWith('.')) {
 		specifier = `./${specifier}`;

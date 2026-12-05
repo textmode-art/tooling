@@ -1,7 +1,13 @@
+import type { ResolvedShaderIncludes } from './include-resolver.js';
 import { toModuleSpecifier } from './paths.js';
 import { createShaderMinifier, minifyShaderSegment, minifyShaderSegmentWithMinifier } from './shader-minifier.js';
 
-export async function buildShaderModule(resolvedIncludes, id, mapping, preservedSymbols) {
+export async function buildShaderModule(
+	resolvedIncludes: ResolvedShaderIncludes,
+	id: string,
+	mapping: ReadonlyMap<string, string>,
+	preservedSymbols: readonly string[]
+): Promise<string> {
 	const hasIncludes = resolvedIncludes.segments.some((segment) => segment.type === 'include');
 	if (!hasIncludes) {
 		const output = await minifyShaderSegment(resolvedIncludes.expandedCode, id, mapping, preservedSymbols);
@@ -9,11 +15,9 @@ export async function buildShaderModule(resolvedIncludes, id, mapping, preserved
 	}
 
 	const composedMinifier = createShaderMinifier(preservedSymbols);
-	/** @type {string[]} */
-	const imports = [];
-	/** @type {string[]} */
-	const expressionParts = [];
-	const importNames = new Map();
+	const imports: string[] = [];
+	const expressionParts: string[] = [];
+	const importNames = new Map<string, string>();
 
 	for (const segment of resolvedIncludes.segments) {
 		if (segment.type === 'code') {

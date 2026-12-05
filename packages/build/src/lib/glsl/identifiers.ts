@@ -1,18 +1,20 @@
 export class IdentifierObfuscator {
-	constructor(preservedSymbols) {
-		this.map = new Map();
-		this.uniformCounter = 0;
-		this.attributeCounter = 0;
+	private readonly map = new Map<string, string>();
+	private uniformCounter = 0;
+	private attributeCounter = 0;
+	private readonly preservedSymbols: Set<string>;
+
+	constructor(preservedSymbols: Iterable<string>) {
 		this.preservedSymbols = new Set(preservedSymbols);
 	}
 
-	seed(names) {
+	seed(names: Iterable<string>): void {
 		for (const name of [...new Set(names)].sort()) {
 			this.get(name);
 		}
 	}
 
-	get(name) {
+	get(name: string): string {
 		if (this.preservedSymbols.has(name)) {
 			return name;
 		}
@@ -27,11 +29,11 @@ export class IdentifierObfuscator {
 		return value;
 	}
 
-	lookup(name) {
+	lookup(name: string): string | undefined {
 		return this.preservedSymbols.has(name) ? name : this.map.get(name);
 	}
 
-	nextName(originalName) {
+	private nextName(originalName: string): string {
 		const alphabet = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 		const isAttribute = originalName.startsWith('a_');
 		const prefix = isAttribute ? 'A' : 'U';
@@ -47,11 +49,11 @@ export class IdentifierObfuscator {
 	}
 }
 
-function escapeRegExp(value) {
+function escapeRegExp(value: string): string {
 	return value.replace(/[.*+?^${}()|[\]\\]/g, (character) => `\\${character}`);
 }
 
-export function replaceIdentifiers(source, mapping) {
+export function replaceIdentifiers(source: string, mapping: ReadonlyMap<string, string>): string {
 	let output = source;
 	for (const [from, to] of mapping) {
 		output = output.replace(new RegExp(`\\b${escapeRegExp(from)}\\b`, 'g'), to);
@@ -59,13 +61,13 @@ export function replaceIdentifiers(source, mapping) {
 	return output;
 }
 
-export function findGLSLHostIdentifiers(code) {
-	const identifiers = new Set();
+export function findGLSLHostIdentifiers(code: string): string[] {
+	const identifiers = new Set<string>();
 	const uniformPattern =
 		/\buniform\s+(?:(?:lowp|mediump|highp)\s+)?[A-Za-z0-9_]+(?:\s*\[[^\]]*\])?\s+([A-Za-z_][A-Za-z0-9_]*)/g;
 	const attributePattern =
 		/\b(?:in|attribute)\s+(?:(?:lowp|mediump|highp)\s+)?[A-Za-z0-9_]+(?:\s*\[[^\]]*\])?\s+([A-Za-z_][A-Za-z0-9_]*)/g;
-	let match;
+	let match: RegExpExecArray | null;
 
 	while ((match = uniformPattern.exec(code))) {
 		if (match[1].startsWith('u_')) {
@@ -80,21 +82,21 @@ export function findGLSLHostIdentifiers(code) {
 	return [...identifiers];
 }
 
-export function buildIdentifierMapping(code, obfuscator) {
+export function buildIdentifierMapping(code: string, obfuscator: IdentifierObfuscator): Map<string, string> {
 	const identifiers = findGLSLHostIdentifiers(code);
 	obfuscator.seed(identifiers);
 	return new Map(identifiers.map((name) => [name, obfuscator.get(name)]));
 }
 
-export function findGLSLDeclaredSymbols(code) {
-	const symbols = new Set();
+export function findGLSLDeclaredSymbols(code: string): string[] {
+	const symbols = new Set<string>();
 	const declarationPattern =
 		/^[ \t]*(?:layout\s*\([^)]*\)\s*)?(?:uniform|in|out|attribute)\s+(?:(?:lowp|mediump|highp)\s+)?[A-Za-z0-9_]+(?:\s*\[[^\]]*\])?\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s*\[[^\]]*\])?/gm;
 	const constPattern =
 		/^[ \t]*const\s+(?:(?:lowp|mediump|highp)\s+)?[A-Za-z0-9_]+(?:\s*\[[^\]]*\])?\s+([A-Za-z_][A-Za-z0-9_]*)/gm;
 	const functionPattern =
 		/^[ \t]*(?:void|bool|int|uint|float|double|[biu]?vec[234]|mat[234](?:x[234])?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/gm;
-	let match;
+	let match: RegExpExecArray | null;
 
 	while ((match = declarationPattern.exec(code))) {
 		symbols.add(match[1]);

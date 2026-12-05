@@ -4,10 +4,10 @@ import path from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { defineTextmodeLibrary } from '../index.js';
+import { defineTextmodeLibrary } from '../src/index.js';
 
 const fixturesRoot = path.resolve(import.meta.dirname, 'fixtures');
-const temporaryRoots = [];
+const temporaryRoots: string[] = [];
 
 afterEach(() => {
 	for (const root of temporaryRoots.splice(0)) {
@@ -19,22 +19,25 @@ describe('defineTextmodeLibrary', () => {
 	it('derives the core package contract and exact output filenames', () => {
 		const root = path.join(fixturesRoot, 'core');
 		const config = defineTextmodeLibrary({ globalName: 'textmode', root });
-		const outputs = config.build.rolldownOptions.output;
+		const rolldownOptions = config.build?.rolldownOptions;
+		const outputs = rolldownOptions?.output;
 
 		expect(config.root).toBe(root);
-		expect(config.resolve.alias).toEqual({
+		expect(config.resolve?.alias).toEqual({
 			'textmode.js': path.join(root, 'src', 'index.ts'),
 		});
-		expect(config.server.open).toBe('/examples/index.html');
+		expect(config.server?.open).toBe('/examples/index.html');
 		expect(config.define).toEqual({
 			__TEXTMODE_VERSION__: JSON.stringify('9.8.7'),
 			IS_MINIFIED: 'true',
 		});
-		expect(config.build.emptyOutDir).toBe(true);
-		expect(config.build.lib.entry).toBe(path.join(root, 'src', 'index.ts'));
-		expect(config.build.minify).toBe('terser');
-		expect(config.build.rolldownOptions.external).toEqual([]);
-		expect(config.build.rolldownOptions.treeshake).toEqual({
+		expect(config.build?.emptyOutDir).toBe(true);
+		expect(config.build?.lib && typeof config.build.lib === 'object' ? config.build.lib.entry : undefined).toBe(
+			path.join(root, 'src', 'index.ts')
+		);
+		expect(config.build?.minify).toBe('terser');
+		expect(rolldownOptions?.external).toEqual([]);
+		expect(rolldownOptions?.treeshake).toEqual({
 			moduleSideEffects: true,
 		});
 		expect(outputs).toMatchObject([
@@ -51,13 +54,29 @@ describe('defineTextmodeLibrary', () => {
 		]);
 	});
 
+	it('derives unscoped output filenames for scoped packages', () => {
+		const root = createTemporaryFixture((manifest) => {
+			manifest.name = '@textmode/filters.js';
+			manifest.main = './dist/filters.umd.js';
+			manifest.module = './dist/filters.esm.js';
+			manifest.exports['.'].import = './dist/filters.esm.js';
+			manifest.exports['.'].require = './dist/filters.umd.js';
+		});
+		const config = defineTextmodeLibrary({ globalName: 'TextmodeFilters', root });
+		expect(config.build?.rolldownOptions?.output).toMatchObject([
+			{ entryFileNames: 'filters.esm.js', format: 'es' },
+			{ entryFileNames: 'filters.umd.js', format: 'umd', name: 'TextmodeFilters' },
+		]);
+	});
+
 	it('externalizes the core peer and maps its UMD global for add-ons', () => {
 		const root = path.join(fixturesRoot, 'addon');
 		const config = defineTextmodeLibrary({ globalName: 'TextmodeFixture', root });
-		const [, umdOutput] = config.build.rolldownOptions.output;
+		const outputs = config.build?.rolldownOptions?.output;
+		const umdOutput = Array.isArray(outputs) ? outputs[1] : undefined;
 
-		expect(config.build.rolldownOptions.external).toEqual(['textmode.js']);
-		expect(umdOutput.globals).toEqual({ 'textmode.js': 'textmode' });
+		expect(config.build?.rolldownOptions?.external).toEqual(['textmode.js']);
+		expect(umdOutput?.globals).toEqual({ 'textmode.js': 'textmode' });
 	});
 
 	it('composes consumer plugins without changing their identity', () => {
@@ -69,7 +88,7 @@ describe('defineTextmodeLibrary', () => {
 		});
 
 		expect(config.plugins).toEqual([plugin]);
-		expect(config.plugins[0]).toBe(plugin);
+		expect(config.plugins?.[0]).toBe(plugin);
 	});
 
 	it('uses the caller working directory as the default root', () => {
@@ -85,21 +104,21 @@ describe('defineTextmodeLibrary', () => {
 	it.each([
 		{
 			field: 'main',
-			mutate: (manifest) => {
+			mutate: (manifest: FixtureManifest) => {
 				manifest.main = './dist/wrong.umd.js';
 			},
 			message: 'package.json#main',
 		},
 		{
 			field: 'module',
-			mutate: (manifest) => {
+			mutate: (manifest: FixtureManifest) => {
 				manifest.module = './dist/wrong.esm.js';
 			},
 			message: 'package.json#module',
 		},
 		{
 			field: 'exports',
-			mutate: (manifest) => {
+			mutate: (manifest: FixtureManifest) => {
 				manifest.exports['.'].import = './dist/wrong.esm.js';
 			},
 			message: 'package.json#exports["."].import',
@@ -121,18 +140,29 @@ describe('defineTextmodeLibrary', () => {
 		const root = path.join(fixturesRoot, 'core');
 
 		expect(() => defineTextmodeLibrary({ globalName: '', root })).toThrow(/globalName/);
-		expect(() =>
-			defineTextmodeLibrary({ globalName: 'Fixture', plugins: /** @type {never} */ ({}), root })
-		).toThrow(/plugins/);
+		expect(() => defineTextmodeLibrary({ globalName: 'Fixture', plugins: {} as never, root })).toThrow(/plugins/);
 	});
 });
 
-function createTemporaryFixture(mutate = () => {}) {
+interface FixtureManifest {
+	name: string;
+	version: string;
+	main: string;
+	module: string;
+	exports: {
+		'.': {
+			import: string;
+			require: string;
+		};
+	};
+}
+
+function createTemporaryFixture(mutate: (manifest: FixtureManifest) => void = () => {}): string {
 	const root = mkdtempSync(path.join(os.tmpdir(), 'textmode-vite-config-'));
 	temporaryRoots.push(root);
 	mkdirSync(path.join(root, 'src'));
 	writeFileSync(path.join(root, 'src', 'index.ts'), 'export const value = true;\n');
-	const manifest = {
+	const manifest: FixtureManifest = {
 		name: 'fixture.js',
 		version: '1.0.0',
 		main: './dist/fixture.umd.js',

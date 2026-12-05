@@ -2,9 +2,9 @@ import { GlslMinify } from '@mapwhit/glsl-minify';
 
 import { replaceIdentifiers } from './identifiers.js';
 
-export function createShaderMinifier(preservedSymbols) {
+export function createShaderMinifier(preservedSymbols: readonly string[]): GlslMinify {
 	return new GlslMinify({
-		nomangle: preservedSymbols,
+		nomangle: [...preservedSymbols],
 		preserveDefines: false,
 		preserveUniforms: true,
 		preserveVariables: false,
@@ -14,7 +14,7 @@ export function createShaderMinifier(preservedSymbols) {
 	});
 }
 
-export async function runShaderMinifier(source, id, minifier) {
+export async function runShaderMinifier(source: string, id: string, minifier: GlslMinify): Promise<string> {
 	if (!source.trim()) {
 		return '';
 	}
@@ -28,11 +28,21 @@ export async function runShaderMinifier(source, id, minifier) {
 	}
 }
 
-export async function minifyShaderSegment(source, id, mapping, preservedSymbols) {
+export async function minifyShaderSegment(
+	source: string,
+	id: string,
+	mapping: ReadonlyMap<string, string>,
+	preservedSymbols: readonly string[]
+): Promise<string> {
 	const minifier = createShaderMinifier(preservedSymbols);
 	return runShaderMinifier(replaceIdentifiers(source, mapping), id, minifier);
 }
 
-export async function minifyShaderSegmentWithMinifier(source, id, mapping, minifier) {
+export async function minifyShaderSegmentWithMinifier(
+	source: string,
+	id: string,
+	mapping: ReadonlyMap<string, string>,
+	minifier: GlslMinify
+): Promise<string> {
 	return runShaderMinifier(replaceIdentifiers(source, mapping), id, minifier);
 }

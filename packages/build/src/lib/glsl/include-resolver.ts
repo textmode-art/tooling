@@ -6,7 +6,16 @@ import { isInsideAnyDirectory, normalizePath } from './paths.js';
 const shaderIncludePattern = /^[ \t]*#include\s+["']([^"']+)["'][ \t]*(?:\/\/[^\n]*)?\r?\n?/gm;
 const shaderFileExtensionsPattern = /\.(?:glsl|vert|frag)$/;
 
-function resolveIncludePath(specifier, importer, includeRoots) {
+export type ShaderSegment = { type: 'code'; code: string } | { type: 'include'; path: string };
+
+export interface ResolvedShaderIncludes {
+	expandedCode: string;
+	includedCode: string;
+	includedFiles: Set<string>;
+	segments: ShaderSegment[];
+}
+
+function resolveIncludePath(specifier: string, importer: string, includeRoots: readonly string[]): string {
 	const normalizedSpecifier = specifier.replace(/\\/g, '/');
 	const hasScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(normalizedSpecifier);
 
@@ -30,18 +39,21 @@ function resolveIncludePath(specifier, importer, includeRoots) {
 	return resolvedPath;
 }
 
-export async function resolveShaderIncludes(code, id, includeRoots, recordInclude, stack = [normalizePath(id)]) {
+export async function resolveShaderIncludes(
+	code: string,
+	id: string,
+	includeRoots: readonly string[],
+	recordInclude: (parent: string, child: string) => void,
+	stack: string[] = [normalizePath(id)]
+): Promise<ResolvedShaderIncludes> {
 	const importer = normalizePath(id);
 	const includePattern = new RegExp(shaderIncludePattern);
-	/** @type {Array<{ type: 'code', code: string } | { type: 'include', path: string }>} */
-	const segments = [];
-	/** @type {string[]} */
-	const expandedParts = [];
-	/** @type {string[]} */
-	const includedParts = [];
-	const includedFiles = new Set();
+	const segments: ShaderSegment[] = [];
+	const expandedParts: string[] = [];
+	const includedParts: string[] = [];
+	const includedFiles = new Set<string>();
 	let lastIndex = 0;
-	let match;
+	let match: RegExpExecArray | null;
 
 	while ((match = includePattern.exec(code))) {
 		const codeBeforeInclude = code.slice(lastIndex, match.index);
@@ -58,7 +70,7 @@ export async function resolveShaderIncludes(code, id, includeRoots, recordInclud
 		recordInclude(importer, includePath);
 		includedFiles.add(includePath);
 
-		let includeCode;
+		let includeCode: string;
 		try {
 			includeCode = await readFile(includePath, 'utf8');
 		} catch {

@@ -12,9 +12,9 @@ vi.mock('@mapwhit/glsl-minify', () => ({
 	},
 }));
 
-import { textmodeGlsl } from '../index.js';
+import { textmodeGlsl } from '../src/index.js';
 
-let root;
+let root: string | undefined;
 
 afterEach(() => {
 	vi.restoreAllMocks();
@@ -32,9 +32,20 @@ it('falls back to coordinated source when minification fails', async () => {
 	const plugin = textmodeGlsl({ shaderRoots: ['src/shaders'] });
 	const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-	await plugin.configResolved?.({ root });
-	await plugin.buildStart?.call({ addWatchFile: vi.fn() });
-	const result = await plugin.transform?.call(
+	const configResolved = plugin.configResolved as ((config: { root: string }) => void) | undefined;
+	const buildStart = plugin.buildStart as
+		((this: { addWatchFile: ReturnType<typeof vi.fn> }) => Promise<void>) | undefined;
+	const transformHook = plugin.transform as
+		| ((
+				this: { addWatchFile: ReturnType<typeof vi.fn> },
+				code: string,
+				id: string
+		  ) => Promise<{ code: string } | null>)
+		| undefined;
+
+	configResolved?.({ root });
+	await buildStart?.call({ addWatchFile: vi.fn() });
+	const result = await transformHook?.call(
 		{ addWatchFile: vi.fn() },
 		'uniform float u_private;\nvoid main() { gl_FragDepth = u_private; }',
 		shaderPath

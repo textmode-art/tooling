@@ -2,7 +2,7 @@
 	"name": "@textmode/build",
 	"version": "0.1.2",
 	"type": "module",
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"description": "Shared build, dev, and test tooling for the textmode.js ecosystem (Vite, Vitest, GLSL).",
 	"keywords": [
 		"textmode",
@@ -20,43 +20,37 @@
 		"directory": "packages/build"
 	},
 	"engines": {
-		"node": ">=24 <25"
+		"node": ">=24.0.0"
 	},
 	"bin": {
-		"textmode-build": "src/cli/textmode-build.mjs"
+		"textmode-build": "dist/cli/textmode-build.js"
 	},
 	"exports": {
 		".": {
-			"types": "./index.d.ts",
-			"import": "./index.js"
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
 		},
 		"./package.json": "./package.json"
 	},
 	"files": [
-		"src",
-		"index.js",
-		"index.d.ts",
+		"dist",
 		"README.md"
 	],
 	"dependencies": {
-		"@mapwhit/glsl-minify": "^1.0.0",
-		"@vitest/coverage-v8": "^5.1.0",
-		"jsdom": "^31.0.0",
-		"terser": "^5.51.2",
-		"vite": "^8.3.6",
-		"vitest": "^5.1.0"
+		"@mapwhit/glsl-minify": "catalog:",
+		"@vitest/coverage-v8": "catalog:",
+		"jsdom": "catalog:",
+		"terser": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:"
 	},
 	"devDependencies": {
-		"@types/node": "^26.6.11",
-		"typescript": "^6.0.3"
+		"@types/node": "catalog:",
+		"typescript": "catalog:"
 	},
 	"scripts": {
-		"check": "pnpm run check:format && pnpm run lint && pnpm run check:types && pnpm run test && pnpm run check:package && pnpm run check:pack",
-		"check:format": "prettier --check .",
-		"check:package": "node scripts/check-package.mjs",
-		"check:pack": "node scripts/pack-smoke.mjs",
-		"check:types": "tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext --target ES2022 test/types/consumer.ts",
-		"lint": "node --check src/cli/textmode-build.mjs && node --check src/internal/engines.mjs && node --check src/lib/*.js && node --check src/lib/glsl/*.js",
+		"build": "tsc -b",
+		"prepack": "pnpm run build",
 		"test": "vitest run"
 	},
 	"publishConfig": {

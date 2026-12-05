@@ -1,19 +1,19 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import { pathToFileURL } from 'node:url';
+import vm from 'node:vm';
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build, createLogger } from 'vite';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { defineTextmodeLibrary } from '../index.js';
+import { defineTextmodeLibrary } from '../src/index.js';
 
 const fixtureRoot = path.resolve(import.meta.dirname, 'fixtures/addon');
 const distRoot = path.join(fixtureRoot, 'dist');
 const fixtureNodeModules = path.join(fixtureRoot, 'node_modules');
 const esmPath = path.join(distRoot, 'textmode.fixture.esm.js');
 const umdPath = path.join(distRoot, 'textmode.fixture.umd.js');
-const warnings = [];
+const warnings: string[] = [];
 
 beforeAll(async () => {
 	rmSync(distRoot, { force: true, recursive: true });
@@ -37,7 +37,7 @@ beforeAll(async () => {
 
 	const plugin = {
 		name: 'fixture-plugin',
-		transform(code, id) {
+		transform(code: string, id: string) {
 			return id.endsWith('/src/index.ts') ? code.replace('__PLUGIN_VALUE__', 'plugin-applied') : null;
 		},
 	};
@@ -66,7 +66,7 @@ describe('built library contract', () => {
 		expect(warnings).toEqual([]);
 	});
 
-	it('imports ESM with external peers preserved', async () => {
+	it('imports ESM with external peers preserved', () => {
 		const source = readFileSync(esmPath, 'utf8');
 
 		expect(source).toContain('from"textmode.js"');
@@ -75,15 +75,18 @@ describe('built library contract', () => {
 
 	it('executes UMD against the textmode global and exposes matching exports', async () => {
 		const source = readFileSync(umdPath, 'utf8');
-		const context = {
+		const context: Record<string, unknown> = {
 			textmode: {
 				peerValue: 'peer',
 			},
 		};
 
 		vm.runInNewContext(source, context);
-		const umdExports = context.TextmodeFixture;
-		const esmExports = await import(`${pathToFileURL(esmPath).href}?test=${Date.now()}`);
+		const umdExports = context.TextmodeFixture as Record<string, unknown>;
+		const esmExports = (await import(`${pathToFileURL(esmPath).href}?test=${Date.now()}`)) as Record<
+			string,
+			unknown
+		>;
 
 		expect(Object.keys(umdExports).sort()).toEqual(Object.keys(esmExports).sort());
 		expect(umdExports.usedValue).toBe('used:peer');
@@ -125,8 +128,10 @@ describe('built library contract', () => {
 				},
 			},
 		});
-		const chunks = Array.isArray(output) ? output.flatMap((result) => result.output) : output.output;
-		const source = chunks.find((chunk) => chunk.type === 'chunk').code;
+		const outputs = Array.isArray(output) ? output : [output];
+		const chunks = outputs.flatMap((result) => ('output' in result ? result.output : []));
+		const chunk = chunks.find((item) => item.type === 'chunk');
+		const source = chunk && 'code' in chunk ? chunk.code : '';
 
 		expect(source).toContain('used:');
 		expect(source).not.toContain('UNUSED_EXPORT_MARKER');
