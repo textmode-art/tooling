@@ -33,6 +33,22 @@ jobs:
             - run: pnpm install --frozen-lockfile
             - run: pnpm run check
 
+    minimum-node:
+        name: Minimum Node.js version
+        runs-on: ubuntu-latest
+        env:
+            HUSKY: 0
+        steps:
+            - uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24.15.0
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm run build
+            - run: pnpm run check:pack
+
     pack-smoke:
         name: Pack smoke test
         needs: check

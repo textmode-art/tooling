@@ -4,7 +4,7 @@ Thank you for your interest in contributing to `textmode-tooling`.
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 24.0.0 or newer (`.nvmrc` pins Node 24)
+- [Node.js](https://nodejs.org/) 24.15.0 or newer on the Node 24 line, or Node 26 or newer (`.nvmrc` selects Node 24)
 - [pnpm](https://pnpm.io/) 10 (`corepack enable`)
 
 ## Setup

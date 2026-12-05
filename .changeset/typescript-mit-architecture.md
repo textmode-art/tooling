@@ -6,7 +6,7 @@
 '@textmode/tsconfig': minor
 ---
 
-Migrate all packages to strict TypeScript with generated declarations and TypeDoc documentation, relicense under MIT, widen `engines.node` to `>=24.0.0`, and harden CLI, config, and packaging contracts:
+Migrate all packages to strict TypeScript with generated declarations and TypeDoc documentation, relicense under MIT, set `engines.node` to `^24.15.0 || >=26.0.0`, and harden CLI, config, and packaging contracts:
 
 - `@textmode/build`: fix scoped package output filenames, add configurable library options, fix GLSL directory containment check, and stop packing internal ambient `.d.ts` files.
 - `@textmode/docs`: integrate `dates reconcile` into unified CLI parsing, avoid mutating frozen configs in `defineDocs`, replace internal `source.parseDiagnostics` access with public TypeScript APIs, and properly escape RegExp metacharacters in `strip-api-self-links`.

@@ -20,7 +20,7 @@
 		"directory": "packages/release"
 	},
 	"engines": {
-		"node": ">=24.0.0"
+		"node": "^24.15.0 || >=26.0.0"
 	},
 	"bin": {
 		"textmode-release": "dist/cli/textmode-release.js"

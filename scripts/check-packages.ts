@@ -196,7 +196,7 @@ async function checkContract(contract: PackageContract): Promise<void> {
 		manifest.repository?.directory === contract.dir,
 		`${contract.name}: repository.directory must be ${contract.dir}.`
 	);
-	assert(manifest.engines?.node === '>=24.0.0', `${contract.name}: engines.node must be >=24.0.0.`);
+	assert(manifest.engines?.node === '^24.15.0 || >=26.0.0', `${contract.name}: unexpected engines.node range.`);
 	assert(
 		manifest.bin?.[contract.binName] === contract.binPath,
 		`${contract.name}: bin.${contract.binName} must be ${contract.binPath}.`
