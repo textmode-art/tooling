@@ -39,6 +39,7 @@
 		"prettier": "catalog:",
 		"publint": "catalog:",
 		"typedoc": "catalog:",
+		"typedoc-plugin-markdown": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	}

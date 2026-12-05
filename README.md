@@ -46,7 +46,7 @@ Run the full workspace verification suite (build, formatting, ESLint, markdownli
 pnpm run check
 ```
 
-Generate API documentation with TypeDoc:
+Generate Markdown API documentation with TypeDoc:
 
 ```bash
 pnpm run docs:build

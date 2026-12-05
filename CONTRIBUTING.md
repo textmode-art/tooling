@@ -39,7 +39,7 @@ pnpm run build
 | `pnpm run build` | Compile all TypeScript packages (`tsc -b`) and mark CLI binaries executable |
 | `pnpm run check` | Run build, format check, ESLint, markdownlint, typecheck, TypeDoc check, tests, and package contract checks (`publint` + `attw`) |
 | `pnpm run test` | Run Vitest across all workspace packages |
-| `pnpm run docs:build` | Generate HTML TypeDoc API documentation in `docs/api/` |
+| `pnpm run docs:build` | Generate Markdown TypeDoc API documentation in `docs/api/` |
 | `pnpm run check:pack` | Run clean tarball install smoke tests for all five packages |
 | `pnpm run format` | Format workspace files with Prettier |
 
