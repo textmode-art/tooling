@@ -6,6 +6,9 @@
 	"entryPoints": ["packages/*"],
 	"out": "docs/api",
 	"readme": "none",
+	"packageOptions": {
+		"readme": "none"
+	},
 	"entryFileName": "README",
 	"fileExtension": ".md",
 	"cleanOutputDir": true,
