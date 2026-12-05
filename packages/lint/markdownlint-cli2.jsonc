@@ -6,9 +6,12 @@
 	"globs": ["**/*.md"],
 	"ignores": [
 		"node_modules/**",
+		"**/node_modules/**",
 		".output/**",
 		".wxt/**",
 		"dist/**",
+		"**/dist/**",
+		"docs/api/**",
 		"api/**",
 		"coverage/**",
 		"test-results/**",

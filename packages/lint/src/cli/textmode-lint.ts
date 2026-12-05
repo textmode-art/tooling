@@ -5,14 +5,26 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-import { runEngine } from '../internal/engines.mjs';
+import { runEngine, type LintEngineName } from '../internal/engines.js';
 
-const PACKAGE_JSON = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+const PACKAGE_JSON = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+	version: string;
+};
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-const COMMANDS = new Set(['lint', 'format', 'format:check', 'lint:markdown', 'check']);
+type Command = 'lint' | 'format' | 'format:check' | 'lint:markdown' | 'check';
 
-function printGeneralHelp() {
+const COMMANDS = new Set<Command>(['lint', 'format', 'format:check', 'lint:markdown', 'check']);
+const ESLINT_CONFIG_FILES = [
+	'eslint.config.js',
+	'eslint.config.mjs',
+	'eslint.config.cjs',
+	'eslint.config.ts',
+	'eslint.config.mts',
+	'eslint.config.cts',
+];
+
+function printGeneralHelp(): void {
 	console.log(`@textmode/lint ${PACKAGE_JSON.version}`);
 	console.log('');
 	console.log('Usage: textmode-lint <command> [options] [targets...]');
@@ -32,8 +44,8 @@ function printGeneralHelp() {
 	console.log('Every argument after the command is forwarded to the underlying engine.');
 }
 
-function printCommandHelp(command) {
-	const usage = {
+function printCommandHelp(command: Command): void {
+	const usage: Record<Command, string> = {
 		lint: 'textmode-lint lint [targets...]',
 		format: 'textmode-lint format [targets...]',
 		'format:check': 'textmode-lint format:check [targets...]',
@@ -43,13 +55,26 @@ function printCommandHelp(command) {
 	console.log(`Usage: ${usage[command]}`);
 }
 
-function parseArgv(argv) {
-	const values = { cwd: undefined, help: false, version: false };
-	const rest = [];
+function hasLocalEslintConfig(cwd: string): boolean {
+	return ESLINT_CONFIG_FILES.some((file) => fs.existsSync(path.join(cwd, file)));
+}
+
+function parseArgv(argv: string[]): {
+	command: Command | undefined;
+	forwarded: string[];
+	values: { cwd: string | undefined; help: boolean; version: boolean };
+} {
+	const values: { cwd: string | undefined; help: boolean; version: boolean } = {
+		cwd: undefined,
+		help: false,
+		version: false,
+	};
+	const rest: string[] = [];
+	let commandSeen = false;
 
 	for (let index = 0; index < argv.length; index += 1) {
 		const arg = argv[index];
-		if (arg === '--cwd') {
+		if (!commandSeen && arg === '--cwd') {
 			if (index + 1 >= argv.length || argv[index + 1].startsWith('-')) {
 				throw new Error('--cwd requires a directory value.');
 			}
@@ -57,21 +82,34 @@ function parseArgv(argv) {
 			index += 1;
 			continue;
 		}
-		if (arg === '--help' || arg === '-h') {
-			values.help = true;
-			continue;
-		}
-		if (arg === '--version' || arg === '-v') {
-			values.version = true;
+		if (!commandSeen) {
+			if (arg === '--help' || arg === '-h') {
+				values.help = true;
+				continue;
+			}
+			if (arg === '--version' || arg === '-v') {
+				values.version = true;
+				continue;
+			}
+			if (!arg.startsWith('-')) {
+				commandSeen = true;
+			}
+		} else if (arg === '--cwd') {
+			if (index + 1 >= argv.length || argv[index + 1].startsWith('-')) {
+				throw new Error('--cwd requires a directory value.');
+			}
+			values.cwd = argv[index + 1];
+			index += 1;
 			continue;
 		}
 		rest.push(arg);
 	}
 
-	const [command, ...forwarded] = rest;
-	if (command !== undefined && !COMMANDS.has(command)) {
-		throw new Error(`Unknown command "${command}".`);
+	const [rawCommand, ...forwarded] = rest;
+	if (rawCommand !== undefined && !COMMANDS.has(rawCommand as Command)) {
+		throw new Error(`Unknown command "${rawCommand}".`);
 	}
+	const command = rawCommand as Command | undefined;
 	if (command === 'check' && forwarded.length > 0) {
 		throw new Error('The check command does not accept arguments.');
 	}
@@ -79,13 +117,13 @@ function parseArgv(argv) {
 	return { command, forwarded, values };
 }
 
-function engineFor(command) {
+function engineFor(command: Exclude<Command, 'check'>): LintEngineName {
 	if (command === 'lint') return 'eslint';
 	if (command === 'format' || command === 'format:check') return 'prettier';
 	return 'markdownlint-cli2';
 }
 
-function prettierBaseArgs(cwd, check) {
+function prettierBaseArgs(cwd: string, check: boolean): string[] {
 	const args = [check ? '--check' : '--write', '--config', path.join(PACKAGE_ROOT, 'prettier.json')];
 	if (!fs.existsSync(path.join(cwd, '.prettierignore'))) {
 		args.push('--ignore-path', path.join(PACKAGE_ROOT, '.prettierignore'));
@@ -94,10 +132,17 @@ function prettierBaseArgs(cwd, check) {
 	return args;
 }
 
-function commandArgs(command, forwarded, cwd) {
+function commandArgs(command: Exclude<Command, 'check'>, forwarded: string[], cwd: string): string[] {
 	switch (command) {
-		case 'lint':
-			return forwarded.length > 0 ? forwarded : ['.'];
+		case 'lint': {
+			const hasExplicitConfig = forwarded.some((arg) => arg === '--config' || arg === '-c');
+			const configArgs =
+				hasExplicitConfig || hasLocalEslintConfig(cwd)
+					? []
+					: ['--config', path.join(PACKAGE_ROOT, 'dist', 'index.js')];
+			const hasTarget = forwarded.some((arg) => !arg.startsWith('-'));
+			return [...configArgs, ...forwarded, ...(hasTarget ? [] : ['.'])];
+		}
 		case 'format':
 			return [...prettierBaseArgs(cwd, false), ...(forwarded.length > 0 ? forwarded : ['.'])];
 		case 'format:check':
@@ -110,12 +155,10 @@ function commandArgs(command, forwarded, cwd) {
 			}
 			return args;
 		}
-		default:
-			throw new Error(`Unsupported command "${command}".`);
 	}
 }
 
-function main(argv) {
+function main(argv: string[]): number {
 	let parsed;
 	try {
 		parsed = parseArgv(argv);
@@ -145,7 +188,7 @@ function main(argv) {
 	}
 
 	if (command === 'check') {
-		for (const step of ['format:check', 'lint', 'lint:markdown']) {
+		for (const step of ['format:check', 'lint', 'lint:markdown'] as const) {
 			console.log(`\n[textmode-lint] ${step}`);
 			const status = runEngine(engineFor(step), commandArgs(step, [], cwd), { cwd });
 			if (status !== 0) {

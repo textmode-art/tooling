@@ -6,23 +6,23 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-const cliPath = fileURLToPath(new URL('../src/cli/textmode-lint.mjs', import.meta.url));
+const cliPath = fileURLToPath(new URL('../dist/cli/textmode-lint.js', import.meta.url));
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const temporaryDirectories = [];
+const temporaryDirectories: string[] = [];
 
-function createFixture() {
+function createFixture(): string {
 	const projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'textmode-lint-cli-'));
 	temporaryDirectories.push(projectRoot);
 	return projectRoot;
 }
 
-function runCli(projectRoot, args) {
+function runCli(projectRoot: string, args: string[]) {
 	return spawnSync(process.execPath, [cliPath, '--cwd', projectRoot, ...args], {
 		encoding: 'utf8',
 	});
 }
 
-function write(projectRoot, relative, content) {
+function write(projectRoot: string, relative: string, content: string): string {
 	const target = path.join(projectRoot, relative);
 	fs.mkdirSync(path.dirname(target), { recursive: true });
 	fs.writeFileSync(target, content);
@@ -43,7 +43,9 @@ describe('textmode-lint CLI', () => {
 	});
 
 	it('reports its version', () => {
-		const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
+		const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8')) as {
+			version: string;
+		};
 		const result = runCli(createFixture(), ['--version']);
 		expect(result.status).toBe(0);
 		expect(result.stdout.trim()).toBe(manifest.version);
@@ -92,13 +94,30 @@ describe('textmode-lint CLI', () => {
 		expect(fs.readFileSync(path.join(projectRoot, 'generated', 'out.ts'), 'utf8')).toBe('const b:number=2;\n');
 	});
 
-	it('lints TypeScript with the shared ESLint flat config', () => {
+	it('lints TypeScript with zero local ESLint config using the shared flat config', () => {
+		const projectRoot = createFixture();
+		write(projectRoot, 'package.json', '{\n\t"name": "zero-config-fixture",\n\t"type": "module"\n}\n');
+		write(
+			projectRoot,
+			'src/index.ts',
+			'export function greet(name: string): string {\n\treturn `Hello, ${name}!`;\n}\n'
+		);
+
+		const clean = runCli(projectRoot, ['lint']);
+		expect(clean.status, `${clean.stdout}\n${clean.stderr}`).toBe(0);
+
+		write(projectRoot, 'src/index.ts', 'export interface Options {}\n');
+		const violating = runCli(projectRoot, ['lint']);
+		expect(violating.status, `${violating.stdout}\n${violating.stderr}`).toBe(1);
+	});
+
+	it('lints TypeScript with a project-level ESLint flat config', () => {
 		const projectRoot = createFixture();
 		write(projectRoot, 'package.json', '{\n\t"name": "lint-fixture",\n\t"type": "module"\n}\n');
 		write(
 			projectRoot,
 			'eslint.config.js',
-			`import config from '${path.join(packageRoot, 'index.js')}';\nexport default config;\n`
+			`import config from '${path.join(packageRoot, 'dist', 'index.js')}';\nexport default config;\n`
 		);
 		write(
 			projectRoot,
@@ -143,11 +162,6 @@ describe('textmode-lint CLI', () => {
 	it('runs the full lint suite through check and stops on failure', () => {
 		const projectRoot = createFixture();
 		write(projectRoot, 'package.json', '{\n\t"name": "check-fixture",\n\t"type": "module"\n}\n');
-		write(
-			projectRoot,
-			'eslint.config.js',
-			`import config from '${path.join(packageRoot, 'index.js')}';\nexport default config;\n`
-		);
 		write(
 			projectRoot,
 			'src/index.ts',
