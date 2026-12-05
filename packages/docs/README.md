@@ -17,10 +17,10 @@ Use it to generate, validate, and maintain API documentation for every library w
 
 - **One-command documentation** - Generate, check, watch, and maintain API links through `textmode-docs`.
 - **Shared TypeDoc stack** - TypeDoc plus plugins with registered defaults and project-owned policy via `textmode.docs.config.mjs`.
-- **Public API validation** - Requires docstrings and examples on every public API reflection.
+- **Public API validation** - Checks docstrings, examples, and hosted links for the configured kinds of API items.
 - **Example policy checks** - Gallery, manifest, and sketch checks with hardcoded source bases rejected.
 - **API-link maintenance** - Idempotent JSDoc link insertion across configured source roots.
-- **Strict by default** - Warnings become errors; exit codes distinguish success, validation failure, and invocation failure.
+- **Strict checks** - The `check` command treats TypeDoc warnings as errors.
 
 ## Installation
 
@@ -152,7 +152,7 @@ textmode-docs api-check [--include-accessors]
 - `api-check` runs only public API documentation policy.
   `--include-accessors` adds accessors to policies that normally omit them.
 
-Every command accepts `--cwd`, `--help`, and `--version`. Project commands also accept `--config` and `--show-config`, and `build` and `watch` accept `--out`. Unknown commands, flags, missing values, and extra positional arguments are rejected.
+Every command accepts `--cwd` and `--help`. Use `textmode-docs --version` to print the wrapper version. Project commands accept `--config` and `--show-config`. Use `--out` with `build` or `watch`. Unknown commands, flags, missing values, and extra positional arguments are rejected.
 
 Normal results are written to stdout and diagnostics to stderr. Exit status `0`
 means success, `1` means documentation or content validation failed, and `2`
@@ -160,7 +160,7 @@ means invocation, configuration, dependency, input, or internal-tool failure.
 
 ## Programmatic API
 
-- `defineDocs(config)` validates and tags project policy in `textmode.docs.config.mjs` without mutating the input object.
+- `defineDocs(config)` returns a marked shallow copy of the input. The CLI validates the policy when it loads `textmode.docs.config.mjs`.
 - `analyzeExampleSource(content, { title, fileName })` returns the line count, definite issues, review items, recognized defaults, and a conventional label declaration for runtime observation.
 - `displayedRowLength(value, markup = true)` counts Unicode code points after removing recognized `fg`, `bg`, `inv`, `rot`, `fx`, and `fy` formatting tags.
 - `exampleLabelSchema` exposes the shared row limit, divider length, panel color, and palette used by the example tooling.

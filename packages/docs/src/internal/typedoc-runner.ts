@@ -168,6 +168,7 @@ export async function createDocsApplication(
 			[new TSConfigReader()]
 		);
 		if (options.watch) {
+			// TypeDoc rereads the temporary config during watch rebuilds.
 			process.once('exit', temporaryConfig.cleanup);
 		} else {
 			temporaryConfig.cleanup();

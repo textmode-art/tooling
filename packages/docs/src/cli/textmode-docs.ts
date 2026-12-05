@@ -6,14 +6,9 @@ import process from 'node:process';
 import { parseArgs } from 'node:util';
 
 import { formatResolvedConfig, resolveDocsConfig } from '../internal/config.js';
-import {
-	addApiLinks,
-	checkApiDocumentation,
-	checkDocumentation,
-	generateDocumentation,
-	watchDocumentation,
-} from '../internal/operations.js';
+import { addApiLinks, checkApiDocumentation, checkDocumentation } from '../internal/documentation-commands.js';
 import { reconcileDates } from '../internal/reconcile-dates.js';
+import { buildDocs, watchDocs } from '../internal/typedoc-runner.js';
 
 const PACKAGE_JSON = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
 	version: string;
@@ -258,10 +253,10 @@ async function run(argv: string[]): Promise<void> {
 				result = await checkDocumentation(config);
 				break;
 			case 'build':
-				result = await generateDocumentation(config);
+				result = await buildDocs(config);
 				break;
 			case 'watch':
-				result = await watchDocumentation(config);
+				result = await watchDocs(config);
 				break;
 			case 'api-check':
 				result = await checkApiDocumentation(config, {

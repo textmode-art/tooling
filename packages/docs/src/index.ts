@@ -29,11 +29,12 @@ export type { DocsChecks, ExamplesPolicy, LinkEntryPoint, TextmodeDocsConfig };
 /**
  * Define project-specific documentation policy for `textmode.docs.config.mjs`.
  *
- * Returns a non-mutated shallow copy tagged with the internal configuration marker,
- * so frozen input objects are accepted safely.
+ * Accepts frozen objects and returns a marked shallow copy. The docs CLI validates
+ * policy values when it loads the project configuration.
  *
  * @param config - Documentation configuration object.
  * @returns Marked configuration copy.
+ * @throws {TypeError} If the supplied config is null, an array, or a primitive.
  * @example
  * ```ts
  * import { defineDocs } from '@textmode/docs';

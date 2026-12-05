@@ -66,7 +66,7 @@ export function displayedRowLength(value: string, markup = true): number {
 	return [...text].length;
 }
 
-function labelDeclaration(source: ts.SourceFile): LabelDeclarationInfo | null {
+function findLabelLayerDeclaration(source: ts.SourceFile): LabelDeclarationInfo | null {
 	for (const statement of source.statements) {
 		if (!ts.isVariableStatement(statement) || !(statement.declarationList.flags & ts.NodeFlags.Const)) continue;
 		for (const declaration of statement.declarationList.declarations) {
@@ -104,35 +104,27 @@ function getSyntaxDiagnostics(content: string, fileName: string): readonly ts.Di
 	return result.diagnostics ?? [];
 }
 
-/**
- * Analyze a `textmode.js` example sketch for static syntax, header, viewport, and label policy compliance.
- *
- * @param content - JavaScript sketch source text.
- * @param options - Optional expected manifest title and filename.
- * @returns Line count, definite issues, review reminders, recognized defaults, and optional label declaration info.
- */
-export function analyzeExampleSource(
+function collectSyntaxAndHeaderIssues(
 	content: string,
-	options: AnalyzeExampleSourceOptions = {}
-): ExampleSourceAnalysis {
-	const { title, fileName = 'sketch.js' } = options;
-	const source = ts.createSourceFile(fileName, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+	fileName: string,
+	expectedTitle: string | undefined,
+	lineCount: number
+): string[] {
 	const issues: string[] = [];
-	const review: string[] = [];
-	const lineCount = countSketchLines(content);
 	if (lineCount > 100) issues.push(`Sketch has ${lineCount} lines; maximum is 100.`);
 	for (const diagnostic of getSyntaxDiagnostics(content, fileName)) {
 		issues.push(`Syntax: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`);
 	}
-	const titleCheck = checkSketchTitle(content, title);
+	const titleCheck = checkSketchTitle(content, expectedTitle);
 	if (titleCheck.kind === 'missing') issues.push('Missing @title in the leading JSDoc header.');
 	else if (titleCheck.kind === 'mismatch')
-		issues.push(`Header title "${titleCheck.actual}" does not match manifest title "${title}".`);
+		issues.push(`Header title "${titleCheck.actual}" does not match manifest title "${expectedTitle}".`);
+	return issues;
+}
 
-	const layers = new Set<string>();
-	const callbacks: ts.CallExpression[] = [];
+function findTextmodeInstances(source: ts.SourceFile): Set<string> {
 	const instances = new Set<string>();
-	function findInstances(node: ts.Node): void {
+	function visit(node: ts.Node): void {
 		if (
 			ts.isVariableDeclaration(node) &&
 			ts.isIdentifier(node.name) &&
@@ -141,9 +133,17 @@ export function analyzeExampleSource(
 			node.initializer.expression.getText(source) === 'textmode.create'
 		)
 			instances.add(node.name.text);
-		ts.forEachChild(node, findInstances);
+		ts.forEachChild(node, visit);
 	}
-	findInstances(source);
+	visit(source);
+	return instances;
+}
+
+function collectSketchFacts(source: ts.SourceFile, issues: string[]) {
+	// Collect instances first so resize calls can be matched regardless of declaration order.
+	const instances = findTextmodeInstances(source);
+	const layerNames = new Set<string>();
+	const drawCalls: ts.CallExpression[] = [];
 	let createOptions: ts.Expression | undefined;
 	let hasResizeHandler = false;
 	let hasViewportResize = false;
@@ -187,7 +187,7 @@ export function analyzeExampleSource(
 				ts.isPropertyAccessExpression(call.expression) &&
 				call.expression.name.text === 'layers'
 			)
-				layers.add(node.name.text);
+				layerNames.add(node.name.text);
 		}
 		if (
 			ts.isCallExpression(node) &&
@@ -195,10 +195,25 @@ export function analyzeExampleSource(
 			node.expression.name.text === 'draw' &&
 			ts.isIdentifier(node.expression.expression)
 		)
-			callbacks.push(node);
+			drawCalls.push(node);
 		ts.forEachChild(node, visit);
 	}
 	visit(source);
+	const labelDrawCalls = drawCalls.filter((node) => {
+		if (!ts.isPropertyAccessExpression(node.expression) || !ts.isIdentifier(node.expression.expression)) {
+			return false;
+		}
+		const name = node.expression.expression.text;
+		return layerNames.has(name) && /label/i.test(name);
+	});
+	return { createOptions, hasResizeHandler, hasViewportResize, labelDrawCalls };
+}
+
+function checkViewport(
+	source: ts.SourceFile,
+	{ createOptions, hasResizeHandler, hasViewportResize }: ReturnType<typeof collectSketchFacts>,
+	{ issues, review }: Pick<ExampleQualityResult, 'issues' | 'review'>
+): void {
 	if (!createOptions || !ts.isObjectLiteralExpression(createOptions)) {
 		review.push('Could not establish viewport sizing in textmode.create options.');
 	} else {
@@ -225,20 +240,20 @@ export function analyzeExampleSource(
 			issues.push('Literal `fontSize` must be 8, 16, or 32.');
 	}
 	if (!hasResizeHandler || !hasViewportResize) review.push('Check the resize handler and viewport resize behavior.');
-	const layerCallbacks = callbacks.filter((node) => {
-		if (!ts.isPropertyAccessExpression(node.expression) || !ts.isIdentifier(node.expression.expression)) {
-			return false;
-		}
-		const name = node.expression.expression.text;
-		return layers.has(name) && /label/i.test(name);
-	});
-	if (!layerCallbacks.length)
+}
+
+function inspectLabelDrawCalls(
+	source: ts.SourceFile,
+	labelDrawCalls: readonly ts.CallExpression[],
+	{ issues, review }: Pick<ExampleQualityResult, 'issues' | 'review'>
+): string[] {
+	if (!labelDrawCalls.length)
 		review.push('Could not establish a dedicated label layer and draw callback; inspect it manually.');
-	let foundPrint = false;
-	let dynamic = false;
+	let foundPrintCall = false;
+	let hasDynamicLabelText = false;
 	const recognizedDefaults = new Set<string>();
 	const palette = LABEL_SCHEMA.palette;
-	for (const callback of layerCallbacks) {
+	for (const callback of labelDrawCalls) {
 		function inspect(node: ts.Node): void {
 			if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
 				const method = node.expression.name.text;
@@ -254,7 +269,7 @@ export function analyzeExampleSource(
 				ts.isPropertyAccessExpression(node.expression) &&
 				node.expression.name.text === 'print'
 			) {
-				foundPrint = true;
+				foundPrintCall = true;
 				const value = node.arguments[0];
 				if (value && (ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value))) {
 					if (value.text === '-'.repeat(LABEL_SCHEMA.dividerLength))
@@ -278,24 +293,49 @@ export function analyzeExampleSource(
 								`Possible label row has ${length} displayed characters; maximum is ${LABEL_SCHEMA.rowLimit}.`
 							);
 					}
-				} else dynamic = true;
+				} else hasDynamicLabelText = true;
 			}
 			ts.forEachChild(node, inspect);
 		}
 		for (const arg of callback.arguments)
 			if (ts.isArrowFunction(arg) || ts.isFunctionExpression(arg)) inspect(arg.body);
 	}
-	if (!foundPrint) review.push('Label text could not be identified statically; inspect row lengths and content.');
-	if (dynamic)
+	if (!foundPrintCall) review.push('Label text could not be identified statically; inspect row lengths and content.');
+	if (hasDynamicLabelText)
 		review.push(
 			`Dynamic label text needs runtime observation and a bound of ${LABEL_SCHEMA.rowLimit} displayed characters.`
 		);
 	review.push('Inspect label layer identity, opaque panel, layout, palette, readability, and educational quality.');
+	return [...recognizedDefaults];
+}
+
+/**
+ * Analyze a `textmode.js` example sketch for static syntax, header, viewport, and label policy compliance.
+ *
+ * A definite policy violation appears in `issues`. Checks that require runtime or visual evidence appear in `review`.
+ *
+ * @param content - JavaScript sketch source text.
+ * @param options - Optional expected manifest title and filename.
+ * @returns Line count, definite issues, review reminders, recognized defaults, and optional label declaration info.
+ */
+export function analyzeExampleSource(
+	content: string,
+	options: AnalyzeExampleSourceOptions = {}
+): ExampleSourceAnalysis {
+	const { title, fileName = 'sketch.js' } = options;
+	const source = ts.createSourceFile(fileName, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+	const lineCount = countSketchLines(content);
+	const issues = collectSyntaxAndHeaderIssues(content, fileName, title, lineCount);
+	const review: string[] = [];
+	const facts = collectSketchFacts(source, issues);
+	checkViewport(source, facts, { issues, review });
+	const recognizedDefaults = inspectLabelDrawCalls(source, facts.labelDrawCalls, { issues, review });
+
 	return {
 		lineCount,
 		issues,
 		review,
-		recognizedDefaults: [...recognizedDefaults],
-		labelDeclaration: labelDeclaration(source),
+		recognizedDefaults,
+		labelDeclaration: findLabelLayerDeclaration(source),
 	};
 }
