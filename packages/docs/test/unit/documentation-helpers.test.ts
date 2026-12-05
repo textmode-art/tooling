@@ -18,11 +18,11 @@ let getManifestExamples: Helper;
 let validateExamplesManifest: Helper;
 
 beforeAll(async () => {
-	const apiDocRoutesModulePath = '../../src/internal/lib/api-doc-routes.mjs';
-	const apiDocChecksModulePath = '../../src/internal/lib/api-doc-checks.mjs';
-	const reflectionPolicyModulePath = '../../src/internal/lib/reflection-policy.mjs';
-	const jsdocCommentsModulePath = '../../src/internal/lib/jsdoc-comments.mjs';
-	const exampleChecksModulePath = '../../src/internal/lib/example-checks.mjs';
+	const apiDocRoutesModulePath = '../../dist/internal/lib/api-doc-routes.js';
+	const apiDocChecksModulePath = '../../dist/internal/lib/api-doc-checks.js';
+	const reflectionPolicyModulePath = '../../dist/internal/lib/reflection-policy.js';
+	const jsdocCommentsModulePath = '../../dist/internal/lib/jsdoc-comments.js';
+	const exampleChecksModulePath = '../../dist/internal/lib/example-checks.js';
 
 	({ readMarkdownRoutes, routeForReflection } = await import(apiDocRoutesModulePath));
 	({ getApiLinkTargets, getInvalidApiLinkTargets } = await import(apiDocChecksModulePath));

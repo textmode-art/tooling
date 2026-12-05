@@ -1,29 +1,16 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-type Helper = (...args: any[]) => any;
-
-let ensureTrailingNewline: Helper;
-let getFenceLanguage: Helper;
-let normalizeIncludedExampleFenceInfo: Helper;
-let extractExampleMetadata: Helper;
-let stripLeadingExampleMetadata: Helper;
-let stripLeadingExampleMetadataDocblock: Helper;
-let transformExampleCodeBlocks: Helper;
-
-beforeAll(async () => {
-	const codeFencesModulePath = '../../src/internal/typedoc-plugins/include-code-examples/code-fences.js';
-	const exampleMetadataModulePath = '../../src/internal/typedoc-plugins/include-code-examples/example-metadata.js';
-	const transformMarkdownModulePath =
-		'../../src/internal/typedoc-plugins/include-code-examples/transform-markdown.js';
-
-	({ ensureTrailingNewline, getFenceLanguage, normalizeIncludedExampleFenceInfo } = await import(
-		codeFencesModulePath
-	));
-	({ extractExampleMetadata, stripLeadingExampleMetadata, stripLeadingExampleMetadataDocblock } = await import(
-		exampleMetadataModulePath
-	));
-	({ transformExampleCodeBlocks } = await import(transformMarkdownModulePath));
-});
+import {
+	ensureTrailingNewline,
+	getFenceLanguage,
+	normalizeIncludedExampleFenceInfo,
+} from '../../src/internal/typedoc-plugins/include-code-examples/code-fences.js';
+import {
+	extractExampleMetadata,
+	stripLeadingExampleMetadata,
+	stripLeadingExampleMetadataDocblock,
+} from '../../src/internal/typedoc-plugins/include-code-examples/example-metadata.js';
+import { transformExampleCodeBlocks } from '../../src/internal/typedoc-plugins/include-code-examples/transform-markdown.js';
 
 describe('include-code-examples metadata helpers', () => {
 	it('strips only a leading sketch metadata docblock', () => {
