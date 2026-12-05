@@ -9,11 +9,11 @@
 		"repository": "https://github.com/humanbydefinition/editor.textmode.art",
 		"revision": "b037294d3e0abeff074d50b41235015b3f7d8e67",
 		"path": "sketches/textmodeshift/sketch.js",
-		"variantSeed": "readme:tsconfig:v1",
-		"randomSeedTemplate": "textmodeshift-v1:readme:tsconfig:v1:${seed}"
+		"variantSeed": "readme:build:v1",
+		"randomSeedTemplate": "textmodeshift-v1:readme:build:v1:${seed}"
 	},
 	"output": {
-		"path": "readme-og.png",
+		"path": "readme-og-build.png",
 		"layout": {
 			"kind": "main"
 		},
@@ -23,12 +23,12 @@
 	"branding": {
 		"logo": "default",
 		"labels": {
-			"brandName": "tsconfig",
+			"brandName": "build",
 			"mainTopRight": "TEXTMODE.JS TOOLING",
-			"mainHeadlinePrefix": "TYPE",
+			"mainHeadlinePrefix": "BUILD",
 			"mainHeadlineEmphasis": "TEXTMODE",
-			"mainHeadlineSecondLine": "STRICTLY",
-			"mainBottomLeft": "TYPESCRIPT / PRESETS / TASKS",
+			"mainHeadlineSecondLine": "FOR EVERY REPO",
+			"mainBottomLeft": "VITE / VITEST / GLSL PLUGIN",
 			"mainBottomRight": "CODE.TEXTMODE.ART"
 		}
 	}

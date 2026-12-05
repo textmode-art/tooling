@@ -9,11 +9,11 @@
 		"repository": "https://github.com/humanbydefinition/editor.textmode.art",
 		"revision": "b037294d3e0abeff074d50b41235015b3f7d8e67",
 		"path": "sketches/textmodeshift/sketch.js",
-		"variantSeed": "readme:lint:v1",
-		"randomSeedTemplate": "textmodeshift-v1:readme:lint:v1:${seed}"
+		"variantSeed": "readme:release:v1",
+		"randomSeedTemplate": "textmodeshift-v1:readme:release:v1:${seed}"
 	},
 	"output": {
-		"path": "readme-og.png",
+		"path": "readme-og-release.png",
 		"layout": {
 			"kind": "main"
 		},
@@ -23,12 +23,12 @@
 	"branding": {
 		"logo": "default",
 		"labels": {
-			"brandName": "lint",
+			"brandName": "release",
 			"mainTopRight": "TEXTMODE.JS TOOLING",
-			"mainHeadlinePrefix": "LINT",
+			"mainHeadlinePrefix": "RELEASE",
 			"mainHeadlineEmphasis": "TEXTMODE",
-			"mainHeadlineSecondLine": "EVERYWHERE",
-			"mainBottomLeft": "ESLINT / PRETTIER / MARKDOWNLINT",
+			"mainHeadlineSecondLine": "FROM ONE COMMAND",
+			"mainBottomLeft": "SEMANTIC-RELEASE / COMMITLINT / HOOKS",
 			"mainBottomRight": "CODE.TEXTMODE.ART"
 		}
 	}

@@ -9,11 +9,11 @@
 		"repository": "https://github.com/humanbydefinition/editor.textmode.art",
 		"revision": "b037294d3e0abeff074d50b41235015b3f7d8e67",
 		"path": "sketches/textmodeshift/sketch.js",
-		"variantSeed": "readme:release:v1",
-		"randomSeedTemplate": "textmodeshift-v1:readme:release:v1:${seed}"
+		"variantSeed": "readme:docs:v1",
+		"randomSeedTemplate": "textmodeshift-v1:readme:docs:v1:${seed}"
 	},
 	"output": {
-		"path": "readme-og.png",
+		"path": "readme-og-docs.png",
 		"layout": {
 			"kind": "main"
 		},
@@ -23,12 +23,12 @@
 	"branding": {
 		"logo": "default",
 		"labels": {
-			"brandName": "release",
+			"brandName": "docs",
 			"mainTopRight": "TEXTMODE.JS TOOLING",
-			"mainHeadlinePrefix": "RELEASE",
+			"mainHeadlinePrefix": "DOC",
 			"mainHeadlineEmphasis": "TEXTMODE",
-			"mainHeadlineSecondLine": "FROM ONE COMMAND",
-			"mainBottomLeft": "SEMANTIC-RELEASE / COMMITLINT / HOOKS",
+			"mainHeadlineSecondLine": "WITH TYPEDOC",
+			"mainBottomLeft": "TYPEDOC / VALIDATION / API LINKS",
 			"mainBottomRight": "CODE.TEXTMODE.ART"
 		}
 	}
