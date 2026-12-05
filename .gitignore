@@ -1,6 +1,5 @@
 node_modules/
 dist/
-docs/api/
 coverage/
 *.tsbuildinfo
 package-lock.json

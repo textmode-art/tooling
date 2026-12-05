@@ -26,6 +26,10 @@ the pieces they need without copying setup between repositories.
 | [`@textmode/release`](./packages/release/README.md) | Shared release and Git-hook tooling |
 | [`@textmode/tsconfig`](./packages/tsconfig/README.md) | Shared TypeScript presets and declaration verification |
 
+## API documentation
+
+Generated TypeDoc Markdown reference for all five packages is available in [docs/api/README.md](./docs/api/README.md).
+
 ## Development
 
 Install dependencies:
