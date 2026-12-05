@@ -55,7 +55,6 @@
 		"eslint-plugin-jsdoc": "catalog:",
 		"globals": "catalog:",
 		"markdownlint-cli2": "catalog:",
-		"markdownlint-cli2-formatter-default": "catalog:",
 		"prettier": "catalog:",
 		"typescript-eslint": "catalog:"
 	},

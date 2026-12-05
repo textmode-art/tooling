@@ -79,7 +79,6 @@ const CONTRACTS: readonly PackageContract[] = [
 			'typescript-eslint',
 			'globals',
 			'eslint-plugin-jsdoc',
-			'markdownlint-cli2-formatter-default',
 		],
 		attwExcludeEntrypoints: ['markdownlint'],
 	},

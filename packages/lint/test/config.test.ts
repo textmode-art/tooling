@@ -44,11 +44,10 @@ describe('@textmode/lint configuration', () => {
 		});
 	});
 
-	it('ships a markdownlint-cli2 config with rules, globs, ignores, and formatters', () => {
+	it('ships a markdownlint-cli2 config with rules, globs, and ignores', () => {
 		const markdownlint = readJsonc('markdownlint-cli2.jsonc');
 		expect(markdownlint.globs).toEqual(['**/*.md']);
 		expect(markdownlint.ignores).toContain('node_modules/**');
-		expect(Array.isArray(markdownlint.outputFormatters)).toBe(true);
 		expect(markdownlint.config).toBeTypeOf('object');
 		expect((markdownlint.config as Record<string, unknown>).MD004).toEqual({ style: 'dash' });
 	});
@@ -65,7 +64,6 @@ describe('@textmode/lint configuration', () => {
 			'typescript-eslint',
 			'globals',
 			'eslint-plugin-jsdoc',
-			'markdownlint-cli2-formatter-default',
 		];
 		for (const engine of expectedEngines) {
 			expect(dependencies[engine], engine).toBeTypeOf('string');

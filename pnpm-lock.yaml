@@ -69,9 +69,6 @@ catalogs:
     markdownlint-cli2:
       specifier: ^0.24.0
       version: 0.24.0
-    markdownlint-cli2-formatter-default:
-      specifier: ^0.0.6
-      version: 0.0.6
     prettier:
       specifier: ^3.9.10
       version: 3.9.10
@@ -217,9 +214,6 @@ importers:
       markdownlint-cli2:
         specifier: 'catalog:'
         version: 0.24.0
-      markdownlint-cli2-formatter-default:
-        specifier: 'catalog:'
-        version: 0.0.6(markdownlint-cli2@0.24.0)
       prettier:
         specifier: 'catalog:'
         version: 3.9.10
