@@ -1,0 +1,15 @@
+{
+	"extends": "./packages/tsconfig/node.json",
+	"compilerOptions": {
+		"rootDir": "${configDir}/src",
+		"outDir": "${configDir}/dist",
+		"noEmit": false,
+		"composite": true,
+		"declaration": true,
+		"declarationMap": true,
+		"sourceMap": true,
+		"erasableSyntaxOnly": true,
+		"isolatedModules": true,
+		"skipLibCheck": true
+	}
+}

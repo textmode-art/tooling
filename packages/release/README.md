@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img alt="@textmode/release — release textmode from one command" src=".github/assets/readme-og.png" />
+<img alt="@textmode/release — release textmode from one command" src="../../.github/assets/readme-og-release.png" />
 
-| [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![semantic-release](https://img.shields.io/badge/semantic--release-494949?logo=semanticrelease&logoColor=white)](https://semantic-release.gitbook.io/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
+| [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![semantic-release](https://img.shields.io/badge/semantic--release-494949?logo=semanticrelease&logoColor=white)](https://semantic-release.gitbook.io/) | [![docs](https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white)](https://code.textmode.art/) [![Discord](https://img.shields.io/discord/1357070706181017691?color=5865F2&label=Discord&logo=discord&logoColor=white)](https://discord.gg/sjrw8QXNks) | [![ko-fi](https://shields.io/badge/ko--fi-donate-ff5f5f?logo=ko-fi)](https://ko-fi.com/V7V8JG2FY) [![GitHub-sponsors](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/humanbydefinition) |
 | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 
 </div>
@@ -56,12 +56,13 @@ textmode-release release [args...]
 textmode-release hooks
 ```
 
-Every argument after `release` is forwarded to semantic-release, so
-`textmode-release release --dry-run` works without special handling.
+The `release` command forwards engine options such as `--dry-run` and `--help`
+to semantic-release. Use `textmode-release --help` or
+`textmode-release --version` for the wrapper, and `--cwd <directory>` to set the
+working directory.
 
-Every command accepts `--cwd <directory>`, `--help`, and `--version`. Exit
-status `0` means success, `1` means an engine reported a problem, and `2` means
-the invocation was invalid.
+Exit status `0` means success, `1` means an engine or hook reported a problem,
+and `2` means the invocation was invalid or the engine could not start.
 
 The managed pre-commit hook also invokes the internal `format-staged` command.
 It is an implementation detail of the hook interface, not a project workflow.
@@ -118,7 +119,7 @@ and publishes directly.
 | --- | --- |
 | `commit-msg` | Validates the message with the shared commitlint config |
 | `pre-commit` | Runs the shared lint-staged config (formats staged files with `textmode-release format-staged`) |
-| `pre-push` | Blocks direct pushes to `dev`, `beta`, and `main` |
+| `pre-push` | Blocks pushes while the local `dev`, `beta`, or `main` branch is checked out |
 
 ### commitlint
 
@@ -136,13 +137,13 @@ resolves the `textmode-lint` binary from this package's own dependency graph.
 `@textmode/lint` remains an implementation dependency because the managed
 `pre-commit` hook formats staged files through it:
 
-| Package                                                             | Relationship                                             |
-| ------------------------------------------------------------------- | -------------------------------------------------------- |
-| [`@textmode/lint`](../lint/README.md)                               | Powers `textmode-release format-staged` for the lint-staged hook |
+| Package | Relationship |
+| --- | --- |
+| [`@textmode/lint`](https://github.com/textmode-art/tooling/tree/main/packages/lint) | Powers `textmode-release format-staged` for the lint-staged hook |
 
 ## License
 
-The `@textmode/release` package is licensed under the [CC0 1.0 Universal](./LICENSE).
+The `@textmode/release` package is licensed under the [MIT License](https://github.com/textmode-art/tooling/blob/main/LICENSE).
 
 ## Acknowledgements
 
