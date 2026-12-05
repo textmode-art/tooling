@@ -67,6 +67,13 @@ function createConsumer(
 	return consumerRoot;
 }
 
+function runConsumerBin(consumer: string, bin: string, ...args: string[]): string {
+	return execFileSync(path.join(consumer, 'node_modules', '.bin', bin), args, {
+		cwd: consumer,
+		encoding: 'utf8',
+	});
+}
+
 try {
 	const tsconfigPkg = packWorkspacePackage(path.join(workspaceRoot, 'packages/tsconfig'));
 	const lintPkg = packWorkspacePackage(path.join(workspaceRoot, 'packages/lint'));
@@ -98,10 +105,7 @@ try {
 			'@textmode/tsconfig': `file:${tsconfigPkg.tarball}`,
 			typescript: `file:${typescriptTarball}`,
 		});
-		const version = execFileSync(path.join(consumer, 'node_modules/.bin/textmode-types'), ['--version'], {
-			cwd: consumer,
-			encoding: 'utf8',
-		}).trim();
+		const version = runConsumerBin(consumer, 'textmode-types', '--version').trim();
 		if (version !== tsconfigPkg.version) throw new Error(`@textmode/tsconfig unexpected version ${version}`);
 		console.log('✓ pack-smoke @textmode/tsconfig');
 	}
@@ -118,11 +122,14 @@ try {
 			],
 			{ cwd: consumer, stdio: 'pipe' }
 		);
-		const version = execFileSync(path.join(consumer, 'node_modules/.bin/textmode-lint'), ['--version'], {
-			cwd: consumer,
-			encoding: 'utf8',
-		}).trim();
+		const version = runConsumerBin(consumer, 'textmode-lint', '--version').trim();
 		if (version !== lintPkg.version) throw new Error(`@textmode/lint unexpected version ${version}`);
+		fs.mkdirSync(path.join(consumer, 'src'));
+		fs.writeFileSync(path.join(consumer, 'src', 'index.ts'), 'export const value = 1;\n');
+		fs.writeFileSync(path.join(consumer, 'README.md'), '# Smoke test\n');
+		runConsumerBin(consumer, 'textmode-lint', 'format:check', 'README.md');
+		runConsumerBin(consumer, 'textmode-lint', 'lint', 'src/index.ts');
+		runConsumerBin(consumer, 'textmode-lint', 'lint:markdown', 'README.md');
 		console.log('✓ pack-smoke @textmode/lint');
 	}
 
@@ -138,11 +145,10 @@ try {
 			],
 			{ cwd: consumer, stdio: 'pipe' }
 		);
-		const version = execFileSync(path.join(consumer, 'node_modules/.bin/textmode-build'), ['--version'], {
-			cwd: consumer,
-			encoding: 'utf8',
-		}).trim();
+		const version = runConsumerBin(consumer, 'textmode-build', '--version').trim();
 		if (version !== buildPkg.version) throw new Error(`@textmode/build unexpected version ${version}`);
+		runConsumerBin(consumer, 'textmode-build', 'dev', '--help');
+		runConsumerBin(consumer, 'textmode-build', 'test:watch', '--help');
 		console.log('✓ pack-smoke @textmode/build');
 	}
 
@@ -167,16 +173,16 @@ try {
 			],
 			{ cwd: consumer, stdio: 'pipe' }
 		);
-		const version = execFileSync(path.join(consumer, 'node_modules/.bin/textmode-release'), ['--version'], {
-			cwd: consumer,
-			encoding: 'utf8',
-		}).trim();
+		const version = runConsumerBin(consumer, 'textmode-release', '--version').trim();
 		if (version !== releasePkg.version) throw new Error(`@textmode/release unexpected version ${version}`);
 		execFileSync('git', ['init'], { cwd: consumer });
-		execFileSync(path.join(consumer, 'node_modules/.bin/textmode-release'), ['hooks'], {
-			cwd: consumer,
-			stdio: 'pipe',
-		});
+		runConsumerBin(consumer, 'textmode-release', 'hooks');
+		runConsumerBin(consumer, 'textmode-release', 'release', '--help');
+		runConsumerBin(consumer, 'textmode-release', 'hook', 'pre-commit', '--help');
+		fs.writeFileSync(path.join(consumer, 'COMMIT_EDITMSG'), 'test: run packed commitlint\n');
+		runConsumerBin(consumer, 'textmode-release', 'hook', 'commit-msg', 'COMMIT_EDITMSG');
+		fs.writeFileSync(path.join(consumer, 'README.md'), '# Smoke test\n');
+		runConsumerBin(consumer, 'textmode-release', 'format-staged', 'README.md');
 		console.log('✓ pack-smoke @textmode/release');
 	}
 
@@ -195,10 +201,7 @@ try {
 			],
 			{ cwd: consumer, stdio: 'pipe' }
 		);
-		const version = execFileSync(path.join(consumer, 'node_modules/.bin/textmode-docs'), ['--version'], {
-			cwd: consumer,
-			encoding: 'utf8',
-		}).trim();
+		const version = runConsumerBin(consumer, 'textmode-docs', '--version').trim();
 		if (version !== docsPkg.version) throw new Error(`@textmode/docs unexpected version ${version}`);
 		console.log('✓ pack-smoke @textmode/docs');
 	}
