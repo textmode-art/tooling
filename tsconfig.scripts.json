@@ -1,0 +1,9 @@
+{
+	"extends": "./packages/tsconfig/node.json",
+	"compilerOptions": {
+		"erasableSyntaxOnly": true,
+		"allowImportingTsExtensions": true,
+		"skipLibCheck": true
+	},
+	"include": ["scripts/**/*.ts"]
+}

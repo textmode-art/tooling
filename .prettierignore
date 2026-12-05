@@ -1,5 +1,9 @@
-# Generated files use their own tooling or hand-maintained formatting.
+# Generated and lock files
 pnpm-lock.yaml
+dist/
+docs/api/
+coverage/
+*.tsbuildinfo
 
 # Markdown and shader files use dedicated tooling or hand-maintained formatting.
 **/*.md

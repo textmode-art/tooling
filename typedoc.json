@@ -1,0 +1,34 @@
+{
+	"$schema": "https://typedoc-plugin-markdown.org/schema.json",
+	"name": "textmode-tooling",
+	"plugin": ["typedoc-plugin-markdown"],
+	"entryPointStrategy": "packages",
+	"entryPoints": ["packages/*"],
+	"out": "docs/api",
+	"readme": "none",
+	"packageOptions": {
+		"readme": "none"
+	},
+	"entryFileName": "README",
+	"fileExtension": ".md",
+	"cleanOutputDir": true,
+	"includeVersion": true,
+	"excludeInternal": true,
+	"excludePrivate": true,
+	"excludeProtected": true,
+	"disableSources": true,
+	"useCodeBlocks": true,
+	"indexFormat": "table",
+	"parametersFormat": "table",
+	"interfacePropertiesFormat": "table",
+	"enumMembersFormat": "list",
+	"propertyMembersFormat": "table",
+	"typeDeclarationFormat": "table",
+	"sort": ["kind", "instance-first", "alphabetical-ignoring-documents"],
+	"skipErrorChecking": false,
+	"validation": {
+		"notExported": true,
+		"invalidLink": true,
+		"notDocumented": false
+	}
+}

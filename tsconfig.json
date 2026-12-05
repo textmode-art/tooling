@@ -1,0 +1,10 @@
+{
+	"files": [],
+	"references": [
+		{ "path": "./packages/tsconfig" },
+		{ "path": "./packages/lint" },
+		{ "path": "./packages/build" },
+		{ "path": "./packages/release" },
+		{ "path": "./packages/docs" }
+	]
+}

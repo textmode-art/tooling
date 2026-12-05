@@ -2,7 +2,7 @@
 	"name": "@textmode/release",
 	"version": "0.2.1",
 	"type": "module",
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"description": "Shared release and Git-hook tooling for the textmode.js ecosystem (semantic-release, commitlint, lint-staged).",
 	"keywords": [
 		"textmode",
@@ -20,53 +20,47 @@
 		"directory": "packages/release"
 	},
 	"engines": {
-		"node": ">=24 <25"
+		"node": "^24.15.0 || >=26.0.0"
 	},
 	"bin": {
-		"textmode-release": "src/cli/textmode-release.mjs"
+		"textmode-release": "dist/cli/textmode-release.js"
 	},
 	"exports": {
 		".": {
-			"types": "./index.d.ts",
-			"import": "./index.js"
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
 		},
 		"./commitlint": "./commitlint.config.cjs",
 		"./lint-staged": "./lint-staged.config.cjs",
 		"./package.json": "./package.json"
 	},
 	"files": [
-		"src",
-		"index.js",
-		"index.d.ts",
+		"dist",
 		"commitlint.config.cjs",
 		"lint-staged.config.cjs",
 		"README.md"
 	],
 	"dependencies": {
-		"@commitlint/cli": "^21.2.4",
-		"@commitlint/config-conventional": "^21.2.4",
-		"@semantic-release/commit-analyzer": "^13.0.1",
-		"@semantic-release/exec": "^7.1.0",
-		"@semantic-release/git": "^11.0.1",
-		"@semantic-release/github": "^12.0.10",
-		"@semantic-release/npm": "^13.2.0",
-		"@semantic-release/release-notes-generator": "^14.1.0",
-		"@textmode/lint": "^0.1.0",
-		"lint-staged": "^17.6.0",
-		"semantic-release": "^25.0.5"
+		"@commitlint/cli": "catalog:",
+		"@commitlint/config-conventional": "catalog:",
+		"@semantic-release/commit-analyzer": "catalog:",
+		"@semantic-release/exec": "catalog:",
+		"@semantic-release/git": "catalog:",
+		"@semantic-release/github": "catalog:",
+		"@semantic-release/npm": "catalog:",
+		"@semantic-release/release-notes-generator": "catalog:",
+		"@textmode/lint": "workspace:^",
+		"lint-staged": "catalog:",
+		"semantic-release": "catalog:"
 	},
 	"devDependencies": {
-		"@types/node": "^26.6.6",
-		"typescript": "^6.0.3",
-		"vitest": "^5.1.0"
+		"@types/node": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
 	},
 	"scripts": {
-		"check": "pnpm run check:format && pnpm run lint && pnpm run check:types && pnpm run test && pnpm run check:package && pnpm run check:pack",
-		"check:format": "prettier --check .",
-		"check:package": "node scripts/check-package.mjs",
-		"check:pack": "node scripts/pack-smoke.mjs",
-		"check:types": "tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext --target ES2022 test/types/consumer.ts",
-		"lint": "node --check src/cli/textmode-release.mjs && node --check src/internal/*.mjs && node --check src/lib/*.js",
+		"build": "tsc -b",
+		"prepack": "pnpm run build",
 		"test": "vitest run"
 	},
 	"publishConfig": {
