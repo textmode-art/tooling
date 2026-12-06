@@ -59,8 +59,9 @@ project root and TypeScript config.
   Source comments are unchanged, so TypeDoc continues to use that metadata when
   generating API documentation; other declaration documentation is preserved.
 - `verify` checks non-JSON package exports from a temporary consumer with
-  `skipLibCheck: false`, including dependencies that reference the package or
-  one of its exported subpaths.
+  `skipLibCheck: false` under both `bundler` and `NodeNext` module resolution,
+  including dependencies that reference the package or one of its exported
+  subpaths.
 - `show-config` reports the complete authoring and declaration programs.
 
 The command uses the project's installed TypeScript compiler. Paths and aliases
@@ -94,11 +95,11 @@ the following textmode-tooling packages:
 
 | Preset                                    | Use                                       |
 | ----------------------------------------- | ----------------------------------------- |
-| `@textmode/tsconfig/strict.json`          | Environment-independent strictness        |
-| `@textmode/tsconfig/browser.json`         | Browser and bundler projects              |
-| `@textmode/tsconfig/browser-library.json` | Published textmode.js browser libraries   |
-| `@textmode/tsconfig/node.json`            | TypeScript running under Node             |
-| `@textmode/tsconfig/node-tooling.json`    | Checked JavaScript and TypeScript tooling |
+| `@textmode/tsconfig/strict.json`          | Environment-independent strictness                                                   |
+| `@textmode/tsconfig/browser.json`         | Browser and bundler applications (`moduleResolution: "bundler"`)                     |
+| `@textmode/tsconfig/browser-library.json` | Published textmode.js browser libraries (`NodeNext` resolution for `.d.ts` exports)  |
+| `@textmode/tsconfig/node.json`            | TypeScript running under Node                                                        |
+| `@textmode/tsconfig/node-tooling.json`    | Checked JavaScript and TypeScript tooling                                            |
 
 `base.json`, `typecheck.json`, `build.json`, and `dist.json` remain available
 as aliases and should not be used by new projects.
