@@ -37,9 +37,9 @@
 		"README.md"
 	],
 	"dependencies": {
-		"@mapwhit/glsl-minify": "catalog:",
 		"@vitest/coverage-v8": "catalog:",
 		"jsdom": "catalog:",
+		"spglsl": "catalog:",
 		"terser": "catalog:",
 		"vite": "catalog:",
 		"vitest": "catalog:"

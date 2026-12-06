@@ -7,16 +7,19 @@
 # Function: textmodeGlsl()
 
 ```ts
-function textmodeGlsl(options): Plugin;
+function textmodeGlsl(options?): Plugin;
 ```
 
-Create the shared Vite plugin for loading, composing, minifying, and coordinating GLSL shaders.
+Create the shared Vite plugin for loading, composing, validating, and minifying GLSL shaders via `spglsl` (ANGLE).
+
+Preserves all uniforms and shader I/O declarations (`in`, `out`, `attribute`, `varying`, and `layout(...)`
+bindings) while obfuscating internal variables, helper functions, and `#include` chunks.
 
 ## Parameters
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `options` | [`TextmodeGlslOptions`](../interfaces/TextmodeGlslOptions.md) | Shader roots, include roots, preserved symbols, and optional host rewriting settings. |
+| `options?` | [`TextmodeGlslOptions`](../interfaces/TextmodeGlslOptions.md) | Optional shader and include root directories. |
 
 ## Returns
 
@@ -26,7 +29,7 @@ Configured Vite plugin instance.
 
 ## Throws
 
-If a root list or symbol option has an invalid shape.
+If the options object or a root list has an invalid shape.
 
 ## Example
 
@@ -38,7 +41,6 @@ export default defineTextmodeLibrary({
 	plugins: [
 		textmodeGlsl({
 			shaderRoots: ['src/shaders'],
-			includeRoots: ['src/shaders'],
 		}),
 	],
 });

@@ -10,4 +10,4 @@ export {
 	type TextmodeProjectOptions,
 	type TextmodeWorkspaceProject,
 } from './lib/vitest-config.js';
-export { textmodeGlsl, type TextmodeGlslHostIdentifiersOptions, type TextmodeGlslOptions } from './lib/glsl/plugin.js';
+export { textmodeGlsl, type TextmodeGlslOptions } from './lib/glsl/plugin.js';

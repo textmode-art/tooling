@@ -99,7 +99,7 @@ const CONTRACTS: readonly PackageContract[] = [
 			'dist/lib/vitest-config.js',
 			'dist/lib/glsl/plugin.js',
 		],
-		expectedDependencies: ['vite', 'vitest', 'terser', 'jsdom', '@vitest/coverage-v8', '@mapwhit/glsl-minify'],
+		expectedDependencies: ['vite', 'vitest', 'terser', 'jsdom', '@vitest/coverage-v8', 'spglsl'],
 	},
 	{
 		dir: 'packages/release',

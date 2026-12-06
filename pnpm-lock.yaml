@@ -24,9 +24,6 @@ catalogs:
     '@eslint/js':
       specifier: ^10.0.1
       version: 10.0.1
-    '@mapwhit/glsl-minify':
-      specifier: ^1.0.0
-      version: 1.0.0
     '@semantic-release/commit-analyzer':
       specifier: ^13.0.1
       version: 13.0.1
@@ -78,6 +75,9 @@ catalogs:
     semantic-release:
       specifier: ^25.0.9
       version: 25.0.9
+    spglsl:
+      specifier: ^0.3.1
+      version: 0.3.1
     terser:
       specifier: ^5.51.2
       version: 5.51.2
@@ -146,15 +146,15 @@ importers:
 
   packages/build:
     dependencies:
-      '@mapwhit/glsl-minify':
-        specifier: 'catalog:'
-        version: 1.0.0
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.0(vitest@5.1.0)
       jsdom:
         specifier: 'catalog:'
         version: 31.0.0
+      spglsl:
+        specifier: 'catalog:'
+        version: 0.3.1
       terser:
         specifier: 'catalog:'
         version: 5.51.2
@@ -646,10 +646,6 @@ packages:
   '@manypkg/tools@2.1.2':
     resolution: {integrity: sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ==}
     engines: {node: '>=20.0.0'}
-
-  '@mapwhit/glsl-minify@1.0.0':
-    resolution: {integrity: sha512-OX35dVFd+jZfJCkewlP0MTgxHSNvof3MITc19cCInVWNuMc9kH04nKnB5XLUXoNTsO0HVszJEdYCpiVzDJXBcA==}
-    hasBin: true
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -2327,9 +2323,6 @@ packages:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
     engines: {node: '>= 0.8.0'}
 
-  optymista@1.1.0:
-    resolution: {integrity: sha512-Dr6NxQ3f5/Zwd08qYKYz0zbtuPo4DJ8m9WNuQ28cT/a5fX2URk2alqivfnQwPnn1ZW6ELdtYyGSgTicsr9ZWTQ==}
-
   p-each-series@3.0.0:
     resolution: {integrity: sha512-lastgtAdoH9YaLyDa5i5z64q+kzOcQHsQ5SsZJD3q0VEyI8mq872S3geuNbRUQLVAE9siMfgKrpj7MloKFHruw==}
     engines: {node: '>=12'}
@@ -2668,6 +2661,10 @@ packages:
 
   spdx-license-ids@3.0.24:
     resolution: {integrity: sha512-cLS9TtWkIQFyLkJ3/5aFQAOHOSKTlOs/7WDut/XPSdjom1fJhUdkepeJAKXa9Y05+FabHd0sti+Et559vDtkpQ==}
+
+  spglsl@0.3.1:
+    resolution: {integrity: sha512-8FShXDnSz0Ogor0m+MkxS6tikxh04NV7ef3CdPessYza1KN8JxkJO8Wd3UlagY1aQzsna8MwVLO2pcm1916e3A==}
+    engines: {node: '>=14.17.4'}
 
   split2@1.0.0:
     resolution: {integrity: sha512-NKywug4u4pX/AZBB1FCPzZ6/7O+Xhz1qMVbzTvvKvikjO99oPN87SkK08mEY9P63/5lWjK+wgOOgApnTg5r6qg==}
@@ -3592,10 +3589,6 @@ snapshots:
       jju: 1.4.0
       tinyglobby: 0.2.17
       yaml: 2.9.1
-
-  '@mapwhit/glsl-minify@1.0.0':
-    dependencies:
-      optymista: 1.1.0
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -5337,8 +5330,6 @@ snapshots:
       type-check: 0.4.0
       word-wrap: 1.2.5
 
-  optymista@1.1.0: {}
-
   p-each-series@3.0.0: {}
 
   p-event@6.0.1:
@@ -5686,6 +5677,10 @@ snapshots:
       spdx-license-ids: 3.0.24
 
   spdx-license-ids@3.0.24: {}
+
+  spglsl@0.3.1:
+    dependencies:
+      chalk: 4.1.2
 
   split2@1.0.0:
     dependencies:
