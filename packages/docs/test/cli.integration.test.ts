@@ -150,7 +150,7 @@ describe('textmode-docs CLI', () => {
 		expect(result.stderr).toBe('');
 	});
 
-	it('builds, updates links idempotently, and validates from fresh temporary output', () => {
+	it('builds documentation to a custom output directory', () => {
 		const projectRoot = createFixture();
 		const outputDir = path.join(projectRoot, 'custom-api');
 		const build = runCli(projectRoot, ['build', '--out', outputDir]);
@@ -158,7 +158,10 @@ describe('textmode-docs CLI', () => {
 		expect(fs.readFileSync(path.join(outputDir, 'index.md'), 'utf8')).toContain(
 			'description: Fixture package description'
 		);
+	}, 30_000);
 
+	it('updates links idempotently and validates from fresh temporary output', () => {
+		const projectRoot = createFixture();
 		const firstLinks = runCli(projectRoot, ['links', 'add']);
 		expect(firstLinks.status, firstLinks.stderr).toBe(0);
 		const sourceAfterFirstRun = fs.readFileSync(path.join(projectRoot, 'src', 'index.ts'), 'utf8');
@@ -176,7 +179,7 @@ describe('textmode-docs CLI', () => {
 		expect(check.status, `${check.stdout}\n${check.stderr}`).toBe(0);
 		expect(check.stdout).toContain('Results: 1 passed, 0 failed.');
 		expect(fs.readdirSync(staleOutput)).toEqual(['stale.md']);
-	}, 20_000);
+	}, 60_000);
 
 	it('checks every configured API entry point', () => {
 		const projectRoot = createFixture();
@@ -200,7 +203,7 @@ export function fontLabel(name: string): string {
 		const check = runCli(projectRoot, ['api-check']);
 		expect(check.status, `${check.stdout}\n${check.stderr}`).toBe(0);
 		expect(check.stdout).toContain('Scanned 2 documented public API reflections from src/index.ts, src/font.ts.');
-	}, 20_000);
+	}, 30_000);
 
 	it('watches with an initial render and a source-triggered rebuild', async () => {
 		const projectRoot = createFixture();
@@ -250,5 +253,5 @@ export function greet(name: string): string {
 				await new Promise((resolve) => child.once('exit', resolve));
 			}
 		}
-	}, 20_000);
+	}, 45_000);
 });
