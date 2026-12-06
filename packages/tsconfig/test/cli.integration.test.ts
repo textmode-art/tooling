@@ -228,6 +228,21 @@ describe('textmode-types CLI', () => {
 		expect(verify.stdout).toContain('Published declarations resolve for 2 export(s).');
 	}, 15_000);
 
+	it('rejects extensionless and .ts relative imports under browser-library.json during check', () => {
+		const root = createFixture();
+		fs.writeFileSync(
+			path.join(root, 'src', 'index.ts'),
+			`export { nestedValue } from './nested/value';
+export { nestedValue as nestedFromTs } from './nested/value.ts';
+`
+		);
+
+		const result = run(root, 'check');
+		expect(result.status).toBe(1);
+		expect(result.stdout + result.stderr).toContain('TS2835');
+		expect(result.stdout + result.stderr).toContain('TS5097');
+	});
+
 	it('preserves internal declarations unless the package opts into stripping them', () => {
 		const root = createFixture({ stripInternal: false });
 		const build = run(root, 'build');
