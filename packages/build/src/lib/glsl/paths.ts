@@ -1,4 +1,4 @@
-import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 
 const shaderFilePattern = /\.(?:glsl|vert|frag)$/;
 
@@ -40,12 +40,4 @@ export function resolveConfiguredRoots(projectRoot: string, values: readonly str
 		}
 		return resolved;
 	});
-}
-
-export function toModuleSpecifier(fromFile: string, targetFile: string): string {
-	let specifier = normalizePath(relative(dirname(fromFile), targetFile));
-	if (!specifier.startsWith('.')) {
-		specifier = `./${specifier}`;
-	}
-	return specifier;
 }

@@ -15,10 +15,10 @@ Use it to give every repository the same library build, dev server, preview, and
 
 ## Features
 
-- **One package, multiple engines** - Vite, Vitest, Terser, jsdom, `@vitest/coverage-v8`, and `@mapwhit/glsl-minify` are implementation dependencies, not peer dependencies. Consumers install only `@textmode/build`.
+- **One package, multiple engines** - Vite, Vitest, Terser, jsdom, `@vitest/coverage-v8`, and `spglsl` are implementation dependencies, not peer dependencies. Consumers install only `@textmode/build`.
 - **One command** - `textmode-build build`, `dev`, `preview`, `test`, and `test:watch` cover the whole surface.
 - **Zero config** - Conventional library projects need no Vite or Vitest configuration; the shared `defineTextmodeLibrary` and `defineTextmodeProject` helpers ship in the package.
-- **Shared GLSL pipeline** - The `textmodeGlsl` plugin (loading, composition, minification, and identifier coordination) is included.
+- **Shared GLSL pipeline** - The `textmodeGlsl` plugin (loading, `#include` expansion, Google ANGLE validation, and minification with automatic uniform/interface preservation) is included.
 
 ## Installation
 
@@ -40,21 +40,20 @@ export default defineTextmodeLibrary({
 });
 ```
 
-Add-ons with shaders compose the GLSL plugin:
+Libraries with shaders can enable the shared GLSL pipeline directly:
 
 ```ts
-import { defineTextmodeLibrary, textmodeGlsl } from '@textmode/build';
+import { defineTextmodeLibrary } from '@textmode/build';
 
 export default defineTextmodeLibrary({
 	globalName: 'TextmodeFilters',
-	plugins: [
-		textmodeGlsl({
-			shaderRoots: ['src/shaders'],
-			includeRoots: ['src/shaders'],
-		}),
-	],
+	glsl: {
+		shaderRoots: ['src/shaders'],
+	},
 });
 ```
+
+Or compose `textmodeGlsl()` directly in `plugins` (for example, in `vitest.config.ts`).
 
 Projects with a Vitest workspace create a `vitest.config.ts`:
 
@@ -136,11 +135,17 @@ applies a `@` alias to `src`, and supports `projects`, `coverage`, `plugins`,
 
 ### GLSL
 
-`textmodeGlsl` requires project-relative `shaderRoots` (and optional
-`includeRoots`). It rewrites bare `.glsl`/`.vert`/`.frag` imports into
-coordinated modules, resolves `#include` graphs, minifies shaders, and
-optionally rewrites private host identifiers when `hostIdentifiers.sourceRoots`
-is provided.
+`textmodeGlsl` accepts optional project-relative `shaderRoots` (defaulting to
+`['src']`) and `includeRoots` (defaulting to `shaderRoots`). It expands
+relative `#include` directives (once per shader entry) with HMR support and
+compiles bare `.glsl`/`.vert`/`.frag` imports through `spglsl` (Google ANGLE),
+validating GLSL ES 3.00 syntax, preserving all uniforms and shader I/O
+declarations (`in`, `out`, `attribute`, `varying`, and `layout(...)` bindings),
+and obfuscating internal helper functions, local variables, parameters, and
+`#include` chunk internals.
+
+Pass `glsl: true` or `glsl: { shaderRoots: [...] }` to `defineTextmodeLibrary`
+as a shorthand for composing `textmodeGlsl(...)`.
 
 ## Related packages
 
@@ -163,6 +168,6 @@ The `@textmode/build` package is licensed under the [MIT License](https://github
 - **[Vitest](https://vitest.dev/)**
   - The test runner behind `textmode-build test` and `test:watch`.
   - License: [MIT](https://github.com/vitest-dev/vitest/blob/main/LICENSE).
-- **[`glsl-minify`](https://github.com/mapwhit/glsl-minify)**
-  - The GLSL minifier used by the shared plugin.
-  - License: [MIT](https://github.com/mapwhit/glsl-minify/blob/main/LICENSE).
+- **[`spglsl`](https://github.com/SalvatorePreviti/spglsl)**
+  - The Google ANGLE-based GLSL compiler and minifier used by the shared plugin.
+  - License: [MIT](https://github.com/SalvatorePreviti/spglsl/blob/main/LICENSE).
