@@ -1,5 +1,11 @@
 # @textmode/tsconfig
 
+## 0.3.1
+
+### Patch Changes
+
+- [#87](https://github.com/textmode-art/tooling/pull/87) [`8735428`](https://github.com/textmode-art/tooling/commit/8735428029ce231f0f9cf57b594bc72c8688fe2b) Thanks [@humanbydefinition](https://github.com/humanbydefinition)! - Configure `@textmode/tsconfig/browser-library.json` with `module: "NodeNext"`, `moduleResolution: "NodeNext"`, and `allowImportingTsExtensions: false`. Published browser libraries now enforce explicit `.js` relative import specifiers during `textmode-types check` so unbundled `tsc` declarations resolve cleanly under both `bundler` and `NodeNext` consumers.
+
 ## 0.3.0
 
 ### Minor Changes
