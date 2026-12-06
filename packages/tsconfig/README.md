@@ -17,7 +17,7 @@ Use it to keep every package on the same TypeScript policy while letting each pr
 
 - **Capability presets** - Environment-independent strictness for browsers, published libraries, Node, and Node tooling.
 - **Command-owned programs** - `check`, `build`, `verify`, and `show-config` own their TypeScript task scopes.
-- **Declaration policy** - Production declarations emit from `src` to `dist/types` with consistent settings and omit TypeDoc-only category metadata.
+- **Declaration policy** - Production declarations emit from `src` to `dist/types` with consistent settings, normalize relative specifiers for `NodeNext`, and omit TypeDoc-only category metadata.
 - **Consumer verification** - `verify` resolves every export and legal dependency back-reference from an isolated consumer with `skipLibCheck: false`.
 - **Optional `@internal` stripping** - Opt in per package without another config file.
 
@@ -54,10 +54,14 @@ project root and TypeScript config.
 - `check` rejects authored TypeScript files that are not claimed by the local
   config, then runs a no-emit project check.
 - `build` emits production declarations from `src` to `dist/types`, excludes
-  co-located tests, disables declaration maps and ambient type packages, and
-  removes `@category` and `@categoryDescription` blocks from emitted JSDoc.
-  Source comments are unchanged, so TypeDoc continues to use that metadata when
-  generating API documentation; other declaration documentation is preserved.
+  co-located tests, disables declaration maps and ambient type packages,
+  removes `@category` and `@categoryDescription` blocks from emitted JSDoc, and
+  normalizes relative module specifiers (extensionless files, directory barrels,
+  and TypeScript source extensions) to explicit ESM extensions so published
+  declarations resolve under `NodeNext` without requiring `.js` suffixes in
+  authored `src/` files. Source comments and source imports are unchanged, so
+  TypeDoc continues to use category metadata when generating API documentation;
+  other declaration documentation is preserved.
 - `verify` checks non-JSON package exports from a temporary consumer with
   `skipLibCheck: false`, including dependencies that reference the package or
   one of its exported subpaths.

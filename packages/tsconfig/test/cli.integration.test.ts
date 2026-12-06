@@ -228,6 +228,72 @@ describe('textmode-types CLI', () => {
 		expect(verify.stdout).toContain('Published declarations resolve for 2 export(s).');
 	}, 15_000);
 
+	it('normalizes extensionless relative declaration imports, barrels, and module augmentations for NodeNext consumers', () => {
+		const root = createFixture();
+		fs.mkdirSync(path.join(root, 'src', 'extensions'), { recursive: true });
+		fs.writeFileSync(
+			path.join(root, 'src', 'nested', 'index.ts'),
+			`export { nestedValue } from './value';
+export type NestedConfig = { enabled: boolean };
+`
+		);
+		fs.writeFileSync(
+			path.join(root, 'src', 'extensions', 'augment.ts'),
+			`import type { NestedConfig } from '../nested';
+
+declare module '../index' {
+	interface PublicSurface {
+		nestedConfig(): NestedConfig;
+	}
+}
+
+export {};
+`
+		);
+		fs.writeFileSync(
+			path.join(root, 'src', 'index.ts'),
+			`import './extensions/augment';
+export interface PublicSurface {
+	value: number;
+}
+export const publicValue = 2;
+export * from './nested';
+export type DynamicNested = import('./nested').NestedConfig;
+`
+		);
+		fs.writeFileSync(
+			path.join(root, 'src', 'index.test.ts'),
+			`import { publicValue } from './index';\nvoid publicValue;\n`
+		);
+		fs.writeFileSync(path.join(root, 'tests', 'consumer.test.ts'), `import '../src/index';\n`);
+
+		const check = run(root, 'check');
+		expect(check.status, check.stderr).toBe(0);
+
+		const build = run(root, 'build');
+		expect(build.status, build.stderr).toBe(0);
+		expect(build.stdout).toContain('relative declaration specifier(s) for NodeNext compatibility.');
+
+		const indexDeclaration = fs.readFileSync(path.join(root, 'dist', 'types', 'index.d.ts'), 'utf8');
+		expect(indexDeclaration).toContain(`import './extensions/augment.js';`);
+		expect(indexDeclaration).toContain(`export * from './nested/index.js';`);
+		expect(indexDeclaration).toContain(`import('./nested/index.js').NestedConfig`);
+
+		const nestedDeclaration = fs.readFileSync(path.join(root, 'dist', 'types', 'nested', 'index.d.ts'), 'utf8');
+		expect(nestedDeclaration).toContain(`from './value.js'`);
+
+		const augmentDeclaration = fs.readFileSync(
+			path.join(root, 'dist', 'types', 'extensions', 'augment.d.ts'),
+			'utf8'
+		);
+		expect(augmentDeclaration).toContain(`from '../nested/index.js'`);
+		expect(augmentDeclaration).toContain(`declare module '../index.js'`);
+
+		const verify = run(root, 'verify');
+		expect(verify.status, verify.stderr).toBe(0);
+		expect(verify.stdout).toContain('Published declarations resolve for 1 export(s).');
+	}, 15_000);
+
 	it('preserves internal declarations unless the package opts into stripping them', () => {
 		const root = createFixture({ stripInternal: false });
 		const build = run(root, 'build');

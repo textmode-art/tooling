@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { sanitizeDeclarationDocTags } from './declaration-doc-tags.js';
+import { normalizeDeclarationSpecifiers } from './declaration-specifiers.js';
 import { requireProjectPath, type PackageManifest, type ResolvedTypeScriptProject } from './project.js';
 import { runTypeScript } from './typescript-compiler.js';
 
@@ -43,12 +44,13 @@ function createDeclarationConfig(project: ResolvedTypeScriptProject): Record<str
 }
 
 /**
- * Emit production `.d.ts` declarations to `dist/types` and strip TypeDoc category tags.
+ * Emit production `.d.ts` declarations to `dist/types`, strip TypeDoc category tags, and normalize relative module
+ * specifiers for NodeNext consumers.
  *
  * Replaces the contents of the declaration output directory before running the compiler.
  *
  * @param project - Resolved project metadata.
- * @returns `true` when declarations emit and sanitize without error.
+ * @returns `true` when declarations emit, sanitize, and normalize without error.
  */
 export function buildDeclarations(project: ResolvedTypeScriptProject): boolean {
 	const config = createDeclarationConfig(project);
@@ -63,6 +65,19 @@ export function buildDeclarations(project: ResolvedTypeScriptProject): boolean {
 		} catch (error) {
 			console.error(
 				`Could not sanitize TypeDoc category tags: ${error instanceof Error ? error.message : String(error)}`
+			);
+			return false;
+		}
+		try {
+			const normalized = normalizeDeclarationSpecifiers(project.declarationDir);
+			if (normalized.rewrittenSpecifiers > 0) {
+				console.log(
+					`Normalized ${normalized.rewrittenSpecifiers} relative declaration specifier(s) for NodeNext compatibility.`
+				);
+			}
+		} catch (error) {
+			console.error(
+				`Could not normalize declaration specifiers: ${error instanceof Error ? error.message : String(error)}`
 			);
 			return false;
 		}

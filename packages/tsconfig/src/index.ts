@@ -12,6 +12,12 @@ export {
 	type SanitizeDeclarationDocTagsResult,
 	type StripDeclarationDocTagsResult,
 } from './internal/declaration-doc-tags.js';
+export {
+	normalizeDeclarationSpecifiers,
+	rewriteDeclarationSpecifiers,
+	type NormalizeDeclarationSpecifiersResult,
+	type RewriteDeclarationSpecifiersResult,
+} from './internal/declaration-specifiers.js';
 
 export {
 	checkProject,

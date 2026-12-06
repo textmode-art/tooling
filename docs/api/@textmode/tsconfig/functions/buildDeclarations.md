@@ -10,7 +10,8 @@
 function buildDeclarations(project): boolean;
 ```
 
-Emit production `.d.ts` declarations to `dist/types` and strip TypeDoc category tags.
+Emit production `.d.ts` declarations to `dist/types`, strip TypeDoc category tags, and normalize relative module
+specifiers for NodeNext consumers.
 
 Replaces the contents of the declaration output directory before running the compiler.
 
@@ -24,4 +25,4 @@ Replaces the contents of the declaration output directory before running the com
 
 `boolean`
 
-`true` when declarations emit and sanitize without error.
+`true` when declarations emit, sanitize, and normalize without error.
