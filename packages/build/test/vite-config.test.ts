@@ -91,6 +91,27 @@ describe('defineTextmodeLibrary', () => {
 		expect(config.plugins?.[0]).toBe(plugin);
 	});
 
+	it('attaches the shared GLSL plugin when glsl is enabled', () => {
+		const plugin = { name: 'consumer-plugin' };
+		const defaultGlslConfig = defineTextmodeLibrary({
+			globalName: 'textmode',
+			glsl: true,
+			plugins: [plugin],
+			root: path.join(fixturesRoot, 'core'),
+		});
+		const scopedGlslConfig = defineTextmodeLibrary({
+			globalName: 'textmode',
+			glsl: { shaderRoots: ['src/assets/shaders'] },
+			root: path.join(fixturesRoot, 'core'),
+		});
+
+		expect(defaultGlslConfig.plugins).toHaveLength(2);
+		expect(defaultGlslConfig.plugins?.[0]).toMatchObject({ name: 'textmode-glsl' });
+		expect(defaultGlslConfig.plugins?.[1]).toBe(plugin);
+		expect(scopedGlslConfig.plugins).toHaveLength(1);
+		expect(scopedGlslConfig.plugins?.[0]).toMatchObject({ name: 'textmode-glsl' });
+	});
+
 	it('uses the caller working directory as the default root', () => {
 		const previousCwd = process.cwd();
 		process.chdir(path.join(fixturesRoot, 'core'));
@@ -141,6 +162,7 @@ describe('defineTextmodeLibrary', () => {
 
 		expect(() => defineTextmodeLibrary({ globalName: '', root })).toThrow(/globalName/);
 		expect(() => defineTextmodeLibrary({ globalName: 'Fixture', plugins: {} as never, root })).toThrow(/plugins/);
+		expect(() => defineTextmodeLibrary({ globalName: 'Fixture', glsl: 'src' as never, root })).toThrow(/glsl/);
 	});
 });
 

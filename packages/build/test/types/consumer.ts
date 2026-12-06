@@ -14,6 +14,9 @@ const plugin: Plugin = {
 
 const libraryOptions: TextmodeLibraryOptions = {
 	globalName: 'TextmodeFixture',
+	glsl: {
+		shaderRoots: ['src/assets/shaders'],
+	},
 	plugins: [plugin],
 	root: process.cwd(),
 };
@@ -37,10 +40,7 @@ defineTextmodeProject(projectOptions);
 const glslOptions = {
 	shaderRoots: ['src/assets/shaders'],
 	includeRoots: ['src/assets/shaders'],
-	publicSymbols: ['v_uv', 'fragColor'],
-	hostIdentifiers: {
-		sourceRoots: ['src'],
-	},
 } satisfies TextmodeGlslOptions;
 
 textmodeGlsl(glslOptions);
+textmodeGlsl();

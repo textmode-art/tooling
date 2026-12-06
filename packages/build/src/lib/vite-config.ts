@@ -3,6 +3,8 @@ import path from 'node:path';
 
 import { defineConfig, type PluginOption, type UserConfig } from 'vite';
 
+import { textmodeGlsl, type TextmodeGlslOptions } from './glsl/plugin.js';
+
 const TEXTMODE_PEER = 'textmode.js';
 
 /**
@@ -13,6 +15,8 @@ export interface TextmodeLibraryOptions {
 	globalName: string;
 	/** Additional Vite plugins to compose into the build. */
 	plugins?: PluginOption[];
+	/** Enable the shared GLSL shader plugin (`true` uses default `['src']` roots, or pass {@link TextmodeGlslOptions}). */
+	glsl?: boolean | TextmodeGlslOptions;
 	/** Package root directory containing `package.json`. Defaults to `process.cwd()`. */
 	root?: string;
 	/** Dev server path opened on startup, or `false` to disable. Defaults to `'/examples/index.html'`. */
@@ -63,6 +67,7 @@ export function defineTextmodeLibrary(options: TextmodeLibraryOptions): UserConf
 	const {
 		globalName,
 		plugins = [],
+		glsl = false,
 		root = process.cwd(),
 		open = '/examples/index.html',
 		manglePrivateProperties = true,
@@ -81,6 +86,16 @@ export function defineTextmodeLibrary(options: TextmodeLibraryOptions): UserConf
 		throw new TypeError('@textmode/build: plugins must be an array when provided.');
 	}
 
+	let resolvedPlugins: PluginOption[] = plugins;
+	if (glsl === true) {
+		resolvedPlugins = [textmodeGlsl(), ...plugins];
+	} else if (glsl !== false) {
+		if (!glsl || typeof glsl !== 'object' || Array.isArray(glsl)) {
+			throw new TypeError('@textmode/build: glsl must be a boolean or options object when provided.');
+		}
+		resolvedPlugins = [textmodeGlsl(glsl), ...plugins];
+	}
+
 	const external = [...new Set([...(layout.hasTextmodePeer ? [TEXTMODE_PEER] : []), ...extraExternal])];
 	const globals: Record<string, string> = {
 		...(layout.hasTextmodePeer ? { [TEXTMODE_PEER]: 'textmode' } : {}),
@@ -89,7 +104,7 @@ export function defineTextmodeLibrary(options: TextmodeLibraryOptions): UserConf
 
 	return defineConfig({
 		root: resolvedRoot,
-		plugins,
+		plugins: resolvedPlugins,
 		resolve: {
 			alias: {
 				[layout.packageName]: layout.entryPath,

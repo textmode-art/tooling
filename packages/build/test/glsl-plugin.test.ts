@@ -29,11 +29,8 @@ function write(filePath: string, contents: string): string {
 	return filePath;
 }
 
-async function configurePlugin(root: string, options: Partial<TextmodeGlslOptions> = {}) {
-	const plugin = textmodeGlsl({
-		shaderRoots: ['src/shaders'],
-		...options,
-	});
+async function configurePlugin(root: string, options: TextmodeGlslOptions = { shaderRoots: ['src/shaders'] }) {
+	const plugin = textmodeGlsl(options);
 	const watched: string[] = [];
 
 	const configResolved = plugin.configResolved as ((config: { root: string }) => void) | undefined;
@@ -42,7 +39,7 @@ async function configurePlugin(root: string, options: Partial<TextmodeGlslOption
 
 	configResolved?.({ root });
 	await buildStart?.call({
-		addWatchFile(file: string) {
+		addWatchFile(file) {
 			watched.push(file);
 		},
 	});
@@ -67,136 +64,152 @@ async function transformFile(plugin: Plugin, file: string): Promise<unknown> {
 	return transform(plugin, readFileSync(file, 'utf8'), file);
 }
 
-async function moduleCode(plugin: Plugin, file: string): Promise<string> {
+async function renderShader(plugin: Plugin, file: string): Promise<string> {
 	const result = await transformFile(plugin, file);
 	expect(result).toBeTruthy();
 	expect(typeof result).toBe('object');
 	if (!result || typeof result !== 'object' || !('code' in result)) {
 		throw new Error('Expected transformed module code.');
 	}
-	return String(result.code);
-}
-
-async function renderShader(plugin: Plugin, file: string): Promise<string> {
-	const code = await moduleCode(plugin, file);
-	const imports = Array.from(code.matchAll(/^import\s+(\w+)\s+from\s+(['"])([^'"]+)\2;/gm));
-	const bindings = new Map<string, string>();
-
-	for (const [, name, , specifier] of imports) {
-		bindings.set(name, await renderShader(plugin, resolve(dirname(file), specifier)));
-	}
-
-	const exportMatch = code.match(/export default ([\s\S]*);$/);
+	const exportMatch = String(result.code).match(/^export default ([\s\S]*);$/);
 	if (!exportMatch) {
 		throw new Error('Expected a default export.');
 	}
-	return Function(...bindings.keys(), `return ${exportMatch[1]};`)(...bindings.values()) as string;
+	return JSON.parse(exportMatch[1]) as string;
 }
 
 describe('textmodeGlsl', () => {
-	it('requires explicit, project-relative shader roots', () => {
+	it('defaults shaderRoots to src and rejects invalid or absolute shader roots', async () => {
 		expect(() => textmodeGlsl({ shaderRoots: [] })).toThrow(/shaderRoots must be a non-empty array/);
 
-		const { root } = createProject();
+		const { root, shaderRoot } = createProject();
+		const shader = write(
+			resolve(shaderRoot, 'default.frag'),
+			'#version 300 es\nprecision highp float;\nvoid main() {}'
+		);
+		const { plugin: defaultPlugin } = await configurePlugin(root, {});
+		expect(await transformFile(defaultPlugin, shader)).toMatchObject({ map: null });
+
 		const plugin = textmodeGlsl({ shaderRoots: ['/tmp/shaders'] });
 		const configResolved = plugin.configResolved as ((config: { root: string }) => void) | undefined;
 		expect(() => configResolved?.({ root })).toThrow(/must be relative/);
 	});
 
-	it.each(['frag', 'vert', 'glsl'])('transforms bare .%s imports and defers resource queries', async (extension) => {
+	it.each([
+		[
+			'frag',
+			'#version 300 es\nprecision highp float;\nout vec4 fragColor;\nvoid main() { fragColor = vec4(1.0); }',
+		],
+		['vert', '#version 300 es\nvoid main() { gl_Position = vec4(0.0); }'],
+		[
+			'glsl',
+			'#version 300 es\nprecision highp float;\nout vec4 fragColor;\nvoid main() { fragColor = vec4(1.0); }',
+		],
+	])('transforms bare .%s imports and defers resource queries', async (extension, source) => {
 		const { root, shaderRoot } = createProject();
-		const shader = write(
-			resolve(shaderRoot, `shader.${extension}`),
-			'#version 300 es\nvoid main() { gl_Position = vec4(0.0); }'
-		);
+		const shader = write(resolve(shaderRoot, `shader.${extension}`), source);
 		const { plugin } = await configurePlugin(root);
 
 		expect(await transformFile(plugin, shader)).toMatchObject({ map: null });
-		expect(await transform(plugin, readFileSync(shader, 'utf8'), `${shader}?raw`)).toBeNull();
-		expect(await transform(plugin, readFileSync(shader, 'utf8'), `${shader}?url`)).toBeNull();
+		expect(await transform(plugin, source, `${shader}?raw`)).toBeNull();
+		expect(await transform(plugin, source, `${shader}?url`)).toBeNull();
 	});
 
-	it('preserves built-ins and consumer shader ABI while coordinating private host identifiers', async () => {
+	it('preserves uniforms, I/O declarations, layout qualifiers, and built-ins while obfuscating internal helpers and locals', async () => {
 		const { root, shaderRoot } = createProject();
 		const shader = write(
 			resolve(shaderRoot, 'shader.frag'),
 			[
 				'#version 300 es',
+				'precision highp float;',
+				'#define INTERNAL_SCALE 2.0',
 				'uniform sampler2D u_texture;',
-				'uniform float u_privateAmount;',
+				'uniform float u_amount;',
+				'uniform float u_extra;',
+				'uniform vec3 u_lights[4];',
+				'flat in int v_faceIndex;',
 				'in vec2 v_uv;',
-				'out vec4 fragColor;',
-				'void main() { fragColor = texture(u_texture, v_uv) * u_privateAmount; }',
+				'layout(location = 0) out vec4 o_character;',
+				'float computeLuminance(vec3 inputColor) {',
+				'  float weightedSum = dot(inputColor, vec3(0.299, 0.587, 0.114));',
+				'  return weightedSum * INTERNAL_SCALE;',
+				'}',
+				'void main() {',
+				'  vec4 sampledColor = texelFetch(u_texture, ivec2(v_uv * 16.0), 0);',
+				'  float lumaValue = computeLuminance(sampledColor.rgb + u_lights[v_faceIndex]);',
+				'  o_character = texture(u_texture, v_uv) * lumaValue * (u_amount + u_extra);',
+				'}',
 			].join('\n')
 		);
-		const { plugin } = await configurePlugin(root, {
-			publicSymbols: ['u_texture', 'v_uv', 'fragColor'],
-			hostIdentifiers: { sourceRoots: ['src'] },
-		});
+		const { plugin } = await configurePlugin(root);
 		const output = await renderShader(plugin, shader);
-		const hostFile = resolve(root, 'src/index.ts');
-		const hostSource =
-			"const uniforms = { u_privateAmount: 1, u_unrelated: 2 }; shader._setUniform('u_privateAmount', 1);";
-		const hostResult = await transform(plugin, hostSource, hostFile);
-		const hostCode =
-			hostResult && typeof hostResult === 'object' && 'code' in hostResult ? String(hostResult.code) : hostSource;
-		const privateName = output.match(/uniform float (U[0-9A-Za-z]+);/)?.[1];
 
-		expect(output).toContain('uniform sampler2D u_texture');
+		// Uniforms, I/O declarations, layout qualifiers, and WebGL2 built-ins are preserved.
+		expect(output).toContain('u_texture');
+		expect(output).toContain('u_amount');
+		expect(output).toContain('u_extra');
+		expect(output).toContain('u_lights[4]');
+		expect(output).toContain('flat in int v_faceIndex');
 		expect(output).toContain('in vec2 v_uv');
-		expect(output).toContain('out vec4 fragColor');
+		expect(output).toContain('layout(location=0)out vec4 o_character;');
+		expect(output).toContain('texelFetch(u_texture,');
 		expect(output).toContain('texture(u_texture,v_uv)');
-		expect(privateName).toBeTruthy();
-		expect(hostCode).toContain(`${privateName}: 1`);
-		expect(hostCode).toContain(`_setUniform('${privateName}', 1)`);
-		expect(hostCode).toContain('u_unrelated: 2');
+
+		// Internal helpers, locals, parameters, and defines are obfuscated.
+		expect(output).not.toContain('computeLuminance');
+		expect(output).not.toContain('weightedSum');
+		expect(output).not.toContain('sampledColor');
+		expect(output).not.toContain('lumaValue');
+		expect(output).not.toContain('INTERNAL_SCALE');
 	});
 
-	it('produces the same mapping regardless of transform order', async () => {
+	it('expands nested and repeated includes once without duplicate declarations and obfuscates chunk internals', async () => {
 		const { root, shaderRoot } = createProject();
-		const first = write(
-			resolve(shaderRoot, 'first.frag'),
-			'uniform float u_zebra;\nout vec4 fragColor;\nvoid main() { fragColor = vec4(u_zebra); }'
+		const nested = write(
+			resolve(shaderRoot, 'nested.glsl'),
+			'float nestedValue(float inputFactor) { float doubled = inputFactor * 2.0; return doubled; }'
 		);
-		const second = write(
-			resolve(shaderRoot, 'second.vert'),
-			'in vec2 a_alpha;\nuniform float u_alpha;\nvoid main() { gl_Position = vec4(a_alpha * u_alpha, 0.0, 1.0); }'
-		);
-		const one = await configurePlugin(root, { publicSymbols: ['fragColor'] });
-		const two = await configurePlugin(root, { publicSymbols: ['fragColor'] });
-
-		const firstThenSecond = [await renderShader(one.plugin, first), await renderShader(one.plugin, second)];
-		const secondThenFirst = [await renderShader(two.plugin, second), await renderShader(two.plugin, first)];
-
-		expect(firstThenSecond[0]).toBe(secondThenFirst[1]);
-		expect(firstThenSecond[1]).toBe(secondThenFirst[0]);
-	});
-
-	it('composes nested and repeated includes as watched module imports without duplicate declarations', async () => {
-		const { root, shaderRoot } = createProject();
-		const nested = write(resolve(shaderRoot, 'nested.glsl'), 'float nestedValue() { return 1.0; }');
 		const chunk = write(
 			resolve(shaderRoot, 'chunk.glsl'),
-			'#include "./nested.glsl"\nfloat chunkValue() { return nestedValue(); }'
+			'#include "./nested.glsl"\nfloat chunkValue(float baseAmount) { return nestedValue(baseAmount); }'
 		);
 		const shader = write(
 			resolve(shaderRoot, 'root.frag'),
 			[
+				'#version 300 es',
+				'precision highp float;',
+				'uniform float u_input;',
 				'out vec4 fragColor;',
 				'#include "./chunk.glsl"',
 				'#include "./chunk.glsl"',
-				'void main() { fragColor = vec4(chunkValue()); }',
+				'float localHelper(float v) { return chunkValue(v); }',
+				'void main() { fragColor = vec4(localHelper(u_input)); }',
 			].join('\n')
 		);
-		const { plugin, watched } = await configurePlugin(root, { publicSymbols: ['fragColor'] });
-		const code = await moduleCode(plugin, shader);
+		const { plugin, watched } = await configurePlugin(root);
 		const output = await renderShader(plugin, shader);
 
-		expect(code.match(/import __tmGlslChunk0/g)).toHaveLength(1);
-		expect(code.match(/__tmGlslChunk0/g)).toHaveLength(2);
 		expect(output).not.toContain('#include');
-		expect(output.match(/float chunkValue\(/g)).toHaveLength(1);
+		expect(output).toContain('uniform float u_input;');
+		expect(output).toContain('out vec4 fragColor;');
+		expect(output).not.toContain('nestedValue');
+		expect(output).not.toContain('chunkValue');
+		expect(output).not.toContain('inputFactor');
+		expect(output).not.toContain('localHelper');
 		expect(watched).toEqual(expect.arrayContaining([shader, chunk, nested]));
+	});
+
+	it('fails with ANGLE compiler diagnostics when a shader is invalid', async () => {
+		const { root, shaderRoot } = createProject();
+		const invalid = write(
+			resolve(shaderRoot, 'broken.frag'),
+			'#version 300 es\nprecision highp float;\nout vec4 fragColor;\nvoid main() { fragColor = undeclaredSymbol; }'
+		);
+		const { plugin } = await configurePlugin(root);
+
+		await expect(transformFile(plugin, invalid)).rejects.toThrow(
+			/Shader compilation failed[\s\S]*undeclaredSymbol/
+		);
 	});
 
 	it('rejects missing, cyclic, invalid, and escaping includes', async () => {
@@ -210,12 +223,12 @@ describe('textmodeGlsl', () => {
 		for (const [source, expectation] of cases) {
 			const { root, shaderRoot } = createProject();
 			write(resolve(root, 'src/outside.glsl'), 'float outsideValue = 1.0;');
-			write(resolve(shaderRoot, 'root.frag'), `${source}\nvoid main() {}`);
+			write(resolve(shaderRoot, 'root.frag'), `#version 300 es\n${source}\nvoid main() {}`);
 			await expect(configurePlugin(root)).rejects.toThrow(expectation);
 		}
 
 		const { root, shaderRoot } = createProject();
-		write(resolve(shaderRoot, 'root.frag'), '#include "./chunk.glsl"\nvoid main() {}');
+		write(resolve(shaderRoot, 'root.frag'), '#version 300 es\n#include "./chunk.glsl"\nvoid main() {}');
 		write(resolve(shaderRoot, 'chunk.glsl'), '#include "./root.frag"');
 		await expect(configurePlugin(root)).rejects.toThrow(/Include cycle detected/);
 	});
@@ -224,7 +237,10 @@ describe('textmodeGlsl', () => {
 		const { root, shaderRoot } = createProject();
 		const leaf = write(resolve(shaderRoot, 'leaf.glsl'), 'float leafValue() { return 1.0; }');
 		const chunk = write(resolve(shaderRoot, 'chunk.glsl'), '#include "./leaf.glsl"');
-		const shader = write(resolve(shaderRoot, 'root.frag'), '#include "./chunk.glsl"\nvoid main() {}');
+		const shader = write(
+			resolve(shaderRoot, 'root.frag'),
+			'#version 300 es\n#include "./chunk.glsl"\nvoid main() {}'
+		);
 		const { plugin } = await configurePlugin(root);
 		const leafModule = { id: leaf };
 		const chunkModule = { id: chunk };
@@ -242,17 +258,26 @@ describe('textmodeGlsl', () => {
 
 		expect(await hotUpdate(context as never)).toEqual([leafModule, chunkModule, shaderModule]);
 
-		write(shader, 'void main() {}');
+		write(shader, '#version 300 es\nvoid main() {}');
 		await hotUpdate({ ...context, file: shader, modules: [shaderModule] } as never);
 		expect(await hotUpdate(context as never)).toEqual([leafModule, chunkModule]);
 	});
 
-	it('leaves shaders and host code outside configured roots untouched', async () => {
+	it('leaves host source files and shaders outside configured roots untouched', async () => {
 		const { root, shaderRoot } = createProject();
-		write(resolve(shaderRoot, 'inside.frag'), 'uniform float u_inside;\nvoid main() {}');
-		const { plugin } = await configurePlugin(root, { hostIdentifiers: { sourceRoots: ['src/host'] } });
+		write(
+			resolve(shaderRoot, 'inside.frag'),
+			'#version 300 es\nprecision highp float;\nuniform float u_inside;\nvoid main() {}'
+		);
+		const { plugin } = await configurePlugin(root);
 
 		expect(await transform(plugin, 'void main() {}', resolve(root, 'examples/example.frag'))).toBeNull();
-		expect(await transform(plugin, 'const value = { u_inside: 1 };', resolve(root, 'src/other.ts'))).toBeNull();
+		expect(
+			await transform(
+				plugin,
+				"const value = { u_inside: 1 }; shader._setUniform('u_inside', 1);",
+				resolve(root, 'src/index.ts')
+			)
+		).toBeNull();
 	});
 });
