@@ -1,3 +1,8 @@
 {
-	"extends": "./browser.json"
+	"extends": "./browser.json",
+	"compilerOptions": {
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext",
+		"allowImportingTsExtensions": false
+	}
 }
